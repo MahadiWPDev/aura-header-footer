@@ -1,0 +1,98 @@
+<?php
+/**
+ * Plugin Name:       AuraHF - Visual Header, Footer & Mega Menu Builder
+ * Plugin URI:        https://github.com/MahadiWPDev/aura-header-footer
+ * Description:       WoodMart-inspired 3-row visual Header Builder, Mega Menu, Smart Responsive Call Button, and Elementor Footer Builder for Hello Elementor, Astra, GeneratePress, and Kadence with built-in AI CSS Prompt Generator.
+ * Version:           1.0.0
+ * Author:            MD. HASAN MAHADI
+ * Author URI:        https://github.com/MahadiWPDev
+ * License:           GPL-2.0-or-later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain:       aura-hf
+ * Requires at least: 6.0
+ * Requires PHP:      7.4
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+define( 'AHF_VERSION', '1.0.0' );
+define( 'AHF_FILE', __FILE__ );
+define( 'AHF_PATH', plugin_dir_path( __FILE__ ) );
+define( 'AHF_URL', plugin_dir_url( __FILE__ ) );
+
+// Load Core Modules
+require_once AHF_PATH . 'includes/class-security.php';
+require_once AHF_PATH . 'includes/class-cpt-manager.php';
+require_once AHF_PATH . 'includes/class-mega-menu-walker.php';
+require_once AHF_PATH . 'includes/class-header-builder-admin.php';
+require_once AHF_PATH . 'includes/class-header-renderer.php';
+require_once AHF_PATH . 'includes/class-theme-compat.php';
+require_once AHF_PATH . 'includes/class-ai-prompt.php';
+require_once AHF_PATH . 'includes/class-widgets-loader.php';
+
+final class AuraHF_Plugin {
+
+	/**
+	 * Singleton instance.
+	 *
+	 * @var AuraHF_Plugin|null
+	 */
+	private static $instance = null;
+
+	/**
+	 * Retrieve singleton instance.
+	 *
+	 * @return AuraHF_Plugin
+	 */
+	public static function instance() {
+		if ( null === self::$instance ) {
+			self::$instance = new self();
+		}
+		return self::$instance;
+	}
+
+	/**
+	 * Constructor.
+	 */
+	private function __construct() {
+		add_action( 'plugins_loaded', [ $this, 'init_components' ] );
+		register_activation_hook( __FILE__, [ $this, 'on_activate' ] );
+	}
+
+	/**
+	 * Initialize all plugin subsystems.
+	 */
+	public function init_components() {
+		new AuraHF_CPT_Manager();
+		new AuraHF_Mega_Menu_Admin();
+		new AuraHF_Header_Builder_Admin();
+		new AuraHF_Header_Renderer();
+		new AuraHF_Theme_Compat();
+		new AuraHF_AI_Prompt();
+
+		if ( did_action( 'elementor/loaded' ) ) {
+			new AuraHF_Widgets_Loader();
+		}
+	}
+
+	/**
+	 * Activation hook: seed default WoodMart-style header configuration and enable Elementor CPT support.
+	 */
+	public function on_activate() {
+		$cpt_support = get_option( 'elementor_cpt_support', [ 'page', 'post' ] );
+		if ( is_array( $cpt_support ) && ! in_array( 'ahf_template', $cpt_support, true ) ) {
+			$cpt_support[] = 'ahf_template';
+			update_option( 'elementor_cpt_support', $cpt_support );
+		}
+
+		if ( false === get_option( 'ahf_header_builder_config' ) ) {
+			update_option( 'ahf_header_builder_config', AuraHF_Header_Builder_Admin::get_default_config() );
+		}
+
+		flush_rewrite_rules();
+	}
+}
+
+AuraHF_Plugin::instance();

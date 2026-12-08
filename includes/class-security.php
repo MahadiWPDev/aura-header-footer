@@ -1,0 +1,229 @@
+<?php
+/**
+ * Security utilities: Nonce verification, capability checks, XSS-safe CSS & layout sanitization.
+ *
+ * @package AuraHF
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+class AuraHF_Security {
+
+	/**
+	 * Verify standard POST form request with Nonce and Capability check.
+	 *
+	 * @param string $nonce_field  POST field name containing nonce.
+	 * @param string $nonce_action Expected nonce action name.
+	 * @param string $capability   Required WordPress user capability.
+	 * @return bool
+	 */
+	public static function verify_request( $nonce_field, $nonce_action, $capability = 'manage_options' ) {
+		if ( ! current_user_can( $capability ) ) {
+			return false;
+		}
+
+		if ( ! isset( $_POST[ $nonce_field ] ) ) {
+			return false;
+		}
+
+		$nonce = sanitize_text_field( wp_unslash( $_POST[ $nonce_field ] ) );
+		return (bool) wp_verify_nonce( $nonce, $nonce_action );
+	}
+
+	/**
+	 * Verify AJAX request with Nonce and Capability check.
+	 *
+	 * @param string $nonce_action Expected nonce action name.
+	 * @param string $query_arg    Request parameter key for nonce.
+	 * @param string $capability   Required WordPress user capability.
+	 * @return bool
+	 */
+	public static function verify_ajax_request( $nonce_action, $query_arg = 'nonce', $capability = 'manage_options' ) {
+		if ( ! current_user_can( $capability ) ) {
+			return false;
+		}
+
+		return (bool) check_ajax_referer( $nonce_action, $query_arg, false );
+	}
+
+	/**
+	 * Sanitize Custom CSS to prevent XSS, protocol injection, and style tag breakout.
+	 *
+	 * @param string $css Raw CSS input.
+	 * @return string Sanitized CSS.
+	 */
+	public static function sanitize_css( $css ) {
+		if ( empty( $css ) || ! is_string( $css ) ) {
+			return '';
+		}
+
+		// Strip all HTML and PHP tags
+		$css = wp_strip_all_tags( $css );
+
+		// Block dangerous CSS expressions, protocols, and external imports
+		$dangerous_patterns = [
+			'/javascript\s*:/i',
+			'/vbscript\s*:/i',
+			'/expression\s*\(/i',
+			'/behavior\s*:/i',
+			'/-moz-binding\s*:/i',
+			'/@import/i',
+			'/url\s*\(\s*[\'"]?\s*data:/i',
+		];
+		$css = preg_replace( $dangerous_patterns, '', $css );
+
+		// Prevent breaking out of <style> blocks without destroying
+		// legitimate CSS: the child combinator ">" is valid CSS that
+		// AI-generated stylesheets use heavily, so only actual HTML
+		// tags and style-tag breakouts are stripped, never bare ">".
+		$css = preg_replace( '/<\s*\/?\s*style[^>]*>/i', '', $css );
+		$css = preg_replace( '/<[a-z][^>]*>/i', '', $css );
+		$css = str_replace( '</', '', $css );
+
+		return trim( $css );
+	}
+
+	/**
+	 * Sanitize the entire WoodMart-style visual Header Builder configuration array.
+	 *
+	 * @param array $raw_config Unsanitized configuration array.
+	 * @return array Sanitized configuration array.
+	 */
+	public static function sanitize_builder_config( $raw_config ) {
+		$defaults = AuraHF_Header_Builder_Admin::get_default_config();
+		if ( ! is_array( $raw_config ) ) {
+			return $defaults;
+		}
+
+		$clean = [
+			'mode'   => in_array( $raw_config['mode'] ?? 'visual', [ 'visual', 'elementor' ], true ) ? $raw_config['mode'] : 'visual',
+			'sticky' => [
+				'enabled'   => ! empty( $raw_config['sticky']['enabled'] ),
+				'bg_color'  => self::sanitize_color_value( $raw_config['sticky']['bg_color'] ?? '#ffffff', '#ffffff' ),
+				'blur'      => ! empty( $raw_config['sticky']['blur'] ),
+				'height'    => max( 48, min( 160, absint( $raw_config['sticky']['height'] ?? 68 ) ) ),
+			],
+			'rows'   => [],
+		];
+
+		$allowed_rows    = [ 'top_bar', 'main_header', 'bottom_header' ];
+		$allowed_devices = [ 'desktop', 'mobile' ];
+		$allowed_zones   = [ 'left', 'center', 'right' ];
+
+		foreach ( $allowed_rows as $row_key ) {
+			$row_in = $raw_config['rows'][ $row_key ] ?? $defaults['rows'][ $row_key ];
+
+			$clean['rows'][ $row_key ] = [
+				'enabled'      => ! empty( $row_in['enabled'] ),
+				'height'       => max( 32, min( 220, absint( $row_in['height'] ?? $defaults['rows'][ $row_key ]['height'] ) ) ),
+				'bg_color'     => self::sanitize_color_value( $row_in['bg_color'] ?? $defaults['rows'][ $row_key ]['bg_color'], '#ffffff' ),
+				'text_color'   => self::sanitize_color_value( $row_in['text_color'] ?? $defaults['rows'][ $row_key ]['text_color'], '#0f172a' ),
+				'accent_color' => self::sanitize_color_value( $row_in['accent_color'] ?? $defaults['rows'][ $row_key ]['accent_color'], '#2563eb' ),
+				'border_color' => self::sanitize_color_value( $row_in['border_color'] ?? '#e2e8f0', '#e2e8f0' ),
+				'layout'       => [],
+			];
+
+			foreach ( $allowed_devices as $device ) {
+				$clean['rows'][ $row_key ]['layout'][ $device ] = [];
+				foreach ( $allowed_zones as $zone ) {
+					$items = $row_in['layout'][ $device ][ $zone ] ?? [];
+					$clean['rows'][ $row_key ]['layout'][ $device ][ $zone ] = self::sanitize_zone_elements( $items );
+				}
+			}
+		}
+
+		return $clean;
+	}
+
+	/**
+	 * Sanitize list of elements inside a header zone using a strict allowlist.
+	 *
+	 * @param mixed $items Raw elements array.
+	 * @return array
+	 */
+	private static function sanitize_zone_elements( $items ) {
+		if ( ! is_array( $items ) ) {
+			return [];
+		}
+
+		$allowed_types = [
+			'logo',
+			'main_menu',
+			'categories_menu',
+			'call_button',
+			'search',
+			'socials',
+			'cta_button',
+			'mobile_burger',
+			'elementor_block',
+		];
+
+		$sanitized_items = [];
+
+		foreach ( $items as $item ) {
+			if ( ! is_array( $item ) || empty( $item['type'] ) ) {
+				continue;
+			}
+
+			$type = sanitize_key( $item['type'] );
+			if ( ! in_array( $type, $allowed_types, true ) ) {
+				continue;
+			}
+
+			$settings = is_array( $item['settings'] ?? null ) ? $item['settings'] : [];
+
+			$clean_settings = [
+				'label'         => sanitize_text_field( $settings['label'] ?? '' ),
+				'sublabel'      => sanitize_text_field( $settings['sublabel'] ?? '' ),
+				'url'           => esc_url_raw( $settings['url'] ?? '' ),
+				'phone'         => preg_replace( '/[^0-9+\-\s\(\)]/', '', (string) ( $settings['phone'] ?? '' ) ),
+				'menu_slug'     => sanitize_title( $settings['menu_slug'] ?? '' ),
+				'logo_url'      => esc_url_raw( $settings['logo_url'] ?? '' ),
+				'logo_width'    => max( 40, min( 400, absint( $settings['logo_width'] ?? 150 ) ) ),
+				'mobile_width'  => max( 36, min( 260, absint( $settings['mobile_width'] ?? 120 ) ) ),
+				'template_id'   => absint( $settings['template_id'] ?? 0 ),
+				'hover_style'   => in_array( $settings['hover_style'] ?? 'underline', [ 'underline', 'pill', 'none' ], true ) ? $settings['hover_style'] : 'underline',
+				'button_style'  => in_array( $settings['button_style'] ?? 'solid', [ 'solid', 'outline', 'soft' ], true ) ? $settings['button_style'] : 'solid',
+				'facebook_url'  => esc_url_raw( $settings['facebook_url'] ?? '' ),
+				'instagram_url' => esc_url_raw( $settings['instagram_url'] ?? '' ),
+				'youtube_url'   => esc_url_raw( $settings['youtube_url'] ?? '' ),
+				'linkedin_url'  => esc_url_raw( $settings['linkedin_url'] ?? '' ),
+			];
+
+			$sanitized_items[] = [
+				'id'       => sanitize_key( $item['id'] ?? ( 'el_' . wp_rand( 1000, 9999 ) ) ),
+				'type'     => $type,
+				'settings' => $clean_settings,
+			];
+		}
+
+		return $sanitized_items;
+	}
+
+	/**
+	 * Sanitize hex or rgba CSS color string safely.
+	 *
+	 * @param string $color   Raw color value.
+	 * @param string $default Fallback hex color.
+	 * @return string
+	 */
+	public static function sanitize_color_value( $color, $default = '#ffffff' ) {
+		$color = trim( (string) $color );
+		if ( '' === $color ) {
+			return $default;
+		}
+
+		$hex = sanitize_hex_color( $color );
+		if ( $hex ) {
+			return $hex;
+		}
+
+		if ( preg_match( '/^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}(?:\s*,\s*(?:0|1|0?\.\d+))?\s*\)$/', $color ) ) {
+			return $color;
+		}
+
+		return $default;
+	}
+}
