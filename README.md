@@ -59,6 +59,9 @@ Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePre
 
 ## Changelog
 
+### 0.0.14
+- The logo images are optimized down to the sizes they are actually shown at: the four logo files drop from about 370 KB in total to about 113 KB, so the plugin and the dashboard stay light. The logos look the same on screen.
+
 ### 0.0.13
 - Two logo variants, each where it reads best: the colorful logo stays in the WordPress dashboard (admin menu icon and the plugin screens, where its colors stand out), and the dark rounded logo now sits inside the Header Builder as its badge, a compact dark tile that stays sharp next to the builder title.
 
