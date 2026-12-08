@@ -243,6 +243,7 @@ class AuraHF_AI_Prompt {
 		$card_style   = 'background:#fff; padding:22px; border:1px solid #cbd5e1; border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,0.05);';
 		?>
 		<div class="wrap">
+			<img src="<?php echo esc_url( AHF_URL . 'assets/images/aurahf-lockup.svg' ); ?>" alt="AuraHF" style="height:64px;width:auto;display:block;margin:14px 0 6px;">
 			<h1><?php esc_html_e( 'AuraHF — Custom CSS Studio & Auto AI Design Prompt', 'aura-hf' ); ?></h1>
 
 			<?php if ( $saved_header_notice ) : ?>

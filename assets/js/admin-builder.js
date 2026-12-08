@@ -181,9 +181,12 @@
 			}
 			html += '</div>';
 			html += '<div class="ahf-topbar-shell">';
+			if (AuraHFBuilderData.logoUrl) {
+				html += '  <img class="ahf-builder-logo" src="' + escHtml(AuraHFBuilderData.logoUrl) + '" alt="AuraHF">';
+			}
 			html += '  <div class="ahf-brand-badge">';
 			html += '    <h1>AuraHF Visual Header Builder</h1>';
-			html += '    <span class="ahf-brand-pill">v0.0.10</span>';
+			html += '    <span class="ahf-brand-pill">v0.0.11</span>';
 			html += '  </div>';
 			html += '  <div class="ahf-toolbar-controls">';
 			html += '    <div class="ahf-device-switcher" role="group" aria-label="Device preview">';

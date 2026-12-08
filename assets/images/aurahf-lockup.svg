@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="724" height="625" viewBox="150 175 724 625" role="img" aria-labelledby="title desc">
+  <title id="title">AuraHF — Color Edition</title>
+  <desc id="desc">A premium AuraHF logo with a blue geometric A, green aura sweep, and a browser interface frame.</desc>
+  <defs>
+    <linearGradient id="blue" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#1749E8"/>
+      <stop offset=".55" stop-color="#087BFA"/>
+      <stop offset="1" stop-color="#16C7F4"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="1" y2=".25">
+      <stop offset="0" stop-color="#00A878"/>
+      <stop offset=".55" stop-color="#00D18B"/>
+      <stop offset="1" stop-color="#20E3A2"/>
+    </linearGradient>
+    <linearGradient id="wordGreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#00B979"/>
+      <stop offset="1" stop-color="#00D995"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Transparent canvas; designed for light backgrounds -->
+  <!-- Browser / visual-builder frame -->
+  <g fill="none" stroke="#0B2855" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M206 373 V260 Q206 218 248 218 H776 Q818 218 818 260 V373" stroke-width="10"/>
+    <path d="M206 300 H818" stroke-width="10"/>
+  </g>
+  <g>
+    <circle cx="260" cy="259" r="14" fill="#FF5A62"/>
+    <circle cx="310" cy="259" r="14" fill="#FFC629"/>
+    <circle cx="360" cy="259" r="14" fill="#00C878"/>
+  </g>
+  <g stroke-width="9" stroke-linecap="round">
+    <path d="M748 239 H781" stroke="#FF5A62"/>
+    <path d="M748 259 H781" stroke="#FFC629"/>
+    <path d="M748 279 H781" stroke="#00C878"/>
+  </g>
+
+  <!-- Interface placeholders -->
+  <g fill="#BBD5FF">
+    <rect x="245" y="326" width="116" height="25" rx="8"/>
+    <rect x="245" y="361" width="116" height="25" rx="8"/>
+  </g>
+  <g fill="none" stroke="#087BFA" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M733 337 H789 L779 367 H744 Z"/>
+    <path d="M741 337 L735 322 H722"/>
+    <circle cx="750" cy="381" r="5" fill="#087BFA" stroke="none"/>
+    <circle cx="777" cy="381" r="5" fill="#087BFA" stroke="none"/>
+  </g>
+
+  <!-- Custom A monogram -->
+  <path d="M246 584 L408 350 Q421 331 442 331 H473 Q494 331 507 351 L665 584 H564 L456 423 L349 584 Z"
+        fill="url(#blue)"/>
+  <!-- Aura sweep -->
+  <path d="M481 584 L536 505 Q605 422 690 421 Q760 420 814 469
+           Q758 444 709 454 Q645 467 590 529 L543 584 Z"
+        fill="url(#green)"/>
+
+  <!-- Wordmark -->
+  <text x="512" y="704" text-anchor="middle"
+        font-family="Inter, Montserrat, Arial, sans-serif"
+        font-size="112" font-weight="750" letter-spacing="-5">
+    <tspan fill="#0B1B35">Aura</tspan><tspan fill="url(#wordGreen)">HF</tspan>
+  </text>
+
+  <!-- Descriptor -->
+  <text x="512" y="766" text-anchor="middle"
+        font-family="Inter, Montserrat, Arial, sans-serif"
+        font-size="29" font-weight="500" letter-spacing=".2"
+        fill="#142B4C">Visual Header, Footer &amp; Mega Menu Builder</text>
+</svg>

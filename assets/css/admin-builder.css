@@ -1606,3 +1606,16 @@
 	border-radius: 999px;
 	padding: 3px 9px;
 }
+
+/* ===== 0.0.11: brand logo ===== */
+.ahf-page-logo {
+	height: 46px;
+	width: auto;
+	display: block;
+}
+
+.ahf-builder-logo {
+	height: 52px;
+	width: auto;
+	display: block;
+}

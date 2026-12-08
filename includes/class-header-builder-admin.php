@@ -35,7 +35,7 @@ class AuraHF_Header_Builder_Admin {
 			'manage_options',
 			'aura-hf',
 			[ $this, 'render_templates_page' ],
-			'dashicons-layout',
+			AHF_URL . 'assets/images/aurahf-icon.svg',
 			59
 		);
 		add_submenu_page(
@@ -99,6 +99,7 @@ class AuraHF_Header_Builder_Admin {
 		<div class="wrap ahf-headers-wrap">
 			<div class="ahf-headers-card">
 				<div class="ahf-headers-top">
+					<img class="ahf-page-logo" src="<?php echo esc_url( AHF_URL . 'assets/images/aurahf-lockup.svg' ); ?>" alt="AuraHF">
 					<h1><?php esc_html_e( 'Header templates', 'aura-hf' ); ?></h1>
 				</div>
 				<p class="ahf-assign-hint"><?php esc_html_e( 'Ready made header designs you can apply to your site in one click. The first templates arrive in the next update. Until then, build your own from the Header page.', 'aura-hf' ); ?></p>
@@ -155,6 +156,7 @@ class AuraHF_Header_Builder_Admin {
 		<div class="wrap ahf-headers-wrap">
 			<div class="ahf-headers-card">
 				<div class="ahf-headers-top">
+					<img class="ahf-page-logo" src="<?php echo esc_url( AHF_URL . 'assets/images/aurahf-lockup.svg' ); ?>" alt="AuraHF">
 					<h1><?php esc_html_e( 'Footer', 'aura-hf' ); ?></h1>
 				</div>
 				<?php if ( $active ) : ?>
@@ -636,6 +638,7 @@ class AuraHF_Header_Builder_Admin {
 				'templates'  => $templates_data,
 				'siteTitle'  => get_bloginfo( 'name' ),
 				'cssPageUrl' => admin_url( 'admin.php?page=ahf-custom-css' ),
+				'logoUrl'    => AHF_URL . 'assets/images/aurahf-lockup.svg',
 			]
 		);
 	}
@@ -848,6 +851,7 @@ class AuraHF_Header_Builder_Admin {
 		<div class="wrap ahf-headers-wrap">
 			<div class="ahf-headers-card">
 				<div class="ahf-headers-top">
+					<img class="ahf-page-logo" src="<?php echo esc_url( AHF_URL . 'assets/images/aurahf-lockup.svg' ); ?>" alt="AuraHF">
 					<h1><?php esc_html_e( 'Headers builder', 'aura-hf' ); ?></h1>
 					<input type="search" id="ahf-headers-search" placeholder="<?php esc_attr_e( 'Search by name', 'aura-hf' ); ?>">
 					<span class="ahf-headers-spacer"></span>

@@ -1,6 +1,10 @@
+<p align="center">
+  <img src="assets/images/aurahf-logo.svg" alt="AuraHF" width="380">
+</p>
+
 # AuraHF - Visual Header, Footer & Mega Menu Builder for WordPress
 
-**AuraHF** is an open-source, lightweight, security-hardened WordPress plugin combining a **visual 3-row Header Builder** with **Elementor Header & Footer Templates** and a built-in **Auto AI CSS Prompt Generator**.
+**AuraHF** is an open-source, lightweight, security-hardened WordPress plugin combining a **visual 3-row Header Builder** with an **Elementor-designed Footer** and a built-in **Auto AI CSS Prompt Generator**.
 
 Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePress, and Kadence**) complete, update-safe header and footer customization without layout breakage.
 
@@ -54,6 +58,9 @@ Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePre
 4. Go to **Aura Header/Footer > Header Builder** to design your visual header, or create full-canvas Elementor Header/Footer templates under **Aura Header/Footer > Templates**.
 
 ## Changelog
+
+### 0.0.11
+- The official AuraHF logo is now part of the plugin: it sits in the WordPress admin menu as the menu icon (symbol version), at the top of the Header Builder, and on the Templates, Header, Footer and Custom CSS & AI Prompt screens. It also tops this README.
 
 ### 0.0.10
 - Simpler menu: one top level Aura Header/Footer menu with exactly four entries: Templates, Header, Footer and Custom CSS & AI Prompt. The Elementor Templates list and Add New Template screens are gone, and so is the Elementor canvas header engine: the visual builder is the header engine.
