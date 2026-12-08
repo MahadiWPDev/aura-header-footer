@@ -11,6 +11,19 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 
 // Remove plugin options
 delete_option( 'ahf_header_builder_config' );
+
+// Multiple headers (0.0.09): remove the registry, the assignments and
+// every per-header layout option.
+$ahf_registry = get_option( 'ahf_headers_registry', [] );
+if ( is_array( $ahf_registry ) && ! empty( $ahf_registry['headers'] ) ) {
+	foreach ( $ahf_registry['headers'] as $ahf_header ) {
+		if ( ! empty( $ahf_header['id'] ) ) {
+			delete_option( 'ahf_header_config_' . $ahf_header['id'] );
+		}
+	}
+}
+delete_option( 'ahf_headers_registry' );
+delete_option( 'ahf_header_assignments' );
 delete_option( 'ahf_global_custom_css' );
 delete_option( 'ahf_footer_custom_css' );
 

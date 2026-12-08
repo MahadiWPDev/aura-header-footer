@@ -55,6 +55,11 @@ Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePre
 
 ## Changelog
 
+### 0.0.09
+- Multiple headers: a new Headers manager (Aura Header/Footer, Headers) lists every saved header with search by name, Add new header, Edit, Duplicate, Set as default (gold star), Delete, Export to a JSON file and Import header from one. The layout you already had becomes the Main Header, untouched.
+- The builder now edits one header at a time: a top strip with a back arrow to the manager, an editable header name, and a Default header badge (or a Set as default button). Saving stores the layout under that header only.
+- Header assignments: from the manager, a header can be assigned to specific pages, posts or products, or to a whole content type (Pages, Posts, Products). A specific item wins over a content type, which wins over the site default header.
+
 ### 0.0.08
 - All settings popups rebuilt in the reference style: light window, tabs, gray section cards, segmented option buttons, toggle switches and sliders, with the Save button at the bottom.
 - Row settings (gear on each row) now open a Configure Row settings popup: General tab with row height and row height on mobile sliders plus Hide on desktop and Hide on mobile toggles, Style tab with a Dark/Light text color scheme, background color, background image upload, text, accent and border colors. The hide toggles and mobile height work on the real site.

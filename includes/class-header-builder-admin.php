@@ -15,9 +15,20 @@ class AuraHF_Header_Builder_Admin {
 		add_action( 'admin_menu', [ $this, 'register_builder_page' ], 5 );
 		add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_admin_assets' ] );
 		add_action( 'wp_ajax_ahf_save_header_builder', [ $this, 'ajax_save_header_builder' ] );
+		add_action( 'wp_ajax_ahf_header_action', [ $this, 'ajax_header_action' ] );
+		add_action( 'admin_post_ahf_export_header', [ $this, 'handle_export_header' ] );
+		add_action( 'admin_post_ahf_import_header', [ $this, 'handle_import_header' ] );
 	}
 
 	public function register_builder_page() {
+		add_submenu_page(
+			'edit.php?post_type=ahf_template',
+			__( 'Headers', 'aura-hf' ),
+			__( 'Headers', 'aura-hf' ),
+			'manage_options',
+			'ahf-headers',
+			[ $this, 'render_headers_manager' ]
+		);
 		add_submenu_page(
 			'edit.php?post_type=ahf_template',
 			__( 'Visual Header Builder', 'aura-hf' ),
@@ -26,6 +37,137 @@ class AuraHF_Header_Builder_Admin {
 			'ahf-header-builder',
 			[ $this, 'render_builder_dashboard' ]
 		);
+	}
+
+	/**
+	 * Multiple headers registry (0.0.09). The registry option holds the
+	 * list of saved headers and which one is the site default. Each
+	 * header's layout lives in its own option, ahf_header_config_{id}.
+	 * The pre-0.0.09 single layout becomes the first header ("main"),
+	 * and saving the default header keeps mirroring into the legacy
+	 * ahf_header_builder_config option for backward compatibility.
+	 */
+	public static function get_registry() {
+		$registry = get_option( 'ahf_headers_registry', null );
+		if ( is_array( $registry ) && ! empty( $registry['headers'] ) ) {
+			return $registry;
+		}
+
+		$registry = [
+			'headers'    => [
+				[ 'id' => 'main', 'name' => __( 'Main Header', 'aura-hf' ) ],
+			],
+			'default_id' => 'main',
+		];
+		update_option( 'ahf_headers_registry', $registry );
+
+		if ( false === get_option( 'ahf_header_config_main', false ) ) {
+			$legacy = get_option( 'ahf_header_builder_config', false );
+			if ( is_array( $legacy ) ) {
+				update_option( 'ahf_header_config_main', $legacy );
+			}
+		}
+
+		return $registry;
+	}
+
+	public static function get_header_name( $header_id ) {
+		foreach ( self::get_registry()['headers'] as $header ) {
+			if ( $header['id'] === $header_id ) {
+				return $header['name'];
+			}
+		}
+		return '';
+	}
+
+	public static function header_exists( $header_id ) {
+		return '' !== self::get_header_name( $header_id );
+	}
+
+	public static function get_header_config( $header_id ) {
+		$saved = get_option( 'ahf_header_config_' . $header_id, null );
+		if ( empty( $saved ) || ! is_array( $saved ) ) {
+			if ( 'main' === $header_id ) {
+				$legacy = get_option( 'ahf_header_builder_config', [] );
+				if ( ! empty( $legacy ) && is_array( $legacy ) ) {
+					return self::migrate_config( $legacy );
+				}
+			}
+			return self::get_default_config();
+		}
+		return self::migrate_config( $saved );
+	}
+
+	public static function save_header_config( $header_id, $clean_config, $name = null ) {
+		update_option( 'ahf_header_config_' . $header_id, $clean_config );
+
+		$registry = self::get_registry();
+		if ( null !== $name && '' !== $name ) {
+			foreach ( $registry['headers'] as $i => $header ) {
+				if ( $header['id'] === $header_id ) {
+					$registry['headers'][ $i ]['name'] = $name;
+				}
+			}
+			update_option( 'ahf_headers_registry', $registry );
+		}
+
+		if ( $header_id === $registry['default_id'] ) {
+			update_option( 'ahf_header_builder_config', $clean_config );
+		}
+	}
+
+	/**
+	 * Which header applies to the current page: an assignment for this
+	 * exact page, post or product wins, then a content type default,
+	 * then the site default header.
+	 */
+	public static function resolve_active_header_id() {
+		$registry = self::get_registry();
+		$default  = $registry['default_id'];
+
+		if ( is_admin() ) {
+			return $default;
+		}
+
+		$assignments = get_option( 'ahf_header_assignments', [ 'items' => [], 'types' => [] ] );
+		$items       = is_array( $assignments['items'] ?? null ) ? $assignments['items'] : [];
+		$types       = is_array( $assignments['types'] ?? null ) ? $assignments['types'] : [];
+
+		$object_id   = 0;
+		$object_type = '';
+		if ( is_singular() ) {
+			$object_id   = get_queried_object_id();
+			$object_type = get_post_type( $object_id );
+		} elseif ( function_exists( 'is_shop' ) && is_shop() ) {
+			$object_id   = function_exists( 'wc_get_page_id' ) ? wc_get_page_id( 'shop' ) : 0;
+			$object_type = 'product';
+		}
+
+		if ( $object_id && ! empty( $items[ $object_id ] ) && self::header_exists( $items[ $object_id ] ) ) {
+			return $items[ $object_id ];
+		}
+		if ( $object_type && ! empty( $types[ $object_type ] ) && self::header_exists( $types[ $object_type ] ) ) {
+			return $types[ $object_type ];
+		}
+
+		return $default;
+	}
+
+	public static function get_assignments_for( $header_id ) {
+		$assignments = get_option( 'ahf_header_assignments', [ 'items' => [], 'types' => [] ] );
+		$mine_items  = [];
+		foreach ( (array) ( $assignments['items'] ?? [] ) as $object_id => $assigned ) {
+			if ( $assigned === $header_id ) {
+				$mine_items[] = (int) $object_id;
+			}
+		}
+		$mine_types = [];
+		foreach ( (array) ( $assignments['types'] ?? [] ) as $type => $assigned ) {
+			if ( $assigned === $header_id ) {
+				$mine_types[] = $type;
+			}
+		}
+		return [ 'items' => $mine_items, 'types' => $mine_types ];
 	}
 
 	public static function get_default_config() {
@@ -184,11 +326,7 @@ class AuraHF_Header_Builder_Admin {
 	}
 
 	public static function get_config() {
-		$saved = get_option( 'ahf_header_builder_config', [] );
-		if ( empty( $saved ) || ! is_array( $saved ) ) {
-			return self::get_default_config();
-		}
-		return self::migrate_config( $saved );
+		return self::get_header_config( self::resolve_active_header_id() );
 	}
 
 	/**
@@ -244,6 +382,20 @@ class AuraHF_Header_Builder_Admin {
 	}
 
 	public function enqueue_admin_assets( $hook ) {
+		if ( false !== strpos( $hook, 'ahf-headers' ) && false === strpos( $hook, 'ahf-header-builder' ) ) {
+			wp_enqueue_style( 'ahf-admin-builder', AHF_URL . 'assets/css/admin-builder.css', [], AHF_VERSION );
+			wp_enqueue_script( 'ahf-admin-headers', AHF_URL . 'assets/js/admin-headers.js', [], AHF_VERSION, true );
+			wp_localize_script(
+				'ahf-admin-headers',
+				'AuraHFHeadersData',
+				[
+					'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+					'nonce'   => wp_create_nonce( 'ahf_save_builder_nonce' ),
+				]
+			);
+			return;
+		}
+
 		if ( false === strpos( $hook, 'ahf-header-builder' ) ) {
 			return;
 		}
@@ -251,6 +403,12 @@ class AuraHF_Header_Builder_Admin {
 		wp_enqueue_media();
 		wp_enqueue_style( 'ahf-admin-builder', AHF_URL . 'assets/css/admin-builder.css', [], AHF_VERSION );
 		wp_enqueue_script( 'ahf-admin-builder', AHF_URL . 'assets/js/admin-builder.js', [], AHF_VERSION, true );
+
+		$registry   = self::get_registry();
+		$header_id  = isset( $_GET['header'] ) ? sanitize_key( wp_unslash( $_GET['header'] ) ) : $registry['default_id']; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( ! self::header_exists( $header_id ) ) {
+			$header_id = $registry['default_id'];
+		}
 
 		$menus_data = [];
 		foreach ( wp_get_nav_menus() as $menu ) {
@@ -279,7 +437,11 @@ class AuraHF_Header_Builder_Admin {
 			[
 				'ajaxUrl'    => admin_url( 'admin-ajax.php' ),
 				'nonce'      => wp_create_nonce( 'ahf_save_builder_nonce' ),
-				'config'     => self::get_config(),
+				'config'     => self::get_header_config( $header_id ),
+				'headerId'   => $header_id,
+				'headerName' => self::get_header_name( $header_id ),
+				'isDefault'  => $header_id === $registry['default_id'],
+				'managerUrl' => admin_url( 'edit.php?post_type=ahf_template&page=ahf-headers' ),
 				'menus'      => $menus_data,
 				'templates'  => $templates_data,
 				'siteTitle'  => get_bloginfo( 'name' ),
@@ -301,12 +463,269 @@ class AuraHF_Header_Builder_Admin {
 		}
 
 		$clean_config = AuraHF_Security::sanitize_builder_config( $decoded );
-		update_option( 'ahf_header_builder_config', $clean_config );
+
+		$registry  = self::get_registry();
+		$header_id = isset( $_POST['header_id'] ) ? sanitize_key( wp_unslash( $_POST['header_id'] ) ) : $registry['default_id'];
+		if ( ! self::header_exists( $header_id ) ) {
+			$header_id = $registry['default_id'];
+		}
+		$header_name = isset( $_POST['header_name'] ) ? sanitize_text_field( wp_unslash( $_POST['header_name'] ) ) : null;
+
+		self::save_header_config( $header_id, $clean_config, $header_name );
 
 		wp_send_json_success( [
 			'message' => __( 'Header layout saved and published!', 'aura-hf' ),
 			'config'  => $clean_config,
 		] );
+	}
+
+	/**
+	 * Manager actions: create, duplicate, delete, set default, and
+	 * saving a header's page and content type assignments.
+	 */
+	public function ajax_header_action() {
+		if ( ! AuraHF_Security::verify_ajax_request( 'ahf_save_builder_nonce', 'nonce', 'manage_options' ) ) {
+			wp_send_json_error( [ 'message' => __( 'Security verification failed.', 'aura-hf' ) ], 403 );
+		}
+
+		$action    = isset( $_POST['header_action'] ) ? sanitize_key( wp_unslash( $_POST['header_action'] ) ) : '';
+		$header_id = isset( $_POST['header_id'] ) ? sanitize_key( wp_unslash( $_POST['header_id'] ) ) : '';
+		$registry  = self::get_registry();
+
+		if ( 'create' === $action ) {
+			$new_id = 'h' . substr( md5( uniqid( '', true ) ), 0, 8 );
+			$name   = isset( $_POST['header_name'] ) ? sanitize_text_field( wp_unslash( $_POST['header_name'] ) ) : '';
+			if ( '' === $name ) {
+				$name = __( 'New Header', 'aura-hf' );
+			}
+			$source = isset( $_POST['source_id'] ) ? sanitize_key( wp_unslash( $_POST['source_id'] ) ) : '';
+			$config = ( $source && self::header_exists( $source ) ) ? self::get_header_config( $source ) : self::get_default_config();
+			$registry['headers'][] = [ 'id' => $new_id, 'name' => $name ];
+			update_option( 'ahf_headers_registry', $registry );
+			update_option( 'ahf_header_config_' . $new_id, $config );
+			wp_send_json_success( [
+				'id'       => $new_id,
+				'edit_url' => admin_url( 'edit.php?post_type=ahf_template&page=ahf-header-builder&header=' . $new_id ),
+			] );
+		}
+
+		if ( ! self::header_exists( $header_id ) ) {
+			wp_send_json_error( [ 'message' => __( 'Header not found.', 'aura-hf' ) ], 404 );
+		}
+
+		if ( 'duplicate' === $action ) {
+			$new_id = 'h' . substr( md5( uniqid( '', true ) ), 0, 8 );
+			$registry['headers'][] = [
+				'id'   => $new_id,
+				'name' => self::get_header_name( $header_id ) . ' ' . __( '(copy)', 'aura-hf' ),
+			];
+			update_option( 'ahf_headers_registry', $registry );
+			update_option( 'ahf_header_config_' . $new_id, self::get_header_config( $header_id ) );
+			wp_send_json_success( [ 'id' => $new_id ] );
+		}
+
+		if ( 'delete' === $action ) {
+			if ( $header_id === $registry['default_id'] ) {
+				wp_send_json_error( [ 'message' => __( 'The default header cannot be deleted. Set another header as default first.', 'aura-hf' ) ], 400 );
+			}
+			$registry['headers'] = array_values( array_filter( $registry['headers'], function ( $h ) use ( $header_id ) {
+				return $h['id'] !== $header_id;
+			} ) );
+			update_option( 'ahf_headers_registry', $registry );
+			delete_option( 'ahf_header_config_' . $header_id );
+			$assignments = get_option( 'ahf_header_assignments', [ 'items' => [], 'types' => [] ] );
+			foreach ( (array) ( $assignments['items'] ?? [] ) as $object_id => $assigned ) {
+				if ( $assigned === $header_id ) {
+					unset( $assignments['items'][ $object_id ] );
+				}
+			}
+			foreach ( (array) ( $assignments['types'] ?? [] ) as $type => $assigned ) {
+				if ( $assigned === $header_id ) {
+					unset( $assignments['types'][ $type ] );
+				}
+			}
+			update_option( 'ahf_header_assignments', $assignments );
+			wp_send_json_success( [] );
+		}
+
+		if ( 'set_default' === $action ) {
+			$registry['default_id'] = $header_id;
+			update_option( 'ahf_headers_registry', $registry );
+			update_option( 'ahf_header_builder_config', self::get_header_config( $header_id ) );
+			wp_send_json_success( [] );
+		}
+
+		if ( 'save_assignments' === $action ) {
+			$items_in = isset( $_POST['items'] ) ? json_decode( wp_unslash( $_POST['items'] ), true ) : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			$types_in = isset( $_POST['types'] ) ? json_decode( wp_unslash( $_POST['types'] ), true ) : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			$assignments = get_option( 'ahf_header_assignments', [ 'items' => [], 'types' => [] ] );
+			foreach ( (array) ( $assignments['items'] ?? [] ) as $object_id => $assigned ) {
+				if ( $assigned === $header_id ) {
+					unset( $assignments['items'][ $object_id ] );
+				}
+			}
+			foreach ( (array) ( $assignments['types'] ?? [] ) as $type => $assigned ) {
+				if ( $assigned === $header_id ) {
+					unset( $assignments['types'][ $type ] );
+				}
+			}
+			foreach ( (array) $items_in as $object_id ) {
+				$assignments['items'][ absint( $object_id ) ] = $header_id;
+			}
+			foreach ( (array) $types_in as $type ) {
+				$assignments['types'][ sanitize_key( $type ) ] = $header_id;
+			}
+			update_option( 'ahf_header_assignments', $assignments );
+			wp_send_json_success( [] );
+		}
+
+		wp_send_json_error( [ 'message' => __( 'Unknown action.', 'aura-hf' ) ], 400 );
+	}
+
+	public function handle_export_header() {
+		if ( ! current_user_can( 'manage_options' ) || ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_GET['_wpnonce'] ) ), 'ahf_export_header' ) ) {
+			wp_die( esc_html__( 'Security verification failed.', 'aura-hf' ) );
+		}
+		$header_id = isset( $_GET['header'] ) ? sanitize_key( wp_unslash( $_GET['header'] ) ) : '';
+		if ( ! self::header_exists( $header_id ) ) {
+			wp_die( esc_html__( 'Header not found.', 'aura-hf' ) );
+		}
+		$payload = [
+			'aura_hf_header' => 1,
+			'name'           => self::get_header_name( $header_id ),
+			'config'         => self::get_header_config( $header_id ),
+		];
+		$filename = 'aurahf-header-' . $header_id . '.json';
+		header( 'Content-Type: application/json' );
+		header( 'Content-Disposition: attachment; filename="' . $filename . '"' );
+		echo wp_json_encode( $payload, JSON_PRETTY_PRINT ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		exit;
+	}
+
+	public function handle_import_header() {
+		if ( ! current_user_can( 'manage_options' ) || ! isset( $_POST['_wpnonce'] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['_wpnonce'] ) ), 'ahf_import_header' ) ) {
+			wp_die( esc_html__( 'Security verification failed.', 'aura-hf' ) );
+		}
+		$redirect = admin_url( 'edit.php?post_type=ahf_template&page=ahf-headers' );
+		if ( empty( $_FILES['ahf_import_file']['tmp_name'] ) || ! is_uploaded_file( $_FILES['ahf_import_file']['tmp_name'] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			wp_safe_redirect( add_query_arg( 'ahf_import', 'failed', $redirect ) );
+			exit;
+		}
+		$raw     = file_get_contents( $_FILES['ahf_import_file']['tmp_name'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		$decoded = json_decode( (string) $raw, true );
+		$config  = null;
+		$name    = '';
+		if ( is_array( $decoded ) && isset( $decoded['config'] ) && is_array( $decoded['config'] ) ) {
+			$config = $decoded['config'];
+			$name   = sanitize_text_field( $decoded['name'] ?? '' );
+		} elseif ( is_array( $decoded ) && isset( $decoded['rows'] ) ) {
+			$config = $decoded;
+		}
+		if ( null === $config ) {
+			wp_safe_redirect( add_query_arg( 'ahf_import', 'failed', $redirect ) );
+			exit;
+		}
+		$clean  = AuraHF_Security::sanitize_builder_config( $config );
+		$new_id = 'h' . substr( md5( uniqid( '', true ) ), 0, 8 );
+		if ( '' === $name ) {
+			$name = __( 'Imported Header', 'aura-hf' );
+		}
+		$registry = self::get_registry();
+		$registry['headers'][] = [ 'id' => $new_id, 'name' => $name ];
+		update_option( 'ahf_headers_registry', $registry );
+		update_option( 'ahf_header_config_' . $new_id, $clean );
+		wp_safe_redirect( add_query_arg( 'ahf_import', 'done', $redirect ) );
+		exit;
+	}
+
+	/**
+	 * Headers manager screen: search, create, duplicate, set default,
+	 * delete, export, import and per-header assignments.
+	 */
+	public function render_headers_manager() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$registry    = self::get_registry();
+		$builder_url = admin_url( 'edit.php?post_type=ahf_template&page=ahf-header-builder' );
+		$pages       = get_pages( [ 'number' => 200, 'sort_column' => 'post_title' ] );
+		$posts       = get_posts( [ 'post_type' => [ 'post', 'product' ], 'posts_per_page' => 40, 'post_status' => 'publish' ] );
+		$post_types  = [ 'page' => __( 'Pages', 'aura-hf' ), 'post' => __( 'Posts', 'aura-hf' ) ];
+		if ( post_type_exists( 'product' ) ) {
+			$post_types['product'] = __( 'Products', 'aura-hf' );
+		}
+		?>
+		<div class="wrap ahf-headers-wrap">
+			<div class="ahf-headers-card">
+				<div class="ahf-headers-top">
+					<h1><?php esc_html_e( 'Headers builder', 'aura-hf' ); ?></h1>
+					<input type="search" id="ahf-headers-search" placeholder="<?php esc_attr_e( 'Search by name', 'aura-hf' ); ?>">
+					<span class="ahf-headers-spacer"></span>
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" enctype="multipart/form-data" class="ahf-import-form">
+						<input type="hidden" name="action" value="ahf_import_header">
+						<?php wp_nonce_field( 'ahf_import_header' ); ?>
+						<label class="ahf-action-btn" for="ahf-import-file"><?php esc_html_e( 'Import header', 'aura-hf' ); ?></label>
+						<input type="file" id="ahf-import-file" name="ahf_import_file" accept=".json,application/json" hidden onchange="this.form.submit()">
+					</form>
+					<button type="button" class="ahf-action-btn ahf-add-header-btn" id="ahf-add-header"><?php esc_html_e( '+ Add new header', 'aura-hf' ); ?></button>
+				</div>
+				<?php if ( isset( $_GET['ahf_import'] ) && 'done' === $_GET['ahf_import'] ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
+					<p class="ahf-headers-note"><?php esc_html_e( 'Header imported.', 'aura-hf' ); ?></p>
+				<?php elseif ( isset( $_GET['ahf_import'] ) && 'failed' === $_GET['ahf_import'] ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
+					<p class="ahf-headers-note ahf-headers-note-error"><?php esc_html_e( 'Import failed. The file was not a valid AuraHF header export.', 'aura-hf' ); ?></p>
+				<?php endif; ?>
+				<div id="ahf-headers-list">
+					<?php foreach ( $registry['headers'] as $header ) :
+						$is_default   = $header['id'] === $registry['default_id'];
+						$assignments  = self::get_assignments_for( $header['id'] );
+						$export_url   = wp_nonce_url( admin_url( 'admin-post.php?action=ahf_export_header&header=' . $header['id'] ), 'ahf_export_header' );
+						?>
+						<div class="ahf-header-row-item" data-name="<?php echo esc_attr( strtolower( $header['name'] ) ); ?>">
+							<div class="ahf-header-row-main">
+								<span class="ahf-header-name"><?php if ( $is_default ) : ?><span class="ahf-default-star" title="<?php esc_attr_e( 'Default header', 'aura-hf' ); ?>">&#9733;</span> <?php endif; ?><?php echo esc_html( $header['name'] ); ?></span>
+								<span class="ahf-header-actions">
+									<a class="ahf-action-btn ahf-edit-btn" href="<?php echo esc_url( $builder_url . '&header=' . $header['id'] ); ?>"><?php esc_html_e( 'Edit', 'aura-hf' ); ?></a>
+									<button type="button" class="ahf-action-btn" data-act="duplicate" data-id="<?php echo esc_attr( $header['id'] ); ?>"><?php esc_html_e( 'Duplicate', 'aura-hf' ); ?></button>
+									<?php if ( ! $is_default ) : ?>
+										<button type="button" class="ahf-action-btn" data-act="set_default" data-id="<?php echo esc_attr( $header['id'] ); ?>"><?php esc_html_e( 'Set as default', 'aura-hf' ); ?></button>
+									<?php endif; ?>
+									<a class="ahf-action-btn" href="<?php echo esc_url( $export_url ); ?>"><?php esc_html_e( 'Export', 'aura-hf' ); ?></a>
+									<button type="button" class="ahf-action-btn" data-act="toggle_assign" data-id="<?php echo esc_attr( $header['id'] ); ?>"><?php esc_html_e( 'Assign', 'aura-hf' ); ?></button>
+									<?php if ( ! $is_default ) : ?>
+										<button type="button" class="ahf-action-btn ahf-danger-btn" data-act="delete" data-id="<?php echo esc_attr( $header['id'] ); ?>"><?php esc_html_e( 'Delete', 'aura-hf' ); ?></button>
+									<?php endif; ?>
+								</span>
+							</div>
+							<div class="ahf-assign-panel" id="assign-<?php echo esc_attr( $header['id'] ); ?>" hidden>
+								<p class="ahf-assign-hint"><?php esc_html_e( 'Show this header on these pages and items instead of the default header. A specific item wins over a content type.', 'aura-hf' ); ?></p>
+								<div class="ahf-assign-cols">
+									<div class="ahf-assign-col">
+										<strong><?php esc_html_e( 'Pages', 'aura-hf' ); ?></strong>
+										<?php foreach ( $pages as $page ) : ?>
+											<label><input type="checkbox" class="ahf-assign-item" value="<?php echo esc_attr( $page->ID ); ?>" <?php checked( in_array( (int) $page->ID, $assignments['items'], true ) ); ?>> <?php echo esc_html( $page->post_title ); ?></label>
+										<?php endforeach; ?>
+									</div>
+									<div class="ahf-assign-col">
+										<strong><?php esc_html_e( 'Recent posts and products', 'aura-hf' ); ?></strong>
+										<?php foreach ( $posts as $post ) : ?>
+											<label><input type="checkbox" class="ahf-assign-item" value="<?php echo esc_attr( $post->ID ); ?>" <?php checked( in_array( (int) $post->ID, $assignments['items'], true ) ); ?>> <?php echo esc_html( $post->post_title ); ?> <em>(<?php echo esc_html( $post->post_type ); ?>)</em></label>
+										<?php endforeach; ?>
+									</div>
+									<div class="ahf-assign-col">
+										<strong><?php esc_html_e( 'Whole content types', 'aura-hf' ); ?></strong>
+										<?php foreach ( $post_types as $type_key => $type_label ) : ?>
+											<label><input type="checkbox" class="ahf-assign-type" value="<?php echo esc_attr( $type_key ); ?>" <?php checked( in_array( $type_key, $assignments['types'], true ) ); ?>> <?php echo esc_html( $type_label ); ?></label>
+										<?php endforeach; ?>
+										<button type="button" class="ahf-save-btn ahf-assign-save" data-id="<?php echo esc_attr( $header['id'] ); ?>"><?php esc_html_e( 'Save assignments', 'aura-hf' ); ?></button>
+									</div>
+								</div>
+							</div>
+						</div>
+					<?php endforeach; ?>
+				</div>
+			</div>
+		</div>
+		<?php
 	}
 
 	public function render_builder_dashboard() {

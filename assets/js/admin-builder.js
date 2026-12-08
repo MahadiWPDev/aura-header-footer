@@ -171,10 +171,19 @@
 			let html = '';
 
 			// Top Bar Shell
+			html += '<div class="ahf-header-strip">';
+			html += '  <a class="ahf-back-link" href="' + escHtml(AuraHFBuilderData.managerUrl || '#') + '" title="Back to headers">&#8592;</a>';
+			html += '  <input type="text" id="ahf-header-name" class="ahf-header-name-input" value="' + escHtml(AuraHFBuilderData.headerName || 'Header') + '" aria-label="Header name">';
+			if (AuraHFBuilderData.isDefault) {
+				html += '  <span class="ahf-default-badge">&#9733; Default header</span>';
+			} else {
+				html += '  <button type="button" id="ahf-set-default-btn" class="ahf-action-btn">&#9733; Set as default</button>';
+			}
+			html += '</div>';
 			html += '<div class="ahf-topbar-shell">';
 			html += '  <div class="ahf-brand-badge">';
 			html += '    <h1>AuraHF Visual Header Builder</h1>';
-			html += '    <span class="ahf-brand-pill">v0.0.08</span>';
+			html += '    <span class="ahf-brand-pill">v0.0.09</span>';
 			html += '  </div>';
 			html += '  <div class="ahf-toolbar-controls">';
 			html += '    <div class="ahf-device-switcher" role="group" aria-label="Device preview">';
@@ -652,6 +661,25 @@
 				state.mode = e.target.value;
 			});
 
+			const setDefaultBtn = app.querySelector('#ahf-set-default-btn');
+			if (setDefaultBtn) {
+				setDefaultBtn.addEventListener('click', function () {
+					const fd = new FormData();
+					fd.append('action', 'ahf_header_action');
+					fd.append('nonce', AuraHFBuilderData.nonce);
+					fd.append('header_action', 'set_default');
+					fd.append('header_id', AuraHFBuilderData.headerId || '');
+					fetch(AuraHFBuilderData.ajaxUrl, { method: 'POST', body: fd })
+						.then(function (r) { return r.json(); })
+						.then(function (res) {
+							if (res && res.success) {
+								AuraHFBuilderData.isDefault = true;
+								render();
+							}
+						});
+				});
+			}
+
 			const headerSettingsBtn = app.querySelector('#ahf-header-settings-btn');
 			if (headerSettingsBtn) {
 				headerSettingsBtn.addEventListener('click', function () { openHeaderSettingsModal(); });
@@ -799,6 +827,9 @@
 				formData.append('action', 'ahf_save_header_builder');
 				formData.append('nonce', AuraHFBuilderData.nonce);
 				formData.append('config', JSON.stringify(state));
+				formData.append('header_id', AuraHFBuilderData.headerId || '');
+				const nameInput = app.querySelector('#ahf-header-name');
+				formData.append('header_name', nameInput ? nameInput.value : (AuraHFBuilderData.headerName || ''));
 
 				fetch(AuraHFBuilderData.ajaxUrl, {
 					method: 'POST',

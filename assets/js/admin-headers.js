@@ -1,0 +1,83 @@
+/**
+ * AuraHF Headers manager: search filter and header actions.
+ */
+(function () {
+	'use strict';
+
+	function post(action, fields) {
+		const fd = new FormData();
+		fd.append('action', 'ahf_header_action');
+		fd.append('nonce', AuraHFHeadersData.nonce);
+		fd.append('header_action', action);
+		Object.keys(fields || {}).forEach(function (k) { fd.append(k, fields[k]); });
+		return fetch(AuraHFHeadersData.ajaxUrl, { method: 'POST', body: fd }).then(function (r) { return r.json(); });
+	}
+
+	document.addEventListener('DOMContentLoaded', function () {
+		const search = document.getElementById('ahf-headers-search');
+		if (search) {
+			search.addEventListener('input', function () {
+				const q = search.value.trim().toLowerCase();
+				document.querySelectorAll('.ahf-header-row-item').forEach(function (row) {
+					row.style.display = !q || row.getAttribute('data-name').indexOf(q) !== -1 ? '' : 'none';
+				});
+			});
+		}
+
+		const addBtn = document.getElementById('ahf-add-header');
+		if (addBtn) {
+			addBtn.addEventListener('click', function () {
+				const name = window.prompt('Name for the new header:', 'New Header');
+				if (name === null) return;
+				post('create', { header_name: name }).then(function (res) {
+					if (res && res.success && res.data && res.data.edit_url) {
+						window.location.href = res.data.edit_url;
+					} else {
+						window.location.reload();
+					}
+				});
+			});
+		}
+
+		document.querySelectorAll('[data-act]').forEach(function (btn) {
+			btn.addEventListener('click', function () {
+				const act = btn.getAttribute('data-act');
+				const id = btn.getAttribute('data-id');
+				if (act === 'toggle_assign') {
+					const panel = document.getElementById('assign-' + id);
+					if (panel) panel.hidden = !panel.hidden;
+					return;
+				}
+				if (act === 'delete' && !window.confirm('Delete this header? This cannot be undone.')) return;
+				if (act === 'set_default' && !window.confirm('Make this the default header for the whole site?')) return;
+				post(act, { header_id: id }).then(function (res) {
+					if (res && res.success) {
+						window.location.reload();
+					} else if (res && res.data && res.data.message) {
+						window.alert(res.data.message);
+					}
+				});
+			});
+		});
+
+		document.querySelectorAll('.ahf-assign-save').forEach(function (btn) {
+			btn.addEventListener('click', function () {
+				const id = btn.getAttribute('data-id');
+				const panel = document.getElementById('assign-' + id);
+				if (!panel) return;
+				const items = Array.from(panel.querySelectorAll('.ahf-assign-item:checked')).map(function (c) { return c.value; });
+				const types = Array.from(panel.querySelectorAll('.ahf-assign-type:checked')).map(function (c) { return c.value; });
+				post('save_assignments', {
+					header_id: id,
+					items: JSON.stringify(items),
+					types: JSON.stringify(types)
+				}).then(function (res) {
+					if (res && res.success) {
+						btn.textContent = 'Saved';
+						setTimeout(function () { btn.textContent = 'Save assignments'; }, 1500);
+					}
+				});
+			});
+		});
+	});
+})();
