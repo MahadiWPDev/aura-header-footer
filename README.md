@@ -55,6 +55,9 @@ Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePre
 
 ## Changelog
 
+### 0.0.06
+- The row checkbox and the row settings gear moved out of the title line onto the top corners of each row: checkbox on the top-left corner, gear on the top-right corner, on all three rows.
+
 ### 0.0.05
 - Element boxes are now small square tiles in the WoodMart builder style, no longer pill shaped, and the move arrow buttons are gone.
 - Elements are rearranged by drag and drop: drag a tile beside another one to reorder it, within its zone or into a different zone or row. A blue edge shows where the tile will land.

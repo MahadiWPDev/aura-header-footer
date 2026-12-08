@@ -754,3 +754,42 @@
 .ahf-zone-box {
 	min-height: 78px;
 }
+
+/* ===== 0.0.06: row corners hold the checkbox and the gear =====
+   The row checkbox sits on the top-left corner of the row card and
+   the row settings gear sits on the top-right corner, so the row
+   title line stays clean. The zones grid keeps a little right
+   padding so the right zone's add button never collides with the
+   corner gear. */
+.ahf-row-card {
+	position: relative;
+}
+
+.ahf-row-toggle {
+	position: absolute;
+	top: 8px;
+	left: 10px;
+	width: 15px;
+	height: 15px;
+	margin: 0;
+	z-index: 3;
+}
+
+.ahf-row-gear {
+	position: absolute;
+	top: 5px;
+	right: 9px;
+	left: auto;
+	width: 22px;
+	height: 22px;
+	font-size: 12px;
+	z-index: 3;
+}
+
+.ahf-row-strip .ahf-zones-grid {
+	padding-right: 30px;
+}
+
+.ahf-row-id {
+	min-width: 104px;
+}
