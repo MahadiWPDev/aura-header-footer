@@ -43,6 +43,25 @@
 			elementor_block: { name: 'Elementor Template', desc: 'Any saved Elementor template' }
 		};
 
+		const ELEMENT_ICONS = {
+			logo: '▣',
+			main_menu: '☰',
+			categories_menu: '▤',
+			search: '⌕',
+			cart: '🛒',
+			wishlist: '♡',
+			compare: '⇄',
+			account: '👤',
+			call_button: '☎',
+			cta_button: '▸',
+			socials: '☺',
+			spacer: '↔',
+			divider: '¦',
+			text: '¶',
+			mobile_burger: '≡',
+			elementor_block: '▩'
+		};
+
 		const ROW_LABELS = {
 			top_bar: 'Top Bar',
 			main_header: 'Main Header',
@@ -141,15 +160,14 @@
 			html += '<div class="ahf-topbar-shell">';
 			html += '  <div class="ahf-brand-badge">';
 			html += '    <h1>AuraHF Visual Header Builder</h1>';
-			html += '    <span class="ahf-brand-pill">v0.0.06</span>';
+			html += '    <span class="ahf-brand-pill">v0.0.07</span>';
 			html += '  </div>';
 			html += '  <div class="ahf-toolbar-controls">';
 			html += '    <div class="ahf-device-switcher" role="group" aria-label="Device preview">';
 			html += '      <button type="button" class="ahf-device-btn ' + (activeDevice === 'desktop' ? 'is-active' : '') + '" data-device="desktop">' + ICON_DESKTOP + '<span>Desktop</span></button>';
 			html += '      <button type="button" class="ahf-device-btn ' + (activeDevice === 'mobile' ? 'is-active' : '') + '" data-device="mobile">' + ICON_MOBILE + '<span>Mobile</span></button>';
 			html += '    </div>';
-			html += '    <a href="' + escHtml(AuraHFBuilderData.cssPageUrl) + '" class="ahf-action-btn">AI Prompt & Custom CSS</a>';
-			html += '    <button type="button" id="ahf-save-builder-btn" class="ahf-save-btn">Save Header Layout</button>';
+			html += '    <a href="' + escHtml(AuraHFBuilderData.cssPageUrl) + '" class="ahf-action-btn">&#9881; AI Prompt & Custom CSS</a>';
 			html += '  </div>';
 			html += '</div>';
 
@@ -179,24 +197,24 @@
 			['top_bar', 'main_header', 'bottom_header'].forEach(function (rowKey) {
 				const row = state.rows[rowKey];
 				html += '<div class="ahf-row-card ' + (row.enabled ? '' : 'is-disabled') + '" data-row="' + rowKey + '">';
-				html += '  <div class="ahf-row-strip">';
-				html += '    <div class="ahf-row-id">';
-				html += '      <input type="checkbox" class="ahf-row-toggle" data-row="' + rowKey + '"' + (row.enabled ? ' checked' : '') + '>';
-				html += '      <span>' + escHtml(ROW_LABELS[rowKey]) + '</span>';
-				html += '      <button type="button" class="ahf-row-gear" data-row="' + rowKey + '" title="Row settings (height and colors)">&#9881;</button>';
-				html += '    </div>';
+				html += '  <div class="ahf-row-label-line">';
+				html += '    <input type="checkbox" class="ahf-row-toggle" data-row="' + rowKey + '"' + (row.enabled ? ' checked' : '') + '>';
+				html += '    <span class="ahf-row-dot"></span>';
+				html += '    <span class="ahf-row-name">' + escHtml(ROW_LABELS[rowKey]) + '</span>';
+				html += '    <button type="button" class="ahf-row-gear" data-row="' + rowKey + '" title="Row settings (height and colors)">&#9881;</button>';
+				html += '  </div>';
 				html += '  <div class="ahf-zones-grid">';
 				['left', 'center', 'right'].forEach(function (zoneKey) {
 					const items = (row.layout && row.layout[zoneKey]) || [];
 					html += '    <div class="ahf-zone-box' + (zoneKey === 'center' ? ' ahf-zone-center-box' : '') + '">';
 					html += '      <button type="button" class="ahf-add-el-btn ahf-zone-plus" data-row="' + rowKey + '" data-zone="' + zoneKey + '" title="Add element to the ' + zoneKey + ' zone" aria-label="Add element">+</button>';
-					html += '      <div class="ahf-zone-label">';
-					html += '        <span>' + zoneKey + ' Zone</span>';
-					html += '      </div>';
 					html += '      <div class="ahf-elements-list">';
+					if (items.length === 0) {
+						html += '        <button type="button" class="ahf-zone-empty-add" data-row="' + rowKey + '" data-zone="' + zoneKey + '" title="Add element">+</button>';
+					}
 					items.forEach(function (el, idx) {
 						html += '        <div class="ahf-el-chip" draggable="true" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" title="Drag to move, click to open settings">';
-						html += '          <span class="ahf-el-chip-grip">&#10265;</span>';
+						html += '          <span class="ahf-el-chip-icon">' + (ELEMENT_ICONS[el.type] || '▣') + '</span>';
 						html += '          <span class="ahf-el-chip-name">' + escHtml(elName(el.type)) + '</span>';
 						html += '          <button type="button" class="ahf-edit-el ahf-chip-gear" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" title="Settings">&#9881;</button>';
 						html += '          <button type="button" class="ahf-del-el ahf-chip-cross" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" title="Remove">&times;</button>';
@@ -206,7 +224,6 @@
 					html += '    </div>';
 				});
 				html += '  </div>';
-				html += '  </div>';
 				html += '  <div class="ahf-row-settings-panel" id="ahf-row-settings-' + rowKey + '" hidden>';
 				html += '    <label>Height: <input type="number" class="ahf-row-prop" data-row="' + rowKey + '" data-prop="height" value="' + escHtml(row.height) + '">px</label>';
 				html += '    <label>BG: <input type="color" class="ahf-row-prop" data-row="' + rowKey + '" data-prop="bg_color" value="' + escHtml(row.bg_color) + '"></label>';
@@ -215,6 +232,12 @@
 				html += '  </div>';
 				html += '</div>';
 			});
+			html += '</div>';
+
+			// Bottom action bar
+			html += '<div class="ahf-bottom-bar">';
+			html += '  <button type="button" id="ahf-save-builder-btn" class="ahf-save-btn">Save header</button>';
+			html += '  <a href="' + escHtml(AuraHFBuilderData.cssPageUrl) + '" class="ahf-action-btn ahf-bottom-css-btn">AI Prompt & Custom CSS</a>';
 			html += '</div>';
 
 			app.innerHTML = html;
@@ -457,6 +480,12 @@
 				});
 			});
 
+			app.querySelectorAll('.ahf-zone-empty-add').forEach(function (btn) {
+				btn.addEventListener('click', function () {
+					openAddModal(btn.getAttribute('data-row'), btn.getAttribute('data-zone'));
+				});
+			});
+
 			app.querySelectorAll('.ahf-add-el-btn').forEach(function (btn) {
 				btn.addEventListener('click', function () {
 					openAddModal(btn.getAttribute('data-row'), btn.getAttribute('data-zone'));
@@ -536,7 +565,7 @@
 					if (!dragSrc) return;
 					e.preventDefault();
 					const zoneBox = list.closest('.ahf-zone-box');
-					const addBtn = zoneBox ? zoneBox.querySelector('.ahf-add-el') : null;
+					const addBtn = zoneBox ? zoneBox.querySelector('.ahf-add-el-btn') : null;
 					if (!addBtn) return;
 					const dst = {
 						row: addBtn.getAttribute('data-row'),

@@ -55,6 +55,11 @@ Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePre
 
 ## Changelog
 
+### 0.0.07
+- The builder now follows the reference layout: a light white toolbar, row cards with a small label line on top (enable checkbox, green status dot, row name, settings gear at the right), and full width light gray zones with no left name column.
+- Elements are black icon chips with a small icon before the name, flowing side by side inside the zone. The chip gear and remove cross appear on hover, and drag and drop reordering still works.
+- Empty zones show a centered plus that opens the element catalog, and the Save button moved to a bottom action bar like the reference.
+
 ### 0.0.06
 - The row checkbox and the row settings gear moved out of the title line onto the top corners of each row: checkbox on the top-left corner, gear on the top-right corner, on all three rows.
 
