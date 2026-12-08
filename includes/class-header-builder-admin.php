@@ -569,6 +569,10 @@ class AuraHF_Header_Builder_Admin {
 	}
 
 	public function enqueue_admin_assets( $hook ) {
+		// The menu icon is a raster image and core does not size raster
+		// menu icons, so pin it to the standard 20px box on every screen.
+		wp_add_inline_style( 'common', '#adminmenu #toplevel_page_aura-hf .wp-menu-image img { width: 20px; height: 20px; object-fit: contain; }' );
+
 		if ( 'toplevel_page_aura-hf' === $hook ) {
 			wp_enqueue_style( 'ahf-admin-builder', AHF_URL . 'assets/css/admin-builder.css', [], AHF_VERSION );
 			return;

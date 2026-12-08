@@ -59,6 +59,9 @@ Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePre
 
 ## Changelog
 
+### 0.0.12
+- The final AuraHF logo artwork (the 4K master) now ships with the plugin, as optimized images: the symbol in the WordPress admin menu, the full lockup at the top of the Header Builder and on the Templates, Header, Footer and Custom CSS & AI Prompt screens, and the full logo at the top of this README.
+
 ### 0.0.11
 - The official AuraHF logo is now part of the plugin: it sits in the WordPress admin menu as the menu icon (symbol version), at the top of the Header Builder, and on the Templates, Header, Footer and Custom CSS & AI Prompt screens. It also tops this README.
 
