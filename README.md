@@ -55,6 +55,11 @@ Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePre
 
 ## Changelog
 
+### 0.0.04
+- Elements inside a zone are now small boxes in a single horizontal line, side by side exactly like they appear on the real site, never stacked one under another in the builder.
+- Clicking an element box opens its settings popup (the gear button does the same), and the remove cross now sits raised on the top corner of each box.
+- Rows slimmed a little further with tighter zone padding.
+
 ### 0.0.03
 - Builder rows are now slim single-line strips: the row name sits on the left and the three zones run side by side on the same line, so all three rows together take about the space one row card used before. No more long scrolling to reach Save.
 - Row settings (height, background, text and accent colors) moved into a small panel that opens from the gear button on each row strip.

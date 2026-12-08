@@ -125,7 +125,7 @@
 			html += '<div class="ahf-topbar-shell">';
 			html += '  <div class="ahf-brand-badge">';
 			html += '    <h1>AuraHF Visual Header Builder</h1>';
-			html += '    <span class="ahf-brand-pill">v0.0.03</span>';
+			html += '    <span class="ahf-brand-pill">v0.0.04</span>';
 			html += '  </div>';
 			html += '  <div class="ahf-toolbar-controls">';
 			html += '    <div class="ahf-device-switcher" role="group" aria-label="Device preview">';
@@ -179,14 +179,14 @@
 					html += '      </div>';
 					html += '      <div class="ahf-elements-list">';
 					items.forEach(function (el, idx) {
-						html += '        <div class="ahf-el-chip">';
-						html += '          <span>' + escHtml(elName(el.type)) + '</span>';
+						html += '        <div class="ahf-el-chip" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" title="Click to open settings">';
+						html += '          <span class="ahf-el-chip-name">' + escHtml(elName(el.type)) + '</span>';
 						html += '          <span class="ahf-el-chip-actions">';
 						html += '            <button type="button" class="ahf-move-el" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" data-dir="-1" title="Move earlier">&#8592;</button>';
 						html += '            <button type="button" class="ahf-move-el" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" data-dir="1" title="Move later">&#8594;</button>';
 						html += '            <button type="button" class="ahf-edit-el" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" title="Configure">&#9881;</button>';
-						html += '            <button type="button" class="ahf-del-el" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" title="Remove">&times;</button>';
 						html += '          </span>';
+						html += '          <button type="button" class="ahf-del-el ahf-chip-cross" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" title="Remove">&times;</button>';
 						html += '        </div>';
 					});
 					html += '      </div>';
@@ -453,6 +453,15 @@
 			app.querySelectorAll('.ahf-edit-el').forEach(function (btn) {
 				btn.addEventListener('click', function () {
 					openEditModal(btn.getAttribute('data-row'), btn.getAttribute('data-zone'), Number(btn.getAttribute('data-idx')));
+				});
+			});
+
+			// Clicking anywhere on an element box (except its buttons)
+			// opens the settings popup for that element.
+			app.querySelectorAll('.ahf-el-chip').forEach(function (chip) {
+				chip.addEventListener('click', function (e) {
+					if (e.target.closest('button')) return;
+					openEditModal(chip.getAttribute('data-row'), chip.getAttribute('data-zone'), Number(chip.getAttribute('data-idx')));
 				});
 			});
 

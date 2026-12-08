@@ -615,3 +615,67 @@
 	gap: 8px;
 	padding: 8px;
 }
+
+/* ===== 0.0.04: small element boxes, always side by side =====
+   Elements inside a zone sit in one horizontal line of small boxes,
+   exactly like they appear on the real site, never stacked. Clicking
+   a box opens its settings popup; the remove cross sits raised on
+   the box corner. */
+.ahf-elements-list {
+	flex-wrap: nowrap;
+	align-items: center;
+	gap: 14px;
+	overflow-x: auto;
+	overflow-y: hidden;
+	padding: 9px 9px 4px 2px;
+	scrollbar-width: thin;
+}
+
+.ahf-el-chip {
+	position: relative;
+	flex: 0 0 auto;
+	white-space: nowrap;
+	padding: 5px 8px;
+	font-size: 11.5px;
+	cursor: pointer;
+}
+
+.ahf-el-chip:hover {
+	border-color: #2563eb;
+}
+
+.ahf-el-chip .ahf-chip-cross {
+	position: absolute;
+	top: -7px;
+	right: -7px;
+	width: 16px;
+	height: 16px;
+	padding: 0;
+	border: none;
+	border-radius: 50%;
+	background: #dc2626;
+	color: #ffffff;
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
+	z-index: 2;
+	cursor: pointer;
+}
+
+.ahf-el-chip .ahf-chip-cross:hover {
+	background: #b91c1c;
+	color: #ffffff;
+}
+
+.ahf-row-strip {
+	padding: 8px 10px;
+}
+
+.ahf-zone-box {
+	min-height: 40px;
+	padding: 7px 9px;
+}
