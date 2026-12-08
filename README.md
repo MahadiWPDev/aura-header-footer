@@ -59,6 +59,9 @@ Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePre
 
 ## Changelog
 
+### 0.0.16
+- The small logo used on the plugin screens and inside the Header Builder no longer carries the tagline line; it is just the symbol and the AuraHF name, so it stays clean at small sizes. The full logo at the top of this README is unchanged.
+
 ### 0.0.15
 - The Header Builder shows the colorful logo again, the same lockup as the plugin screens. The dark rounded variant stays in the plugin as a small compressed alternate asset, ready to use.
 
