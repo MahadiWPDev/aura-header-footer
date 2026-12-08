@@ -528,7 +528,7 @@
 	font-size: 14px;
 }
 
-/* Desktop fix for the Elementor Smart Menu widget (v1.0.0 patch):
+/* Desktop fix for the Elementor Smart Menu widget:
    the widget renders its menu inside .ahf-mobile-drawer, which is
    an off-canvas panel translated 100% off screen at every width.
    On desktop the burger is hidden, so without this block the

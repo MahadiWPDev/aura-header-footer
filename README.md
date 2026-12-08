@@ -55,19 +55,16 @@ Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePre
 
 ## Changelog
 
-### 2.0.0
-- Builder rebuilt: Desktop / Mobile device toggle with icons and a narrowed phone width canvas in mobile mode.
-- Round plus button in every zone corner opens the element catalog as a popup grid of small cards.
-- New **Generate Mobile Layout** button builds the mobile zones automatically from the desktop layout.
-- New elements: **Spacer** (pixel width with optional mobile width), **Divider**, **WooCommerce Cart** (live count badge and subtotal via cart fragments), **Wishlist**, **Compare**, **My Account**, and **Custom Text**.
+### 0.0.01
+- Initial public release.
+- Visual header builder: 3 rows (Top Bar, Main Header, Bottom Header), each with left, center and right zones, a Desktop / Mobile device toggle with a narrowed phone width canvas in mobile mode, and a round plus button in every zone corner that opens the element catalog as a popup grid.
+- **Generate Mobile Layout** button builds the mobile zones automatically from the desktop layout.
+- 16 elements: logo, main menu with mega menu support, categories dropdown, smart call button (full number on desktop, round call icon on smaller screens), search, socials, CTA button, mobile burger, Elementor block, **Spacer** (pixel width), **Divider**, **WooCommerce Cart** (live count badge and subtotal via cart fragments), **Wishlist**, **Compare**, **My Account**, and **Custom Text**.
 - Per-element style settings: text color, hover color, font size, icon size and spacing, stored per element instance.
-- New dynamic CSS generator emits per-instance rules from the saved layout, with mobile rules inside `@media (max-width: 1024px)`, attached to the frontend header stylesheet.
-- Header AI prompt now includes the actual layout structure, the fixed class map, the breakpoints, the real generated dynamic CSS and the current custom CSS.
-- New footer section on the Custom CSS page: separate footer Custom CSS editor (option `ahf_footer_custom_css`) and a footer AI prompt describing the footer wrapper and the active Elementor footer template.
-- Row titles simplified to Top Bar, Main Header and Bottom Header; overall builder UI polish.
-
-### 1.0.0
-- Initial public release: 3-row visual header builder, 9 header elements, mega menu, smart call button, Elementor header/footer templates, theme compatibility for Hello Elementor, Astra, GeneratePress and Kadence, and the first AI prompt generator.
+- Dynamic CSS generator emits per-instance rules from the saved layout, with mobile rules inside `@media (max-width: 1024px)`, attached to the frontend header stylesheet.
+- Header AI prompt includes the actual layout structure, the fixed class map, the breakpoints, the real generated dynamic CSS and the current custom CSS.
+- Footer section on the Custom CSS page: separate footer Custom CSS editor (option `ahf_footer_custom_css`) and a footer AI prompt describing the footer wrapper and the active Elementor footer template.
+- Elementor header and footer templates, plus theme compatibility for Hello Elementor, Astra, GeneratePress and Kadence.
 
 ## License
 
