@@ -45,14 +45,24 @@ class AuraHF_Header_Builder_Admin {
 				'blur'     => true,
 				'height'   => 68,
 			],
+			'general' => [
+				'overlap'        => false,
+				'boxed'          => false,
+				'full_width'     => false,
+				'dropdowns_dark' => false,
+			],
 			'rows'   => [
 				'top_bar'       => [
 					'enabled'      => true,
 					'height'       => 40,
+					'height_mobile' => 0,
+					'hide_desktop'  => false,
+					'hide_mobile'   => false,
 					'bg_color'     => '#0f172a',
 					'text_color'   => '#f8fafc',
 					'accent_color' => '#38bdf8',
 					'border_color' => '#1e293b',
+					'bg_image'     => '',
 					'layout'       => [
 						'left'   => [
 							[
@@ -83,10 +93,14 @@ class AuraHF_Header_Builder_Admin {
 				'main_header'   => [
 					'enabled'      => true,
 					'height'       => 78,
+					'height_mobile' => 0,
+					'hide_desktop'  => false,
+					'hide_mobile'   => false,
 					'bg_color'     => '#ffffff',
 					'text_color'   => '#0f172a',
 					'accent_color' => '#2563eb',
 					'border_color' => '#e2e8f0',
+					'bg_image'     => '',
 					'layout'       => [
 						'left'   => [
 							[
@@ -142,10 +156,14 @@ class AuraHF_Header_Builder_Admin {
 				'bottom_header' => [
 					'enabled'      => false,
 					'height'       => 52,
+					'height_mobile' => 0,
+					'hide_desktop'  => false,
+					'hide_mobile'   => false,
 					'bg_color'     => '#f8fafc',
 					'text_color'   => '#0f172a',
 					'accent_color' => '#2563eb',
 					'border_color' => '#e2e8f0',
+					'bg_image'     => '',
 					'layout'       => [
 						'left'   => [
 							[

@@ -659,3 +659,63 @@
 .ahf-text-element p {
 	margin: 0;
 }
+
+/* ===== 0.0.08: header general settings and row responsive options ===== */
+@media (max-width: 1024px) {
+	.ahf-header-row {
+		min-height: var(--ahf-row-height-mobile, var(--ahf-row-height, 70px));
+	}
+
+	.ahf-row-hide-mobile {
+		display: none !important;
+	}
+}
+
+@media (min-width: 1025px) {
+	.ahf-row-hide-desktop {
+		display: none !important;
+	}
+}
+
+/* Make it overlap: the header floats over the page content. */
+.ahf-visual-header.ahf-header-overlap {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	z-index: 999;
+}
+
+/* Make it boxed: the header block itself is boxed and centered. */
+.ahf-visual-header.ahf-header-boxed {
+	max-width: 1320px;
+	margin-left: auto;
+	margin-right: auto;
+	box-shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
+}
+
+/* Full width header: containers stretch to the edges. */
+.ahf-visual-header.ahf-header-fullwidth .ahf-container {
+	max-width: 100%;
+}
+
+/* Header dropdowns dark: menu, categories and drawer panels go dark. */
+.ahf-dropdowns-dark .ahf-mega-menu-panel,
+.ahf-dropdowns-dark .ahf-categories-dropdown,
+.ahf-dropdowns-dark .ahf-mobile-drawer {
+	background-color: #111827;
+	color: #f8fafc;
+}
+
+.ahf-dropdowns-dark .ahf-mega-menu-panel a,
+.ahf-dropdowns-dark .ahf-categories-dropdown a,
+.ahf-dropdowns-dark .ahf-mobile-drawer a {
+	color: #f8fafc;
+}
+
+/* Row background image (0.0.08), set as a CSS variable by the renderer. */
+.ahf-header-row {
+	background-image: var(--ahf-row-bg-image, none);
+	background-size: cover;
+	background-position: center;
+}

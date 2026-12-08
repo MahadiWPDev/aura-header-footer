@@ -67,13 +67,28 @@ class AuraHF_Header_Renderer {
 		$sticky_class = ! empty( $sticky['enabled'] ) ? ' ahf-is-sticky-enabled' : '';
 		$blur_class   = ! empty( $sticky['blur'] ) ? ' ahf-sticky-blur' : '';
 
+		$general       = $config['general'] ?? [];
+		$general_class = '';
+		if ( ! empty( $general['overlap'] ) ) {
+			$general_class .= ' ahf-header-overlap';
+		}
+		if ( ! empty( $general['boxed'] ) ) {
+			$general_class .= ' ahf-header-boxed';
+		}
+		if ( ! empty( $general['full_width'] ) ) {
+			$general_class .= ' ahf-header-fullwidth';
+		}
+		if ( ! empty( $general['dropdowns_dark'] ) ) {
+			$general_class .= ' ahf-dropdowns-dark';
+		}
+
 		$sticky_vars = sprintf(
 			'--ahf-sticky-bg:%s;--ahf-sticky-height:%dpx;',
 			esc_attr( $sticky['bg_color'] ?? '#ffffff' ),
 			absint( $sticky['height'] ?? 68 )
 		);
 		?>
-		<header id="ahf-site-header" class="ahf-site-header ahf-visual-header<?php echo esc_attr( $sticky_class . $blur_class ); ?>" style="<?php echo esc_attr( $sticky_vars ); ?>" role="banner">
+		<header id="ahf-site-header" class="ahf-site-header ahf-visual-header<?php echo esc_attr( $sticky_class . $blur_class . $general_class ); ?>" style="<?php echo esc_attr( $sticky_vars ); ?>" role="banner">
 			<?php
 			$row_definitions = [
 				'top_bar'       => 'ahf-top-bar',
@@ -95,8 +110,22 @@ class AuraHF_Header_Renderer {
 					esc_attr( $row['accent_color'] ?? '#2563eb' ),
 					esc_attr( $row['border_color'] ?? '#e2e8f0' )
 				);
+				if ( ! empty( $row['height_mobile'] ) ) {
+					$row_style .= sprintf( '--ahf-row-height-mobile:%dpx;', absint( $row['height_mobile'] ) );
+				}
+				if ( ! empty( $row['bg_image'] ) ) {
+					$row_style .= sprintf( '--ahf-row-bg-image:url(%s);', esc_url( $row['bg_image'] ) );
+				}
+
+				$row_visibility_class = '';
+				if ( ! empty( $row['hide_desktop'] ) ) {
+					$row_visibility_class .= ' ahf-row-hide-desktop';
+				}
+				if ( ! empty( $row['hide_mobile'] ) ) {
+					$row_visibility_class .= ' ahf-row-hide-mobile';
+				}
 				?>
-				<div class="ahf-header-row <?php echo esc_attr( $row_css_class ); ?>" style="<?php echo esc_attr( $row_style ); ?>">
+				<div class="ahf-header-row <?php echo esc_attr( $row_css_class . $row_visibility_class ); ?>" style="<?php echo esc_attr( $row_style ); ?>">
 					<!-- Single 3-zone layout for every device. At 1024px and
 					     below the frontend CSS hides the center zone, shows
 					     the hamburger and shrinks the call button, so one
@@ -325,18 +354,40 @@ class AuraHF_Header_Renderer {
 					break;
 				}
 				$cart_label = ! empty( $settings['label'] ) ? $settings['label'] : __( 'Cart', 'aura-hf' );
+
+				// Display mode (0.0.08): which parts of the cart link show.
+				// Without a saved mode, the legacy flags decide.
+				$display_mode = $settings['display_mode'] ?? 'icon_text';
+				$show_icon    = true;
+				$show_label   = true;
+				$show_subtotal = ! empty( $settings['show_subtotal'] );
+				if ( 'text' === $display_mode ) {
+					$show_icon     = false;
+					$show_subtotal = false;
+				} elseif ( 'text_subtotal' === $display_mode ) {
+					$show_icon     = false;
+					$show_subtotal = true;
+				} elseif ( 'icon' === $display_mode ) {
+					$show_label    = false;
+					$show_subtotal = false;
+				} elseif ( 'icon_subtotal' === $display_mode ) {
+					$show_label    = false;
+					$show_subtotal = true;
+				}
 				?>
 				<a href="<?php echo esc_url( wc_get_cart_url() ); ?>" class="ahf-element ahf-icon-link ahf-cart-link<?php echo esc_attr( $instance_class ); ?>" aria-label="<?php echo esc_attr( $cart_label ); ?>">
+					<?php if ( $show_icon ) : ?>
 					<span class="ahf-icon-link-icon" aria-hidden="true">
 						<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
 					</span>
-					<?php if ( ! empty( $cart_label ) ) : ?>
+					<?php endif; ?>
+					<?php if ( $show_label && ! empty( $cart_label ) ) : ?>
 						<span class="ahf-icon-link-label"><?php echo esc_html( $cart_label ); ?></span>
 					<?php endif; ?>
 					<?php if ( ! empty( $settings['show_count'] ) ) : ?>
 						<?php echo self::cart_count_badge_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					<?php endif; ?>
-					<?php if ( ! empty( $settings['show_subtotal'] ) ) : ?>
+					<?php if ( $show_subtotal ) : ?>
 						<?php echo self::cart_subtotal_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					<?php endif; ?>
 				</a>

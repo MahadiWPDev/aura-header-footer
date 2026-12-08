@@ -55,6 +55,13 @@ Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePre
 
 ## Changelog
 
+### 0.0.08
+- All settings popups rebuilt in the reference style: light window, tabs, gray section cards, segmented option buttons, toggle switches and sliders, with the Save button at the bottom.
+- Row settings (gear on each row) now open a Configure Row settings popup: General tab with row height and row height on mobile sliders plus Hide on desktop and Hide on mobile toggles, Style tab with a Dark/Light text color scheme, background color, background image upload, text, accent and border colors. The hide toggles and mobile height work on the real site.
+- New Settings button in the toolbar opens Configure Header settings: General tab with Make it overlap, Make it boxed, Full width header and Header dropdowns dark toggles, and a Sticky header tab holding the sticky options that used to sit in the strip. All four toggles change the real header.
+- The add element popup is now titled Add element to this section, with a live search box and icon cards for every element.
+- Element settings popups use the same tabbed design. The main menu Style tab gains item style (Default, Underline, Background), alignment and gap controls that apply on the site, and the cart gains a Display control (Text, Text with subtotal, Icon, Icon with subtotal, Icon with text) that changes how the cart link renders.
+
 ### 0.0.07
 - The builder now follows the reference layout: a light white toolbar, row cards with a small label line on top (enable checkbox, green status dot, row name, settings gear at the right), and full width light gray zones with no left name column.
 - Elements are black icon chips with a small icon before the name, flowing side by side inside the zone. The chip gear and remove cross appear on hover, and drag and drop reordering still works.

@@ -7,6 +7,16 @@
 
 		let state = JSON.parse(JSON.stringify(AuraHFBuilderData.config));
 		let activeDevice = 'desktop';
+
+		// Defaults for settings added in 0.0.08, so layouts saved by
+		// older versions open cleanly.
+		state.general = Object.assign({ overlap: false, boxed: false, full_width: false, dropdowns_dark: false }, state.general || {});
+		['top_bar', 'main_header', 'bottom_header'].forEach(function (rk) {
+			if (!state.rows[rk]) return;
+			if (typeof state.rows[rk].height_mobile === 'undefined') state.rows[rk].height_mobile = 0;
+			if (typeof state.rows[rk].hide_desktop === 'undefined') state.rows[rk].hide_desktop = false;
+			if (typeof state.rows[rk].hide_mobile === 'undefined') state.rows[rk].hide_mobile = false;
+		});
 		let dragSrc = null;
 		let lastDragEnd = 0;
 
@@ -100,7 +110,11 @@
 				label: '',
 				menu_slug: firstMenuSlug(),
 				hover_style: 'underline',
-				button_style: 'solid'
+				button_style: 'solid',
+				display_mode: 'icon_text',
+				menu_align: 'left',
+				menu_gap: 'medium',
+				menu_gap_custom: 20
 			};
 			switch (type) {
 				case 'logo':
@@ -160,14 +174,15 @@
 			html += '<div class="ahf-topbar-shell">';
 			html += '  <div class="ahf-brand-badge">';
 			html += '    <h1>AuraHF Visual Header Builder</h1>';
-			html += '    <span class="ahf-brand-pill">v0.0.07</span>';
+			html += '    <span class="ahf-brand-pill">v0.0.08</span>';
 			html += '  </div>';
 			html += '  <div class="ahf-toolbar-controls">';
 			html += '    <div class="ahf-device-switcher" role="group" aria-label="Device preview">';
 			html += '      <button type="button" class="ahf-device-btn ' + (activeDevice === 'desktop' ? 'is-active' : '') + '" data-device="desktop">' + ICON_DESKTOP + '<span>Desktop</span></button>';
 			html += '      <button type="button" class="ahf-device-btn ' + (activeDevice === 'mobile' ? 'is-active' : '') + '" data-device="mobile">' + ICON_MOBILE + '<span>Mobile</span></button>';
 			html += '    </div>';
-			html += '    <a href="' + escHtml(AuraHFBuilderData.cssPageUrl) + '" class="ahf-action-btn">&#9881; AI Prompt & Custom CSS</a>';
+			html += '    <button type="button" id="ahf-header-settings-btn" class="ahf-action-btn">&#9881; Settings</button>';
+			html += '    <a href="' + escHtml(AuraHFBuilderData.cssPageUrl) + '" class="ahf-action-btn">AI Prompt & Custom CSS</a>';
 			html += '  </div>';
 			html += '</div>';
 
@@ -182,9 +197,7 @@
 			html += '    </label>';
 			html += '  </div>';
 			html += '  <div class="ahf-strip-group">';
-			html += '    <label><input type="checkbox" id="ahf-sticky-enabled"' + (state.sticky.enabled ? ' checked' : '') + '> <strong>Enable Sticky Main Header</strong></label>';
-			html += '    <label>Sticky Height (px): <input type="number" id="ahf-sticky-height" min="48" max="150" value="' + escHtml(state.sticky.height) + '" style="width:65px;"></label>';
-			html += '    <label>Sticky BG: <input type="color" id="ahf-sticky-bg" value="' + escHtml(state.sticky.bg_color) + '"></label>';
+			html += '    <span class="ahf-strip-hint">Header wide options live in the <strong>Settings</strong> button above: overlap, boxed, full width, dark dropdowns and the sticky header.</span>';
 			html += '  </div>';
 			html += '</div>';
 
@@ -224,12 +237,6 @@
 					html += '    </div>';
 				});
 				html += '  </div>';
-				html += '  <div class="ahf-row-settings-panel" id="ahf-row-settings-' + rowKey + '" hidden>';
-				html += '    <label>Height: <input type="number" class="ahf-row-prop" data-row="' + rowKey + '" data-prop="height" value="' + escHtml(row.height) + '">px</label>';
-				html += '    <label>BG: <input type="color" class="ahf-row-prop" data-row="' + rowKey + '" data-prop="bg_color" value="' + escHtml(row.bg_color) + '"></label>';
-				html += '    <label>Text: <input type="color" class="ahf-row-prop" data-row="' + rowKey + '" data-prop="text_color" value="' + escHtml(row.text_color) + '"></label>';
-				html += '    <label>Accent: <input type="color" class="ahf-row-prop" data-row="' + rowKey + '" data-prop="accent_color" value="' + escHtml(row.accent_color) + '"></label>';
-				html += '  </div>';
 				html += '</div>';
 			});
 			html += '</div>';
@@ -244,27 +251,201 @@
 			bindEvents();
 		}
 
+		function segHtml(id, options, current) {
+			let h = '<div class="ahf-seg" role="group">';
+			options.forEach(function (opt) {
+				h += '<button type="button" class="ahf-seg-btn' + (opt[0] === current ? ' is-active' : '') + '" data-seg="' + id + '" data-val="' + escHtml(opt[0]) + '">' + escHtml(opt[1]) + '</button>';
+			});
+			h += '</div><input type="hidden" id="' + id + '" value="' + escHtml(current) + '">';
+			return h;
+		}
+
+		function switchHtml(id, checked, label, desc) {
+			return '<div class="ahf-setting-row"><div class="ahf-setting-text"><span class="ahf-setting-label">' + escHtml(label) + '</span>'
+				+ (desc ? '<span class="ahf-setting-desc">' + escHtml(desc) + '</span>' : '')
+				+ '</div><label class="ahf-switch"><input type="checkbox" id="' + id + '"' + (checked ? ' checked' : '') + '><span class="ahf-switch-track"></span></label></div>';
+		}
+
+		function rangeRowHtml(id, label, desc, min, max, value) {
+			return '<div class="ahf-setting-block"><span class="ahf-setting-label">' + escHtml(label) + '</span>'
+				+ '<div class="ahf-range-row"><input type="range" class="ahf-range" data-num="' + id + '" min="' + min + '" max="' + max + '" value="' + value + '">'
+				+ '<span class="ahf-range-val"><input type="number" id="' + id + '" min="' + min + '" max="' + max + '" value="' + value + '"> px</span></div>'
+				+ (desc ? '<span class="ahf-setting-desc">' + escHtml(desc) + '</span>' : '') + '</div>';
+		}
+
+		function bindModalControls(modal) {
+			modal.querySelectorAll('.ahf-seg-btn').forEach(function (btn) {
+				btn.addEventListener('click', function () {
+					const hidden = modal.querySelector('#' + btn.getAttribute('data-seg'));
+					modal.querySelectorAll('.ahf-seg-btn[data-seg="' + btn.getAttribute('data-seg') + '"]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+					if (hidden) {
+						hidden.value = btn.getAttribute('data-val');
+						hidden.dispatchEvent(new Event('change'));
+					}
+				});
+			});
+			modal.querySelectorAll('.ahf-range').forEach(function (range) {
+				const num = modal.querySelector('#' + range.getAttribute('data-num'));
+				if (!num) return;
+				range.addEventListener('input', function () { num.value = range.value; });
+				num.addEventListener('input', function () { range.value = num.value; });
+			});
+			modal.querySelectorAll('.ahf-tab-btn').forEach(function (btn) {
+				btn.addEventListener('click', function () {
+					modal.querySelectorAll('.ahf-tab-btn').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+					modal.querySelectorAll('.ahf-tab-pane').forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== btn.getAttribute('data-tab'); });
+				});
+			});
+		}
+
+		function openSettingsModal(title, tabs, onSave) {
+			const modal = document.createElement('div');
+			modal.className = 'ahf-modal-backdrop';
+			let tabsHtml = '<div class="ahf-modal-tabs">';
+			let panesHtml = '';
+			tabs.forEach(function (tab, i) {
+				tabsHtml += '<button type="button" class="ahf-tab-btn' + (i === 0 ? ' is-active' : '') + '" data-tab="' + tab.id + '">' + escHtml(tab.label) + '</button>';
+				panesHtml += '<div class="ahf-tab-pane" data-pane="' + tab.id + '"' + (i === 0 ? '' : ' hidden') + '>' + tab.html + '</div>';
+			});
+			tabsHtml += '</div>';
+			modal.innerHTML = '<div class="ahf-modal-card ahf-modal-settings">'
+				+ '<div class="ahf-modal-head"><h3>' + escHtml(title) + '</h3><button type="button" class="ahf-modal-close">&times;</button></div>'
+				+ tabsHtml
+				+ '<div class="ahf-modal-body">' + panesHtml + '</div>'
+				+ '<div class="ahf-modal-foot"><button type="button" class="ahf-save-btn ahf-modal-save">Save</button></div></div>';
+			document.body.appendChild(modal);
+			modal.querySelector('.ahf-modal-close').addEventListener('click', function () { modal.remove(); });
+			modal.addEventListener('click', function (e) { if (e.target === modal) modal.remove(); });
+			bindModalControls(modal);
+			modal.querySelector('.ahf-modal-save').addEventListener('click', function () {
+				onSave(modal);
+				modal.remove();
+				render();
+			});
+			return modal;
+		}
+
+		function openRowSettingsModal(rowKey) {
+			const row = state.rows[rowKey];
+			const mobVal = row.height_mobile > 0 ? row.height_mobile : row.height;
+			const general = '<div class="ahf-section-card">'
+				+ rangeRowHtml('rs-height', 'Row height', 'Determine the header height value in pixels.', 32, 220, row.height)
+				+ rangeRowHtml('rs-height-mobile', 'Row height on mobile devices', 'Determine the header height for mobile devices value in pixels.', 32, 220, mobVal)
+				+ '</div>'
+				+ '<h4 class="ahf-section-title">Responsive</h4><div class="ahf-section-card">'
+				+ switchHtml('rs-hide-desktop', row.hide_desktop, 'Hide on desktop', 'Disable this row for desktop devices.')
+				+ switchHtml('rs-hide-mobile', row.hide_mobile, 'Hide on mobile', 'Disable this row for mobile devices.')
+				+ '</div>';
+			const scheme = (row.text_color || '').toLowerCase() === '#f8fafc' ? 'light' : 'dark';
+			const style = '<h4 class="ahf-section-title">Colors</h4><div class="ahf-section-card">'
+				+ '<div class="ahf-setting-block"><span class="ahf-setting-label">Text color scheme</span>'
+				+ segHtml('rs-scheme', [['dark', 'Dark'], ['light', 'Light']], scheme)
+				+ '<span class="ahf-setting-desc">Select different text color scheme depending on your background.</span></div>'
+				+ '<div class="ahf-form-row"><label>Background color</label><input type="color" id="rs-bg" value="' + escHtml(row.bg_color) + '"></div>'
+				+ '<div class="ahf-form-row"><label>Background image URL</label><input type="url" id="rs-bg-image" value="' + escHtml(row.bg_image || '') + '"></div>'
+				+ '<div class="ahf-form-row"><button type="button" id="rs-bg-upload" class="button">Upload an image</button></div>'
+				+ '<div class="ahf-form-row"><label>Text color</label><input type="color" id="rs-text" value="' + escHtml(row.text_color) + '"></div>'
+				+ '<div class="ahf-form-row"><label>Accent color</label><input type="color" id="rs-accent" value="' + escHtml(row.accent_color) + '"></div>'
+				+ '<div class="ahf-form-row"><label>Border color</label><input type="color" id="rs-border" value="' + escHtml(row.border_color || '#e2e8f0') + '"></div>'
+				+ '</div>';
+			const modal = openSettingsModal('Configure ' + ROW_LABELS[rowKey] + ' settings', [
+				{ id: 'general', label: 'General', html: general },
+				{ id: 'style', label: 'Style', html: style }
+			], function (m) {
+				function v(id) { const n = m.querySelector('#' + id); return n ? n.value : ''; }
+				function c(id) { const n = m.querySelector('#' + id); return n ? n.checked : false; }
+				row.height = Math.max(32, Math.min(220, Number(v('rs-height')) || row.height));
+				row.height_mobile = Math.max(0, Math.min(220, Number(v('rs-height-mobile')) || 0));
+				row.hide_desktop = c('rs-hide-desktop');
+				row.hide_mobile = c('rs-hide-mobile');
+				row.bg_color = v('rs-bg');
+				row.bg_image = v('rs-bg-image');
+				row.text_color = v('rs-text');
+				row.accent_color = v('rs-accent');
+				row.border_color = v('rs-border');
+			});
+			const schemeInput = modal.querySelector('#rs-scheme');
+			if (schemeInput) {
+				schemeInput.addEventListener('change', function () {
+					const t = modal.querySelector('#rs-text');
+					if (t) t.value = schemeInput.value === 'light' ? '#f8fafc' : '#0f172a';
+				});
+			}
+			const up = modal.querySelector('#rs-bg-upload');
+			if (up && typeof wp !== 'undefined' && wp.media) {
+				up.addEventListener('click', function () {
+					const frame = wp.media({ title: 'Select Row Background Image', multiple: false });
+					frame.on('select', function () {
+						modal.querySelector('#rs-bg-image').value = frame.state().get('selection').first().toJSON().url;
+					});
+					frame.open();
+				});
+			}
+		}
+
+		function openHeaderSettingsModal() {
+			const g = state.general;
+			const general = '<div class="ahf-section-card">'
+				+ switchHtml('hs-overlap', g.overlap, 'Make it overlap', 'Make the header overlap the content.')
+				+ switchHtml('hs-boxed', g.boxed, 'Make it boxed', 'The header will be boxed instead of full width.')
+				+ switchHtml('hs-fullwidth', g.full_width, 'Full width header', 'Full width layout for the header container.')
+				+ switchHtml('hs-dark', g.dropdowns_dark, 'Header dropdowns dark', 'Make all menu, shopping cart, search, mobile menu dropdowns in dark color scheme.')
+				+ '</div>';
+			const sticky = '<div class="ahf-section-card">'
+				+ switchHtml('hs-sticky-enabled', state.sticky.enabled, 'Enable sticky header', 'The main header row sticks to the top while the page scrolls.')
+				+ '<div class="ahf-form-row"><label>Sticky height (px)</label><input type="number" id="hs-sticky-height" min="48" max="160" value="' + escHtml(state.sticky.height) + '"></div>'
+				+ '<div class="ahf-form-row"><label>Sticky background</label><input type="color" id="hs-sticky-bg" value="' + escHtml(state.sticky.bg_color) + '"></div>'
+				+ '</div>';
+			openSettingsModal('Configure Header settings', [
+				{ id: 'general', label: 'General', html: general },
+				{ id: 'sticky', label: 'Sticky header', html: sticky }
+			], function (m) {
+				function v(id) { const n = m.querySelector('#' + id); return n ? n.value : ''; }
+				function c(id) { const n = m.querySelector('#' + id); return n ? n.checked : false; }
+				state.general.overlap = c('hs-overlap');
+				state.general.boxed = c('hs-boxed');
+				state.general.full_width = c('hs-fullwidth');
+				state.general.dropdowns_dark = c('hs-dark');
+				state.sticky.enabled = c('hs-sticky-enabled');
+				state.sticky.height = Math.max(48, Math.min(160, Number(v('hs-sticky-height')) || 68));
+				state.sticky.bg_color = v('hs-sticky-bg');
+			});
+		}
+
 		function openAddModal(rowKey, zoneKey) {
 			const modal = document.createElement('div');
 			modal.className = 'ahf-modal-backdrop';
 			let gridHtml = '<div class="ahf-catalog-grid">';
 			Object.keys(ELEMENT_CATALOG).forEach(function (type) {
-				gridHtml += '<button type="button" class="ahf-catalog-item" data-type="' + type + '">'
-					+ '<span class="ahf-catalog-name">' + escHtml(ELEMENT_CATALOG[type].name) + '</span>'
-					+ '<span class="ahf-catalog-desc">' + escHtml(ELEMENT_CATALOG[type].desc) + '</span>'
+				gridHtml += '<button type="button" class="ahf-catalog-item" data-type="' + type + '" data-search="' + escHtml((ELEMENT_CATALOG[type].name + ' ' + ELEMENT_CATALOG[type].desc).toLowerCase()) + '">'
+					+ '<span class="ahf-catalog-icon">' + (ELEMENT_ICONS[type] || '\u25a3') + '</span>'
+					+ '<span class="ahf-catalog-text"><span class="ahf-catalog-name">' + escHtml(ELEMENT_CATALOG[type].name) + '</span>'
+					+ '<span class="ahf-catalog-desc">' + escHtml(ELEMENT_CATALOG[type].desc) + '</span></span>'
 					+ '</button>';
 			});
 			gridHtml += '</div>';
 
 			modal.innerHTML = '<div class="ahf-modal-card ahf-modal-wide">' +
-				'<div class="ahf-modal-head"><h3>Add Element &mdash; ' + escHtml(ROW_LABELS[rowKey]) + ' / ' + escHtml(zoneKey) + ' zone</h3><button type="button" class="ahf-modal-close" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">&times;</button></div>' +
-				'<div class="ahf-modal-body">' + gridHtml + '</div>' +
+				'<div class="ahf-modal-head"><h3>Add element to this section</h3><button type="button" class="ahf-modal-close">&times;</button></div>' +
+				'<div class="ahf-modal-body"><div class="ahf-catalog-search"><input type="search" id="ahf-catalog-search-input" placeholder="Start typing to find elements..." autocomplete="off"></div>' + gridHtml + '</div>' +
 				'</div>';
 
 			document.body.appendChild(modal);
 
 			modal.querySelector('.ahf-modal-close').addEventListener('click', function () { modal.remove(); });
 			modal.addEventListener('click', function (e) { if (e.target === modal) modal.remove(); });
+
+			const searchInput = modal.querySelector('#ahf-catalog-search-input');
+			if (searchInput) {
+				searchInput.addEventListener('input', function () {
+					const q = searchInput.value.trim().toLowerCase();
+					modal.querySelectorAll('.ahf-catalog-item').forEach(function (item) {
+						item.style.display = !q || item.getAttribute('data-search').indexOf(q) !== -1 ? '' : 'none';
+					});
+				});
+				searchInput.focus();
+			}
+
 			modal.querySelectorAll('.ahf-catalog-item').forEach(function (btn) {
 				btn.addEventListener('click', function () {
 					const type = btn.getAttribute('data-type');
@@ -281,7 +462,7 @@
 		}
 
 		function styleFields(s) {
-			let f = '<div class="ahf-form-section">Style (optional, blank = inherit)</div>';
+			let f = '<div class="ahf-form-section">Colors and sizes (optional, blank = inherit)</div>';
 			f += '<div class="ahf-form-row"><label>Text Color (hex, e.g. #0f172a)</label><input type="text" id="f-text-color" placeholder="#0f172a" value="' + escHtml(s.text_color || '') + '"></div>';
 			f += '<div class="ahf-form-row"><label>Hover Color (hex)</label><input type="text" id="f-hover-color" placeholder="#2563eb" value="' + escHtml(s.hover_color || '') + '"></div>';
 			f += '<div class="ahf-form-row"><label>Font Size (px, 0 = inherit)</label><input type="number" id="f-font-size" min="0" max="60" value="' + escHtml(s.font_size || 0) + '"></div>';
@@ -298,6 +479,7 @@
 			const withStyle = ['logo', 'main_menu', 'categories_menu', 'call_button', 'search', 'socials', 'cta_button', 'mobile_burger', 'cart', 'wishlist', 'compare', 'account', 'text'];
 
 			let fields = '';
+			let menuStyle = '';
 			if (el.type === 'logo') {
 				fields += '<div class="ahf-form-row"><label>Logo Image URL</label><input type="url" id="f-logo-url" value="' + escHtml(s.logo_url || '') + '"></div>';
 				fields += '<div class="ahf-form-row"><button type="button" id="f-media-btn" class="button">Select From Media Library</button></div>';
@@ -308,7 +490,12 @@
 					fields += '<div class="ahf-form-row"><label>Categories Button Label</label><input type="text" id="f-label" value="' + escHtml(s.label || 'Browse Categories') + '"></div>';
 				}
 				if (el.type === 'main_menu') {
-					fields += '<div class="ahf-form-row"><label>Hover Style</label><select id="f-hover-style"><option value="underline"' + (s.hover_style === 'underline' ? ' selected' : '') + '>Underline</option><option value="pill"' + (s.hover_style === 'pill' ? ' selected' : '') + '>Pill Background</option><option value="none"' + (s.hover_style === 'none' ? ' selected' : '') + '>None</option></select></div>';
+					menuStyle = '<h4 class="ahf-section-title">Items</h4><div class="ahf-section-card">'
+						+ '<div class="ahf-setting-block"><span class="ahf-setting-label">Style</span>' + segHtml('f-hover-style', [['none', 'Default'], ['underline', 'Underline'], ['pill', 'Background']], s.hover_style || 'underline') + '<span class="ahf-setting-desc">You can change menu style in the header.</span></div>'
+						+ '<div class="ahf-setting-block"><span class="ahf-setting-label">Alignment</span>' + segHtml('f-menu-align', [['left', 'Left'], ['center', 'Center'], ['right', 'Right']], s.menu_align || 'left') + '<span class="ahf-setting-desc">Set the menu items text align.</span></div>'
+						+ '<div class="ahf-setting-block"><span class="ahf-setting-label">Gap</span>' + segHtml('f-menu-gap', [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large'], ['custom', 'Custom']], s.menu_gap || 'medium') + '<span class="ahf-setting-desc">Set the items gap.</span></div>'
+						+ '<div class="ahf-form-row"><label>Custom gap (px)</label><input type="number" id="f-gap-custom" min="0" max="80" value="' + escHtml(s.menu_gap_custom || 20) + '"></div>'
+						+ '</div>';
 				}
 				fields += '<div class="ahf-form-row"><label>Select WordPress Menu</label><select id="f-menu">';
 				AuraHFBuilderData.menus.forEach(function (m) {
@@ -317,11 +504,11 @@
 				fields += '</select></div>';
 			} else if (el.type === 'call_button') {
 				fields += '<div class="ahf-form-row"><label>Phone Number (Auto-morphs to Call Icon on Tablet/Mobile)</label><input type="text" id="f-phone" value="' + escHtml(s.phone || '+1 (800) 555-0199') + '"></div>';
-				fields += '<div class="ahf-form-row"><label>Button Style</label><select id="f-btn-style"><option value="solid"' + (s.button_style === 'solid' ? ' selected' : '') + '>Solid Fill</option><option value="outline"' + (s.button_style === 'outline' ? ' selected' : '') + '>Outline</option><option value="soft"' + (s.button_style === 'soft' ? ' selected' : '') + '>Soft</option></select></div>';
+				fields += '<div class="ahf-setting-block"><span class="ahf-setting-label">Button Style</span>' + segHtml('f-btn-style', [['solid', 'Solid'], ['outline', 'Outline'], ['soft', 'Soft']], s.button_style || 'solid') + '</div>';
 			} else if (el.type === 'cta_button') {
 				fields += '<div class="ahf-form-row"><label>Button Text</label><input type="text" id="f-label" value="' + escHtml(s.label || 'Get Started') + '"></div>';
 				fields += '<div class="ahf-form-row"><label>Button Link URL</label><input type="url" id="f-url" value="' + escHtml(s.url || '#') + '"></div>';
-				fields += '<div class="ahf-form-row"><label>Button Style</label><select id="f-btn-style"><option value="solid"' + (s.button_style === 'solid' ? ' selected' : '') + '>Solid Fill</option><option value="outline"' + (s.button_style === 'outline' ? ' selected' : '') + '>Outline</option><option value="soft"' + (s.button_style === 'soft' ? ' selected' : '') + '>Soft</option></select></div>';
+				fields += '<div class="ahf-setting-block"><span class="ahf-setting-label">Button Style</span>' + segHtml('f-btn-style', [['solid', 'Solid'], ['outline', 'Outline'], ['soft', 'Soft']], s.button_style || 'solid') + '</div>';
 			} else if (el.type === 'socials') {
 				fields += '<div class="ahf-form-row"><label>Facebook URL</label><input type="url" id="f-fb" value="' + escHtml(s.facebook_url || '') + '"></div>';
 				fields += '<div class="ahf-form-row"><label>Instagram URL</label><input type="url" id="f-ig" value="' + escHtml(s.instagram_url || '') + '"></div>';
@@ -344,13 +531,13 @@
 				fields += '<div class="ahf-form-row"><label>Divider Color (hex)</label><input type="text" id="f-divider-color" placeholder="#cbd5e1" value="' + escHtml(s.divider_color || '') + '"></div>';
 			} else if (el.type === 'cart') {
 				fields += '<div class="ahf-form-row"><label>Label (blank hides the text)</label><input type="text" id="f-label" value="' + escHtml(s.label || 'Cart') + '"></div>';
-				fields += '<div class="ahf-form-row"><label><input type="checkbox" id="f-show-count"' + (s.show_count ? ' checked' : '') + '> Show live item count badge</label></div>';
-				fields += '<div class="ahf-form-row"><label><input type="checkbox" id="f-show-subtotal"' + (s.show_subtotal ? ' checked' : '') + '> Show cart subtotal</label></div>';
+				fields += '<div class="ahf-setting-block"><span class="ahf-setting-label">Display</span>' + segHtml('f-display-mode', [['text', 'Text'], ['text_subtotal', 'Text with subtotal'], ['icon', 'Icon'], ['icon_subtotal', 'Icon with subtotal'], ['icon_text', 'Icon with text']], s.display_mode || 'icon_text') + '<span class="ahf-setting-desc">Select whether to display the text, the icon, or include both along with the cart subtotal.</span></div>';
+				fields += switchHtml('f-show-count', !!s.show_count, 'Show count badge', 'Show the live item count badge.');
 				fields += '<p class="ahf-form-hint">The cart element only appears when WooCommerce is active. The count and subtotal refresh automatically after AJAX add to cart.</p>';
 			} else if (el.type === 'wishlist' || el.type === 'compare') {
 				fields += '<div class="ahf-form-row"><label>Label (blank hides the text)</label><input type="text" id="f-label" value="' + escHtml(s.label || '') + '"></div>';
 				fields += '<div class="ahf-form-row"><label>Link URL (e.g. your wishlist or compare page)</label><input type="url" id="f-url" value="' + escHtml(s.url || '#') + '"></div>';
-				fields += '<div class="ahf-form-row"><label><input type="checkbox" id="f-show-count"' + (s.show_count ? ' checked' : '') + '> Show count badge (starts at 0, your wishlist/compare plugin can update it)</label></div>';
+				fields += switchHtml('f-show-count', !!s.show_count, 'Show count badge', 'Starts at 0, your wishlist or compare plugin can update it.');
 			} else if (el.type === 'account') {
 				fields += '<div class="ahf-form-row"><label>Label (blank hides the text)</label><input type="text" id="f-label" value="' + escHtml(s.label || 'My Account') + '"></div>';
 				fields += '<p class="ahf-form-hint">Links to the WooCommerce My Account page when WooCommerce is active, otherwise to the WordPress profile or login page.</p>';
@@ -358,18 +545,30 @@
 				fields += '<div class="ahf-form-row"><label>Text (basic formatting tags allowed)</label><textarea id="f-text-content" rows="3">' + escHtml(s.text || '') + '</textarea></div>';
 			}
 
+			let stylePart = menuStyle;
 			if (withStyle.indexOf(el.type) !== -1) {
-				fields += styleFields(s);
+				stylePart += styleFields(s);
+			}
+
+			const hasStyleTab = stylePart.trim() !== '';
+			let tabsHtml = '';
+			let panesHtml = '<div class="ahf-tab-pane" data-pane="general">' + fields + '</div>';
+			if (hasStyleTab) {
+				tabsHtml = '<div class="ahf-modal-tabs"><button type="button" class="ahf-tab-btn is-active" data-tab="general">General</button><button type="button" class="ahf-tab-btn" data-tab="style">Style</button></div>';
+				panesHtml += '<div class="ahf-tab-pane" data-pane="style" hidden>' + stylePart + '</div>';
 			}
 
 			const modal = document.createElement('div');
 			modal.className = 'ahf-modal-backdrop';
-			modal.innerHTML = '<div class="ahf-modal-card">' +
-				'<div class="ahf-modal-head"><h3>Configure ' + escHtml(elName(el.type)) + '</h3><button type="button" class="ahf-modal-close" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">&times;</button></div>' +
-				'<div class="ahf-modal-body">' + fields + '<button type="button" id="f-apply-btn" class="ahf-save-btn">Apply Settings</button></div>' +
+			modal.innerHTML = '<div class="ahf-modal-card ahf-modal-settings">' +
+				'<div class="ahf-modal-head"><h3>Configure ' + escHtml(elName(el.type)) + ' settings</h3><button type="button" class="ahf-modal-close">&times;</button></div>' +
+				tabsHtml +
+				'<div class="ahf-modal-body">' + panesHtml + '</div>' +
+				'<div class="ahf-modal-foot"><button type="button" id="f-apply-btn" class="ahf-save-btn">Save</button></div>' +
 				'</div>';
 
 			document.body.appendChild(modal);
+			bindModalControls(modal);
 
 			modal.querySelector('.ahf-modal-close').addEventListener('click', function () { modal.remove(); });
 			modal.addEventListener('click', function (e) { if (e.target === modal) modal.remove(); });
@@ -419,6 +618,10 @@
 				if (chk('#f-show-count') !== null) s.show_count = chk('#f-show-count');
 				if (chk('#f-show-subtotal') !== null) s.show_subtotal = chk('#f-show-subtotal');
 				if (val('#f-text-content') !== null) s.text = val('#f-text-content');
+				if (val('#f-display-mode') !== null) { s.display_mode = val('#f-display-mode'); s.show_subtotal = (s.display_mode === 'text_subtotal' || s.display_mode === 'icon_subtotal'); }
+				if (val('#f-menu-align') !== null) s.menu_align = val('#f-menu-align');
+				if (val('#f-menu-gap') !== null) s.menu_gap = val('#f-menu-gap');
+				if (num('#f-gap-custom') !== null) s.menu_gap_custom = num('#f-gap-custom');
 				if (val('#f-text-color') !== null) s.text_color = val('#f-text-color');
 				if (val('#f-hover-color') !== null) s.hover_color = val('#f-hover-color');
 				if (num('#f-font-size') !== null) s.font_size = num('#f-font-size');
@@ -441,10 +644,7 @@
 
 			app.querySelectorAll('.ahf-row-gear').forEach(function (btn) {
 				btn.addEventListener('click', function () {
-					const panel = app.querySelector('#ahf-row-settings-' + btn.getAttribute('data-row'));
-					const willOpen = panel && panel.hidden;
-					app.querySelectorAll('.ahf-row-settings-panel').forEach(function (p) { p.hidden = true; });
-					if (panel && willOpen) panel.hidden = false;
+					openRowSettingsModal(btn.getAttribute('data-row'));
 				});
 			});
 
@@ -452,17 +652,10 @@
 				state.mode = e.target.value;
 			});
 
-			app.querySelector('#ahf-sticky-enabled').addEventListener('change', function (e) {
-				state.sticky.enabled = e.target.checked;
-			});
-
-			app.querySelector('#ahf-sticky-height').addEventListener('change', function (e) {
-				state.sticky.height = Number(e.target.value);
-			});
-
-			app.querySelector('#ahf-sticky-bg').addEventListener('change', function (e) {
-				state.sticky.bg_color = e.target.value;
-			});
+			const headerSettingsBtn = app.querySelector('#ahf-header-settings-btn');
+			if (headerSettingsBtn) {
+				headerSettingsBtn.addEventListener('click', function () { openHeaderSettingsModal(); });
+			}
 
 			app.querySelectorAll('.ahf-row-toggle').forEach(function (chk) {
 				chk.addEventListener('change', function () {

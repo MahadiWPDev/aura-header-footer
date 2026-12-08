@@ -105,6 +105,12 @@ class AuraHF_Security {
 				'blur'      => ! empty( $raw_config['sticky']['blur'] ),
 				'height'    => max( 48, min( 160, absint( $raw_config['sticky']['height'] ?? 68 ) ) ),
 			],
+			'general' => [
+				'overlap'        => ! empty( $raw_config['general']['overlap'] ),
+				'boxed'          => ! empty( $raw_config['general']['boxed'] ),
+				'full_width'     => ! empty( $raw_config['general']['full_width'] ),
+				'dropdowns_dark' => ! empty( $raw_config['general']['dropdowns_dark'] ),
+			],
 			'rows'   => [],
 		];
 
@@ -116,11 +122,15 @@ class AuraHF_Security {
 
 			$clean['rows'][ $row_key ] = [
 				'enabled'      => ! empty( $row_in['enabled'] ),
+				'height_mobile' => max( 0, min( 220, absint( $row_in['height_mobile'] ?? 0 ) ) ),
+				'hide_desktop'  => ! empty( $row_in['hide_desktop'] ),
+				'hide_mobile'   => ! empty( $row_in['hide_mobile'] ),
 				'height'       => max( 32, min( 220, absint( $row_in['height'] ?? $defaults['rows'][ $row_key ]['height'] ) ) ),
 				'bg_color'     => self::sanitize_color_value( $row_in['bg_color'] ?? $defaults['rows'][ $row_key ]['bg_color'], '#ffffff' ),
 				'text_color'   => self::sanitize_color_value( $row_in['text_color'] ?? $defaults['rows'][ $row_key ]['text_color'], '#0f172a' ),
 				'accent_color' => self::sanitize_color_value( $row_in['accent_color'] ?? $defaults['rows'][ $row_key ]['accent_color'], '#2563eb' ),
 				'border_color' => self::sanitize_color_value( $row_in['border_color'] ?? '#e2e8f0', '#e2e8f0' ),
+				'bg_image'     => esc_url_raw( $row_in['bg_image'] ?? '' ),
 				'layout'       => [],
 			];
 
@@ -201,6 +211,10 @@ class AuraHF_Security {
 				// WooCommerce / icon link toggles.
 				'show_count'    => ! empty( $settings['show_count'] ),
 				'show_subtotal' => ! empty( $settings['show_subtotal'] ),
+				'display_mode'  => in_array( $settings['display_mode'] ?? 'icon_text', [ 'text', 'text_subtotal', 'icon', 'icon_subtotal', 'icon_text' ], true ) ? ( $settings['display_mode'] ?? 'icon_text' ) : 'icon_text',
+				'menu_align'    => in_array( $settings['menu_align'] ?? 'left', [ 'left', 'center', 'right' ], true ) ? ( $settings['menu_align'] ?? 'left' ) : 'left',
+				'menu_gap'      => in_array( $settings['menu_gap'] ?? 'medium', [ 'small', 'medium', 'large', 'custom' ], true ) ? ( $settings['menu_gap'] ?? 'medium' ) : 'medium',
+				'menu_gap_custom' => max( 0, min( 80, absint( $settings['menu_gap_custom'] ?? 20 ) ) ),
 				// Generic per-element style controls (empty color = inherit).
 				'text_color'    => self::sanitize_color_value( $settings['text_color'] ?? '', '' ),
 				'hover_color'   => self::sanitize_color_value( $settings['hover_color'] ?? '', '' ),

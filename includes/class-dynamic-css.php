@@ -177,6 +177,18 @@ class AuraHF_Dynamic_CSS {
 			$rules[]   = $selector . ' svg { width: ' . $icon_size . 'px; height: ' . $icon_size . 'px; }';
 		}
 
+		// Main menu: item alignment and gap from the Style tab (0.0.08).
+		if ( 'main_menu' === $type ) {
+			$align_map = [ 'left' => 'flex-start', 'center' => 'center', 'right' => 'flex-end' ];
+			$gap_map   = [ 'small' => 10, 'medium' => 20, 'large' => 32 ];
+			$align     = $settings['menu_align'] ?? 'left';
+			$gap_key   = $settings['menu_gap'] ?? 'medium';
+			$gap       = 'custom' === $gap_key
+				? max( 0, min( 80, absint( $settings['menu_gap_custom'] ?? 20 ) ) )
+				: ( $gap_map[ $gap_key ] ?? 20 );
+			$rules[]   = $selector . ' .ahf-nav-menu { justify-content: ' . ( $align_map[ $align ] ?? 'flex-start' ) . '; column-gap: ' . $gap . 'px; }';
+		}
+
 		return implode( "\n", $rules );
 	}
 }
