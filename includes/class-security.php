@@ -108,9 +108,8 @@ class AuraHF_Security {
 			'rows'   => [],
 		];
 
-		$allowed_rows    = [ 'top_bar', 'main_header', 'bottom_header' ];
-		$allowed_devices = [ 'desktop', 'mobile' ];
-		$allowed_zones   = [ 'left', 'center', 'right' ];
+		$allowed_rows  = [ 'top_bar', 'main_header', 'bottom_header' ];
+		$allowed_zones = [ 'left', 'center', 'right' ];
 
 		foreach ( $allowed_rows as $row_key ) {
 			$row_in = $raw_config['rows'][ $row_key ] ?? $defaults['rows'][ $row_key ];
@@ -125,12 +124,12 @@ class AuraHF_Security {
 				'layout'       => [],
 			];
 
-			foreach ( $allowed_devices as $device ) {
-				$clean['rows'][ $row_key ]['layout'][ $device ] = [];
-				foreach ( $allowed_zones as $zone ) {
-					$items = $row_in['layout'][ $device ][ $zone ] ?? [];
-					$clean['rows'][ $row_key ]['layout'][ $device ][ $zone ] = self::sanitize_zone_elements( $items );
-				}
+			// Single layout per row (since 0.0.02). Payloads in the old
+			// two-layout shape are accepted too: their desktop layout
+			// becomes the single layout.
+			foreach ( $allowed_zones as $zone ) {
+				$items = $row_in['layout'][ $zone ] ?? ( $row_in['layout']['desktop'][ $zone ] ?? [] );
+				$clean['rows'][ $row_key ]['layout'][ $zone ] = self::sanitize_zone_elements( $items );
 			}
 		}
 

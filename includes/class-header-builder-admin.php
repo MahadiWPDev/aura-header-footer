@@ -54,36 +54,29 @@ class AuraHF_Header_Builder_Admin {
 					'accent_color' => '#38bdf8',
 					'border_color' => '#1e293b',
 					'layout'       => [
-						'desktop' => [
-							'left'   => [
-								[
-									'id'       => 'el_top_socials',
-									'type'     => 'socials',
-									'settings' => [
-										'facebook_url'  => 'https://facebook.com',
-										'instagram_url' => 'https://instagram.com',
-										'youtube_url'   => 'https://youtube.com',
-										'linkedin_url'  => '',
-									],
-								],
-							],
-							'center' => [],
-							'right'  => [
-								[
-									'id'       => 'el_top_cta',
-									'type'     => 'cta_button',
-									'settings' => [
-										'label'        => 'Get Free Consultation',
-										'url'          => '#contact',
-										'button_style' => 'soft',
-									],
+						'left'   => [
+							[
+								'id'       => 'el_top_socials',
+								'type'     => 'socials',
+								'settings' => [
+									'facebook_url'  => 'https://facebook.com',
+									'instagram_url' => 'https://instagram.com',
+									'youtube_url'   => 'https://youtube.com',
+									'linkedin_url'  => '',
 								],
 							],
 						],
-						'mobile'  => [
-							'left'   => [],
-							'center' => [],
-							'right'  => [],
+						'center' => [],
+						'right'  => [
+							[
+								'id'       => 'el_top_cta',
+								'type'     => 'cta_button',
+								'settings' => [
+									'label'        => 'Get Free Consultation',
+									'url'          => '#contact',
+									'button_style' => 'soft',
+								],
+							],
 						],
 					],
 				],
@@ -95,86 +88,52 @@ class AuraHF_Header_Builder_Admin {
 					'accent_color' => '#2563eb',
 					'border_color' => '#e2e8f0',
 					'layout'       => [
-						'desktop' => [
-							'left'   => [
-								[
-									'id'       => 'el_main_logo',
-									'type'     => 'logo',
-									'settings' => [
-										'logo_url'     => $custom_logo,
-										'logo_width'   => 155,
-										'mobile_width' => 120,
-									],
+						'left'   => [
+							[
+								'id'       => 'el_main_logo',
+								'type'     => 'logo',
+								'settings' => [
+									'logo_url'     => $custom_logo,
+									'logo_width'   => 155,
+									'mobile_width' => 120,
 								],
 							],
-							'center' => [
-								[
-									'id'       => 'el_main_menu',
-									'type'     => 'main_menu',
-									'settings' => [
-										'menu_slug'   => $default_menu,
-										'hover_style' => 'underline',
-									],
-								],
-							],
-							'right'  => [
-								[
-									'id'       => 'el_main_search',
-									'type'     => 'search',
-									'settings' => [
-										'label' => 'Search...',
-									],
-								],
-								[
-									'id'       => 'el_main_call',
-									'type'     => 'call_button',
-									'settings' => [
-										'label'        => 'Call Us',
-										'phone'        => '+1 (800) 555-0199',
-										'button_style' => 'solid',
-									],
+							[
+								// The hamburger only appears on mobile (frontend
+								// CSS hides it above 1024px), so it safely lives
+								// in the same single layout as everything else.
+								'id'       => 'el_main_burger',
+								'type'     => 'mobile_burger',
+								'settings' => [
+									'menu_slug' => $default_menu,
 								],
 							],
 						],
-						'mobile'  => [
-							'left'   => [
-								[
-									'id'       => 'el_mob_logo',
-									'type'     => 'logo',
-									'settings' => [
-										'logo_url'     => $custom_logo,
-										'logo_width'   => 155,
-										'mobile_width' => 118,
-									],
+						'center' => [
+							[
+								'id'       => 'el_main_menu',
+								'type'     => 'main_menu',
+								'settings' => [
+									'menu_slug'   => $default_menu,
+									'hover_style' => 'underline',
 								],
 							],
-							'center' => [],
-							'right'  => [
-								[
-									'id'       => 'el_mob_socials',
-									'type'     => 'socials',
-									'settings' => [
-										'facebook_url'  => 'https://facebook.com',
-										'instagram_url' => 'https://instagram.com',
-										'youtube_url'   => '',
-										'linkedin_url'  => '',
-									],
+						],
+						'right'  => [
+							[
+								'id'       => 'el_main_search',
+								'type'     => 'search',
+								'settings' => [
+									'label' => 'Search...',
 								],
-								[
-									'id'       => 'el_mob_call',
-									'type'     => 'call_button',
-									'settings' => [
-										'label'        => 'Call Us',
-										'phone'        => '+1 (800) 555-0199',
-										'button_style' => 'solid',
-									],
-								],
-								[
-									'id'       => 'el_mob_burger',
-									'type'     => 'mobile_burger',
-									'settings' => [
-										'menu_slug' => $default_menu,
-									],
+							],
+							[
+								'id'       => 'el_main_call',
+								'type'     => 'call_button',
+								'settings' => [
+									'label'        => 'Call Us',
+									'phone'        => '+1 (800) 555-0199',
+									'button_style' => 'solid',
 								],
 							],
 						],
@@ -188,25 +147,18 @@ class AuraHF_Header_Builder_Admin {
 					'accent_color' => '#2563eb',
 					'border_color' => '#e2e8f0',
 					'layout'       => [
-						'desktop' => [
-							'left'   => [
-								[
-									'id'       => 'el_bot_cats',
-									'type'     => 'categories_menu',
-									'settings' => [
-										'label'     => 'Browse Categories',
-										'menu_slug' => $default_menu,
-									],
+						'left'   => [
+							[
+								'id'       => 'el_bot_cats',
+								'type'     => 'categories_menu',
+								'settings' => [
+									'label'     => 'Browse Categories',
+									'menu_slug' => $default_menu,
 								],
 							],
-							'center' => [],
-							'right'  => [],
 						],
-						'mobile'  => [
-							'left'   => [],
-							'center' => [],
-							'right'  => [],
-						],
+						'center' => [],
+						'right'  => [],
 					],
 				],
 			],
@@ -218,7 +170,59 @@ class AuraHF_Header_Builder_Admin {
 		if ( empty( $saved ) || ! is_array( $saved ) ) {
 			return self::get_default_config();
 		}
-		return $saved;
+		return self::migrate_config( $saved );
+	}
+
+	/**
+	 * Convert a pre-0.0.02 config (separate desktop and mobile layouts)
+	 * to the single-layout shape. The desktop layout becomes the one
+	 * layout. A hamburger that only existed in the old mobile layout is
+	 * carried into the same row and zone of the single layout, because
+	 * the hamburger is device aware by itself (hidden above 1024px,
+	 * shown at and below it), so no mobile menu is lost in the move.
+	 *
+	 * @param array $config Saved configuration in either shape.
+	 * @return array Configuration in the single-layout shape.
+	 */
+	private static function migrate_config( $config ) {
+		if ( empty( $config['rows'] ) || ! is_array( $config['rows'] ) ) {
+			return $config;
+		}
+
+		foreach ( $config['rows'] as $row_key => $row ) {
+			if ( ! isset( $row['layout']['desktop'] ) || ! is_array( $row['layout']['desktop'] ) ) {
+				continue;
+			}
+
+			$old_mobile = ( isset( $row['layout']['mobile'] ) && is_array( $row['layout']['mobile'] ) ) ? $row['layout']['mobile'] : [];
+			$layout     = [];
+			$has_burger = false;
+
+			foreach ( [ 'left', 'center', 'right' ] as $zone ) {
+				$layout[ $zone ] = ( isset( $row['layout']['desktop'][ $zone ] ) && is_array( $row['layout']['desktop'][ $zone ] ) ) ? $row['layout']['desktop'][ $zone ] : [];
+				foreach ( $layout[ $zone ] as $element ) {
+					if ( isset( $element['type'] ) && 'mobile_burger' === $element['type'] ) {
+						$has_burger = true;
+					}
+				}
+			}
+
+			if ( ! $has_burger ) {
+				foreach ( [ 'left', 'center', 'right' ] as $zone ) {
+					$mobile_items = ( isset( $old_mobile[ $zone ] ) && is_array( $old_mobile[ $zone ] ) ) ? $old_mobile[ $zone ] : [];
+					foreach ( $mobile_items as $element ) {
+						if ( isset( $element['type'] ) && 'mobile_burger' === $element['type'] ) {
+							$layout[ $zone ][] = $element;
+							break 2;
+						}
+					}
+				}
+			}
+
+			$config['rows'][ $row_key ]['layout'] = $layout;
+		}
+
+		return $config;
 	}
 
 	public function enqueue_admin_assets( $hook ) {

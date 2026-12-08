@@ -85,19 +85,17 @@ class AuraHF_AI_Prompt {
 
 			$lines[] = '- Row "' . $row_label . '": height ' . absint( $row['height'] ?? 70 ) . 'px, background ' . ( $row['bg_color'] ?? '#ffffff' ) . ', text ' . ( $row['text_color'] ?? '#0f172a' ) . ', accent ' . ( $row['accent_color'] ?? '#2563eb' );
 
-			foreach ( [ 'desktop', 'mobile' ] as $device ) {
-				foreach ( [ 'left', 'center', 'right' ] as $zone ) {
-					$items = $row['layout'][ $device ][ $zone ] ?? [];
-					if ( empty( $items ) || ! is_array( $items ) ) {
-						continue;
-					}
-					$placed = [];
-					foreach ( $items as $item ) {
-						$type     = $item['type'] ?? '';
-						$placed[] = ( $names[ $type ] ?? $type ) . ' (instance class .ahf-el-' . sanitize_key( $item['id'] ?? '' ) . ')';
-					}
-					$lines[] = '  - ' . ucfirst( $device ) . ' / ' . $zone . ' zone: ' . implode( ', ', $placed );
+			foreach ( [ 'left', 'center', 'right' ] as $zone ) {
+				$items = $row['layout'][ $zone ] ?? [];
+				if ( empty( $items ) || ! is_array( $items ) ) {
+					continue;
 				}
+				$placed = [];
+				foreach ( $items as $item ) {
+					$type     = $item['type'] ?? '';
+					$placed[] = ( $names[ $type ] ?? $type ) . ' (instance class .ahf-el-' . sanitize_key( $item['id'] ?? '' ) . ')';
+				}
+				$lines[] = '  - ' . ucfirst( $zone ) . ' zone: ' . implode( ', ', $placed );
 			}
 		}
 
@@ -139,8 +137,8 @@ class AuraHF_AI_Prompt {
 			. "- Mobile Hamburger Button: `.ahf-mobile-toggle`\n"
 			. "- Mobile Off-Canvas Drawer: `.ahf-mobile-drawer`\n\n"
 			. "### Responsive Breakpoints:\n"
-			. "- Desktop layout applies above 1024px.\n"
-			. "- Mobile layout applies at or below 1024px: `@media (max-width: 1024px)`. The desktop row (`.ahf-desktop-row`) is hidden and the mobile row (`.ahf-mobile-row`) is shown.\n"
+			. "- One single layout serves every device. Above 1024px all three zones of each row are shown side by side.\n"
+			. "- At or below 1024px (`@media (max-width: 1024px)`) the center zone (`.ahf-zone-center`) is hidden, the mobile hamburger (`.ahf-mobile-toggle`) appears, the logo switches to its mobile width, and the smart call button shrinks to a round icon. The left and right zones stay visible.\n"
 			. "- Small mobile adjustments may use `@media (max-width: 767px)`.\n\n"
 			. "### The Actual CSS This Plugin Generates For My Current Header (edit this real code, do not invent selectors):\n"
 			. "```css\n" . ( '' !== trim( $dynamic_css ) ? $dynamic_css : '/* No per-element dynamic CSS is generated for the current layout. */' ) . "\n```\n\n"

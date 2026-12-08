@@ -5,9 +5,9 @@
  * Method: the builder stores a tree of rows, zones and element instances.
  * Every rendered element carries a unique instance class (.ahf-el-{id}), so
  * this generator can emit precise rules for each instance from its saved
- * settings. Desktop layout rules are emitted as the base block; mobile
- * layout rules are wrapped in a single @media (max-width: 1024px) block,
- * matching the frontend breakpoint where the mobile rows take over.
+ * settings. There is one single layout for all devices; the only rules
+ * that need the @media (max-width: 1024px) block are the per-logo mobile
+ * widths, because the same logo instance serves both breakpoints.
  *
  * @package AuraHF
  */
@@ -34,8 +34,8 @@ class AuraHF_Dynamic_CSS {
 			return '';
 		}
 
-		$desktop_rules = [];
-		$mobile_rules  = [];
+		$rules        = [];
+		$mobile_rules = [];
 
 		foreach ( [ 'top_bar', 'main_header', 'bottom_header' ] as $row_key ) {
 			$row = $rows[ $row_key ] ?? null;
@@ -44,34 +44,29 @@ class AuraHF_Dynamic_CSS {
 			}
 
 			foreach ( [ 'left', 'center', 'right' ] as $zone ) {
-				$desktop_elements = $row['layout']['desktop'][ $zone ] ?? [];
-				if ( is_array( $desktop_elements ) ) {
-					foreach ( $desktop_elements as $element ) {
-						$rule = self::element_rule( $element, 'desktop' );
-						if ( '' !== $rule ) {
-							$desktop_rules[] = $rule;
-						}
-					}
+				$elements = $row['layout'][ $zone ] ?? [];
+				if ( ! is_array( $elements ) ) {
+					continue;
 				}
-
-				$mobile_elements = $row['layout']['mobile'][ $zone ] ?? [];
-				if ( is_array( $mobile_elements ) ) {
-					foreach ( $mobile_elements as $element ) {
-						$rule = self::element_rule( $element, 'mobile' );
-						if ( '' !== $rule ) {
-							$mobile_rules[] = $rule;
-						}
+				foreach ( $elements as $element ) {
+					$rule = self::element_rule( $element );
+					if ( '' !== $rule ) {
+						$rules[] = $rule;
+					}
+					$mobile_rule = self::logo_mobile_rule( $element );
+					if ( '' !== $mobile_rule ) {
+						$mobile_rules[] = $mobile_rule;
 					}
 				}
 			}
 		}
 
-		if ( empty( $desktop_rules ) && empty( $mobile_rules ) ) {
+		if ( empty( $rules ) && empty( $mobile_rules ) ) {
 			return '';
 		}
 
 		$css = "/* AuraHF dynamic CSS: generated from the saved Header Builder layout. */\n";
-		$css .= implode( "\n", $desktop_rules );
+		$css .= implode( "\n", $rules );
 
 		if ( ! empty( $mobile_rules ) ) {
 			$css .= "\n@media (max-width: 1024px) {\n" . implode( "\n", $mobile_rules ) . "\n}";
@@ -81,13 +76,36 @@ class AuraHF_Dynamic_CSS {
 	}
 
 	/**
+	 * Mobile width rule for a logo instance, or empty string.
+	 *
+	 * The same logo element is rendered at every breakpoint, so its
+	 * smaller mobile width can only be applied inside the media block.
+	 *
+	 * @param array $element Element array with id, type and settings.
+	 * @return string CSS rule or empty string.
+	 */
+	private static function logo_mobile_rule( $element ) {
+		if ( ! is_array( $element ) || empty( $element['id'] ) || ( $element['type'] ?? '' ) !== 'logo' ) {
+			return '';
+		}
+
+		$settings     = is_array( $element['settings'] ?? null ) ? $element['settings'] : [];
+		$mobile_width = absint( $settings['mobile_width'] ?? 0 );
+		if ( $mobile_width <= 0 ) {
+			return '';
+		}
+		$mobile_width = max( 36, min( 260, $mobile_width ) );
+
+		return '.ahf-el-' . sanitize_key( $element['id'] ) . ' img { max-width: ' . $mobile_width . 'px; }';
+	}
+
+	/**
 	 * Build the CSS rule(s) for one element instance.
 	 *
-	 * @param array  $element Element array with id, type and settings.
-	 * @param string $device  Layout the element belongs to: desktop or mobile.
+	 * @param array $element Element array with id, type and settings.
 	 * @return string One combined rule block, or empty string.
 	 */
-	private static function element_rule( $element, $device ) {
+	private static function element_rule( $element ) {
 		if ( ! is_array( $element ) || empty( $element['id'] ) || empty( $element['type'] ) ) {
 			return '';
 		}
@@ -100,12 +118,9 @@ class AuraHF_Dynamic_CSS {
 		$link_color   = '';
 		$hover_color  = '';
 
-		// Spacer: fixed pixel width. Each layout (desktop and mobile)
-		// holds its own spacer instances, so the width set on the
-		// instance in the layout being styled is the width that
-		// applies for that device. There is deliberately no separate
-		// mobile width field: it could never take effect, because
-		// desktop rows are hidden on mobile and vice versa.
+		// Spacer: fixed pixel width from the instance settings. The
+		// single layout serves every device, so one width applies at
+		// all breakpoints and no per-device width field exists.
 		if ( 'spacer' === $type ) {
 			$width = absint( $settings['width'] ?? 24 );
 			$width = max( 0, min( 200, $width ) );

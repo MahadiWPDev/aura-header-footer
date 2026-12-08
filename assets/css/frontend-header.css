@@ -74,16 +74,14 @@
 	justify-content: flex-end;
 }
 
-.ahf-mobile-row {
-	display: none !important;
-}
-
 @media (max-width: 1024px) {
-	.ahf-desktop-row {
+	/* Single layout for all devices: the center zone drops out on
+	   mobile, the left and right zones stay side by side. */
+	.ahf-zone-center {
 		display: none !important;
 	}
-	.ahf-mobile-row {
-		display: flex !important;
+	.ahf-search-input {
+		width: 110px;
 	}
 }
 
@@ -404,6 +402,18 @@
 
 @media (max-width: 1024px) {
 	.ahf-widget-burger {
+		display: inline-flex;
+	}
+}
+
+/* Builder hamburger element: it lives in the single layout, so it is
+   hidden on desktop and only appears at mobile widths. */
+.ahf-burger-wrap {
+	display: none;
+}
+
+@media (max-width: 1024px) {
+	.ahf-burger-wrap {
 		display: inline-flex;
 	}
 }

@@ -106,7 +106,6 @@
 					break;
 				case 'spacer':
 					base.width = 24;
-					base.mobile_width = 0;
 					break;
 				case 'divider':
 					base.divider_height = 24;
@@ -126,14 +125,13 @@
 			html += '<div class="ahf-topbar-shell">';
 			html += '  <div class="ahf-brand-badge">';
 			html += '    <h1>AuraHF Visual Header Builder</h1>';
-			html += '    <span class="ahf-brand-pill">v2.0</span>';
+			html += '    <span class="ahf-brand-pill">v0.0.02</span>';
 			html += '  </div>';
 			html += '  <div class="ahf-toolbar-controls">';
 			html += '    <div class="ahf-device-switcher" role="group" aria-label="Device preview">';
 			html += '      <button type="button" class="ahf-device-btn ' + (activeDevice === 'desktop' ? 'is-active' : '') + '" data-device="desktop">' + ICON_DESKTOP + '<span>Desktop</span></button>';
 			html += '      <button type="button" class="ahf-device-btn ' + (activeDevice === 'mobile' ? 'is-active' : '') + '" data-device="mobile">' + ICON_MOBILE + '<span>Mobile</span></button>';
 			html += '    </div>';
-			html += '    <button type="button" id="ahf-gen-mobile-btn" class="ahf-action-btn" title="Build the mobile layout automatically from your desktop layout">Generate Mobile Layout</button>';
 			html += '    <a href="' + escHtml(AuraHFBuilderData.cssPageUrl) + '" class="ahf-action-btn">AI Prompt & Custom CSS</a>';
 			html += '    <button type="button" id="ahf-save-builder-btn" class="ahf-save-btn">Save Header Layout</button>';
 			html += '  </div>';
@@ -157,7 +155,7 @@
 			html += '</div>';
 
 			if (activeDevice === 'mobile') {
-				html += '<div class="ahf-device-note">You are editing the <strong>Mobile layout</strong> (1024px and below). The canvas is narrowed to a phone width, like a real device preview.</div>';
+				html += '<div class="ahf-device-note"><strong>Mobile preview:</strong> the canvas is narrowed to phone width and the center zones are hidden, exactly like the real site at 1024px and below. It is still the same single layout: the left and right zones you edit here are the ones phones will show.</div>';
 			}
 
 			// 3 Rows Canvas
@@ -180,8 +178,8 @@
 
 				html += '  <div class="ahf-zones-grid">';
 				['left', 'center', 'right'].forEach(function (zoneKey) {
-					const items = (row.layout[activeDevice] && row.layout[activeDevice][zoneKey]) || [];
-					html += '    <div class="ahf-zone-box">';
+					const items = (row.layout && row.layout[zoneKey]) || [];
+					html += '    <div class="ahf-zone-box' + (zoneKey === 'center' ? ' ahf-zone-center-box' : '') + '">';
 					html += '      <button type="button" class="ahf-add-el-btn ahf-zone-plus" data-row="' + rowKey + '" data-zone="' + zoneKey + '" title="Add element to the ' + zoneKey + ' zone" aria-label="Add element">+</button>';
 					html += '      <div class="ahf-zone-label">';
 					html += '        <span>' + zoneKey + ' Zone</span>';
@@ -239,7 +237,7 @@
 						type: type,
 						settings: defaultSettingsFor(type)
 					};
-					state.rows[rowKey].layout[activeDevice][zoneKey].push(newEl);
+					state.rows[rowKey].layout[zoneKey].push(newEl);
 					modal.remove();
 					render();
 				});
@@ -257,7 +255,7 @@
 		}
 
 		function openEditModal(rowKey, zoneKey, idx) {
-			const el = state.rows[rowKey].layout[activeDevice][zoneKey][idx];
+			const el = state.rows[rowKey].layout[zoneKey][idx];
 			if (!el) return;
 			const s = el.settings || {};
 
@@ -304,7 +302,7 @@
 			} else if (el.type === 'spacer') {
 				const w = Number(s.width || 24);
 				fields += '<div class="ahf-form-row"><label>Spacer Width: <strong id="f-spacer-width-val">' + w + 'px</strong> (0 to 200)</label><input type="range" id="f-spacer-width" min="0" max="200" step="1" value="' + w + '"></div>';
-				fields += '<p class="ahf-form-hint">Tip: for a different size on phones, switch the builder to Mobile view and set the width on the spacer placed in the mobile layout.</p>';
+				fields += '<p class="ahf-form-hint">One layout serves every device, so this width applies on desktop and mobile alike.</p>';
 			} else if (el.type === 'divider') {
 				fields += '<div class="ahf-form-row"><label>Divider Height (px)</label><input type="number" id="f-divider-height" min="8" max="120" value="' + escHtml(s.divider_height || 24) + '"></div>';
 				fields += '<div class="ahf-form-row"><label>Divider Color (hex)</label><input type="text" id="f-divider-color" placeholder="#cbd5e1" value="' + escHtml(s.divider_color || '') + '"></div>';
@@ -397,65 +395,6 @@
 			});
 		}
 
-		function findDesktopElement(types) {
-			const rowOrder = ['main_header', 'top_bar', 'bottom_header'];
-			for (let r = 0; r < rowOrder.length; r++) {
-				const layout = state.rows[rowOrder[r]].layout.desktop;
-				const zones = ['left', 'center', 'right'];
-				for (let z = 0; z < zones.length; z++) {
-					const items = layout[zones[z]] || [];
-					for (let i = 0; i < items.length; i++) {
-						if (types.indexOf(items[i].type) !== -1) return items[i];
-					}
-				}
-			}
-			return null;
-		}
-
-		function cloneForMobile(el) {
-			const copy = JSON.parse(JSON.stringify(el));
-			copy.id = (copy.id || 'el') + '_m';
-			return copy;
-		}
-
-		function generateMobileLayout() {
-			const logo = findDesktopElement(['logo']);
-			const call = findDesktopElement(['call_button']);
-			const socials = findDesktopElement(['socials']);
-			const cart = findDesktopElement(['cart']);
-			const search = findDesktopElement(['search']);
-			const burgerSrc = findDesktopElement(['mobile_burger']);
-			const menuSrc = findDesktopElement(['main_menu']);
-
-			let burger;
-			if (burgerSrc) {
-				burger = cloneForMobile(burgerSrc);
-			} else {
-				burger = {
-					id: 'el_mob_gen_burger',
-					type: 'mobile_burger',
-					settings: { menu_slug: (menuSrc && menuSrc.settings && menuSrc.settings.menu_slug) || firstMenuSlug() }
-				};
-			}
-
-			const right = [burger];
-			[call, socials, cart, search].forEach(function (found) {
-				if (found) right.push(cloneForMobile(found));
-			});
-
-			state.rows.main_header.layout.mobile = {
-				left: logo ? [cloneForMobile(logo)] : [],
-				center: [],
-				right: right
-			};
-			state.rows.top_bar.layout.mobile = { left: [], center: [], right: [] };
-			state.rows.bottom_header.layout.mobile = { left: [], center: [], right: [] };
-
-			activeDevice = 'mobile';
-			render();
-			showToast('Mobile layout generated from desktop: logo on the left, menu, call, socials, cart and search on the right. Review it, then Save.');
-		}
-
 		function bindEvents() {
 			app.querySelectorAll('.ahf-device-btn').forEach(function (btn) {
 				btn.addEventListener('click', function () {
@@ -463,11 +402,6 @@
 					render();
 				});
 			});
-
-			const genBtn = app.querySelector('#ahf-gen-mobile-btn');
-			if (genBtn) {
-				genBtn.addEventListener('click', generateMobileLayout);
-			}
 
 			app.querySelector('#ahf-mode-select').addEventListener('change', function (e) {
 				state.mode = e.target.value;
@@ -518,7 +452,7 @@
 					const r = btn.getAttribute('data-row');
 					const z = btn.getAttribute('data-zone');
 					const i = Number(btn.getAttribute('data-idx'));
-					state.rows[r].layout[activeDevice][z].splice(i, 1);
+					state.rows[r].layout[z].splice(i, 1);
 					render();
 				});
 			});
@@ -529,7 +463,7 @@
 					const z = btn.getAttribute('data-zone');
 					const i = Number(btn.getAttribute('data-idx'));
 					const j = i + Number(btn.getAttribute('data-dir'));
-					const arr = state.rows[r].layout[activeDevice][z];
+					const arr = state.rows[r].layout[z];
 					if (j < 0 || j >= arr.length) return;
 					const tmp = arr[i];
 					arr[i] = arr[j];

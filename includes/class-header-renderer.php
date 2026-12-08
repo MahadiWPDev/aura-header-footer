@@ -97,28 +97,17 @@ class AuraHF_Header_Renderer {
 				);
 				?>
 				<div class="ahf-header-row <?php echo esc_attr( $row_css_class ); ?>" style="<?php echo esc_attr( $row_style ); ?>">
-					<!-- Desktop 3-Zone Grid -->
-					<div class="ahf-container ahf-desktop-row">
+					<!-- Single 3-zone layout for every device. At 1024px and
+					     below the frontend CSS hides the center zone, shows
+					     the hamburger and shrinks the call button, so one
+					     arrangement serves desktop and mobile alike. -->
+					<div class="ahf-container">
 						<?php foreach ( [ 'left', 'center', 'right' ] as $zone ) : ?>
 							<div class="ahf-zone ahf-zone-<?php echo esc_attr( $zone ); ?>">
 								<?php
-								$elements = $row['layout']['desktop'][ $zone ] ?? [];
+								$elements = $row['layout'][ $zone ] ?? [];
 								foreach ( $elements as $element ) {
-									self::render_element( $element, 'desktop' );
-								}
-								?>
-							</div>
-						<?php endforeach; ?>
-					</div>
-
-					<!-- Tablet & Mobile 3-Zone Grid -->
-					<div class="ahf-container ahf-mobile-row">
-						<?php foreach ( [ 'left', 'center', 'right' ] as $zone ) : ?>
-							<div class="ahf-zone ahf-zone-<?php echo esc_attr( $zone ); ?>">
-								<?php
-								$elements = $row['layout']['mobile'][ $zone ] ?? [];
-								foreach ( $elements as $element ) {
-									self::render_element( $element, 'mobile' );
+									self::render_element( $element );
 								}
 								?>
 							</div>
@@ -132,7 +121,7 @@ class AuraHF_Header_Renderer {
 		<?php
 	}
 
-	private static function render_element( $element, $device ) {
+	private static function render_element( $element ) {
 		$type     = $element['type'] ?? '';
 		$settings = $element['settings'] ?? [];
 
@@ -142,7 +131,9 @@ class AuraHF_Header_Renderer {
 		switch ( $type ) {
 			case 'logo':
 				$logo_url = ! empty( $settings['logo_url'] ) ? $settings['logo_url'] : '';
-				$width    = ( 'mobile' === $device ) ? absint( $settings['mobile_width'] ?? 120 ) : absint( $settings['logo_width'] ?? 150 );
+				// The mobile logo width is applied by a dynamic CSS rule
+				// inside the 1024px media block (see AuraHF_Dynamic_CSS).
+				$width    = absint( $settings['logo_width'] ?? 150 );
 				?>
 				<div class="ahf-element ahf-brand-logo<?php echo esc_attr( $instance_class ); ?>">
 					<a href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home">

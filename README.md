@@ -8,9 +8,9 @@ Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePre
 
 - **Visual Header Builder Dashboard:**
   - **3-Row Architecture:** Top Bar, Main Header, and Bottom Header, each with independent Left, Center, and Right zones.
-  - **Desktop / Mobile Device Toggle:** Small device icons in the toolbar switch the builder between a full width desktop canvas and a narrowed phone width canvas (about 420px), so the mobile header is arranged in a true device preview.
+  - **One Layout for Every Device:** There is a single arrangement of rows and zones. On mobile the center zone is hidden automatically, the hamburger appears, the logo uses its mobile width and the call button shrinks to an icon, so the header never has to be designed twice.
+  - **Desktop / Mobile Preview Toggle:** Small device icons in the toolbar switch the builder between the full width desktop canvas and a narrowed phone width canvas (about 420px). The mobile preview hides the center zones, exactly like the real site.
   - **Plus Button Element Picker:** Every zone carries a round plus button in its top corner. Clicking it opens the element catalog as a popup grid of small cards; one click places the element in that zone.
-  - **Generate Mobile Layout Button:** Builds the mobile layout automatically from the desktop one (logo on the left; hamburger, call, socials, cart and search on the right), so designing desktop alone still produces a working mobile header.
   - **Per-Element Settings:** Text color, hover color, font size, icon size and side spacing per element instance, applied through generated per-instance CSS.
   - **Sticky Header Engine:** Enable sticky behavior on the Main Header with custom background, blur, and height.
 - **16 Built-in Header Elements:**
@@ -23,7 +23,7 @@ Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePre
   - Custom CTA Button
   - Mobile Right-Aligned Off-Canvas Hamburger Toggle
   - Elementor Saved Template / Custom HTML Block
-  - Spacer (adjustable pixel width, optional separate mobile width)
+  - Spacer (adjustable pixel width)
   - Divider (vertical separator line with height and color)
   - WooCommerce Cart (live count badge and optional subtotal, refreshed automatically after AJAX add to cart; hidden when WooCommerce is inactive)
   - Wishlist Link (custom URL, optional count badge)
@@ -31,9 +31,9 @@ Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePre
   - My Account Link (WooCommerce My Account page, or WordPress profile/login)
   - Custom Text (short rich text with color and font size controls)
 - **Dynamic CSS Generation:**
-  - The plugin generates CSS from your saved layout: one rule set per element instance (`.ahf-el-{id}`), with mobile layout rules wrapped in `@media (max-width: 1024px)`, printed inline with the header stylesheet.
+  - The plugin generates CSS from your saved layout: one rule set per element instance (`.ahf-el-{id}`), printed inline with the header stylesheet. Only the per-logo mobile widths sit inside `@media (max-width: 1024px)`, because the same logo instance serves both breakpoints.
 - **Auto AI Design Prompt Generator (Header & Footer):**
-  - The header prompt is built from your actual saved layout: which rows are enabled, which elements sit in which zones on desktop and mobile, the fixed CSS class map, the breakpoints, and the **actual generated dynamic CSS** for the current header, plus your current custom CSS. One copy button copies the whole prompt.
+  - The header prompt is built from your actual saved layout: which rows are enabled, which elements sit in which zones, the fixed CSS class map, the breakpoints, and the **actual generated dynamic CSS** for the current header, plus your current custom CSS. One copy button copies the whole prompt.
   - A separate **Footer** section provides a footer-only Custom CSS editor (printed after the header CSS with its own style marker) and a footer AI prompt describing the footer wrapper (`.ahf-site-footer`), the active Elementor footer template, and how its content is built in Elementor with containers.
   - Copy a prompt into any AI assistant, describe your desired design or reference site, and paste the resulting CSS into the matching XSS-sanitized editor.
 - **Native Elementor Widgets (`AuraHF Elements`):**
@@ -54,6 +54,13 @@ Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePre
 4. Go to **Aura Header/Footer > Header Builder** to design your visual header, or create full-canvas Elementor Header/Footer templates under **Aura Header/Footer > Templates**.
 
 ## Changelog
+
+### 0.0.02
+- Builder interface rebuilt around one single layout: each row now shows its left, center and right zones side by side in one line, so the whole header fits on one screen with far less scrolling.
+- The Desktop / Mobile toggle is now a preview only. Mobile preview narrows the canvas to phone width and hides the center zones, exactly like the real site; there is no separate mobile layout to design or keep in sync, and the Generate Mobile Layout button is gone.
+- On the frontend the same single layout is rendered once: at 1024px and below the center zone is hidden, the hamburger appears, the logo uses its mobile width and the call button shrinks to a round icon.
+- Configs saved by 0.0.01 are migrated automatically: the old desktop layout becomes the single layout, and a hamburger that only existed in the old mobile layout is carried into the same row and zone.
+- The AI prompt now describes the single layout and the new responsive behavior.
 
 ### 0.0.01
 - Initial public release.
