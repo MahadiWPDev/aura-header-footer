@@ -125,7 +125,7 @@
 			html += '<div class="ahf-topbar-shell">';
 			html += '  <div class="ahf-brand-badge">';
 			html += '    <h1>AuraHF Visual Header Builder</h1>';
-			html += '    <span class="ahf-brand-pill">v0.0.02</span>';
+			html += '    <span class="ahf-brand-pill">v0.0.03</span>';
 			html += '  </div>';
 			html += '  <div class="ahf-toolbar-controls">';
 			html += '    <div class="ahf-device-switcher" role="group" aria-label="Device preview">';
@@ -163,19 +163,12 @@
 			['top_bar', 'main_header', 'bottom_header'].forEach(function (rowKey) {
 				const row = state.rows[rowKey];
 				html += '<div class="ahf-row-card ' + (row.enabled ? '' : 'is-disabled') + '" data-row="' + rowKey + '">';
-				html += '  <div class="ahf-row-header">';
-				html += '    <div class="ahf-row-title">';
+				html += '  <div class="ahf-row-strip">';
+				html += '    <div class="ahf-row-id">';
 				html += '      <input type="checkbox" class="ahf-row-toggle" data-row="' + rowKey + '"' + (row.enabled ? ' checked' : '') + '>';
 				html += '      <span>' + escHtml(ROW_LABELS[rowKey]) + '</span>';
+				html += '      <button type="button" class="ahf-row-gear" data-row="' + rowKey + '" title="Row settings (height and colors)">&#9881;</button>';
 				html += '    </div>';
-				html += '    <div class="ahf-row-controls">';
-				html += '      <label>Height: <input type="number" class="ahf-row-prop" data-row="' + rowKey + '" data-prop="height" value="' + escHtml(row.height) + '">px</label>';
-				html += '      <label>BG: <input type="color" class="ahf-row-prop" data-row="' + rowKey + '" data-prop="bg_color" value="' + escHtml(row.bg_color) + '"></label>';
-				html += '      <label>Text: <input type="color" class="ahf-row-prop" data-row="' + rowKey + '" data-prop="text_color" value="' + escHtml(row.text_color) + '"></label>';
-				html += '      <label>Accent: <input type="color" class="ahf-row-prop" data-row="' + rowKey + '" data-prop="accent_color" value="' + escHtml(row.accent_color) + '"></label>';
-				html += '    </div>';
-				html += '  </div>';
-
 				html += '  <div class="ahf-zones-grid">';
 				['left', 'center', 'right'].forEach(function (zoneKey) {
 					const items = (row.layout && row.layout[zoneKey]) || [];
@@ -199,6 +192,13 @@
 					html += '      </div>';
 					html += '    </div>';
 				});
+				html += '  </div>';
+				html += '  </div>';
+				html += '  <div class="ahf-row-settings-panel" id="ahf-row-settings-' + rowKey + '" hidden>';
+				html += '    <label>Height: <input type="number" class="ahf-row-prop" data-row="' + rowKey + '" data-prop="height" value="' + escHtml(row.height) + '">px</label>';
+				html += '    <label>BG: <input type="color" class="ahf-row-prop" data-row="' + rowKey + '" data-prop="bg_color" value="' + escHtml(row.bg_color) + '"></label>';
+				html += '    <label>Text: <input type="color" class="ahf-row-prop" data-row="' + rowKey + '" data-prop="text_color" value="' + escHtml(row.text_color) + '"></label>';
+				html += '    <label>Accent: <input type="color" class="ahf-row-prop" data-row="' + rowKey + '" data-prop="accent_color" value="' + escHtml(row.accent_color) + '"></label>';
 				html += '  </div>';
 				html += '</div>';
 			});
@@ -400,6 +400,15 @@
 				btn.addEventListener('click', function () {
 					activeDevice = btn.getAttribute('data-device');
 					render();
+				});
+			});
+
+			app.querySelectorAll('.ahf-row-gear').forEach(function (btn) {
+				btn.addEventListener('click', function () {
+					const panel = app.querySelector('#ahf-row-settings-' + btn.getAttribute('data-row'));
+					const willOpen = panel && panel.hidden;
+					app.querySelectorAll('.ahf-row-settings-panel').forEach(function (p) { p.hidden = true; });
+					if (panel && willOpen) panel.hidden = false;
 				});
 			});
 

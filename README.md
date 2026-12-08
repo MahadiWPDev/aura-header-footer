@@ -55,6 +55,11 @@ Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePre
 
 ## Changelog
 
+### 0.0.03
+- Builder rows are now slim single-line strips: the row name sits on the left and the three zones run side by side on the same line, so all three rows together take about the space one row card used before. No more long scrolling to reach Save.
+- Row settings (height, background, text and accent colors) moved into a small panel that opens from the gear button on each row strip.
+- Zone labels now sit on the zone box border like a caption, and element chips are more compact.
+
 ### 0.0.02
 - Builder interface rebuilt around one single layout: each row now shows its left, center and right zones side by side in one line, so the whole header fits on one screen with far less scrolling.
 - The Desktop / Mobile toggle is now a preview only. Mobile preview narrows the canvas to phone width and hides the center zones, exactly like the real site; there is no separate mobile layout to design or keep in sync, and the Generate Mobile Layout button is gone.
