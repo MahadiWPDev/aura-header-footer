@@ -59,6 +59,10 @@ Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePre
 
 ## Changelog
 
+### 0.0.18
+- New sidebar menu icon, drawn as a simple vector glyph in the style of the logo (the blue A with the green swoosh), the same way the built in WordPress menu icons are made, so it stays crisp and clear at menu size.
+- The sidebar menu name is now just AuraHF, so it fits on one line instead of wrapping.
+
 ### 0.0.17
 - The WordPress sidebar menu icon is now a transparent glyph in the style of the logo, with no white box around it, so it sits in the admin menu the same way the built in WordPress icons do. The logos inside the plugin screens and the builder are unchanged.
 

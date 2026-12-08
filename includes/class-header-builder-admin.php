@@ -31,7 +31,7 @@ class AuraHF_Header_Builder_Admin {
 	public function register_builder_page() {
 		add_menu_page(
 			__( 'Aura Header/Footer', 'aura-hf' ),
-			__( 'Aura Header/Footer', 'aura-hf' ),
+			__( 'AuraHF', 'aura-hf' ),
 			'manage_options',
 			'aura-hf',
 			[ $this, 'render_templates_page' ],
