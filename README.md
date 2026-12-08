@@ -8,15 +8,41 @@
 
 Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePress, and Kadence**) complete, update-safe header and footer customization without layout breakage.
 
+**Current version:** 0.0.18 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
+
+## Why AuraHF Exists
+
+Most free WordPress themes lock the header down to a logo, a menu and not much else. The builders that go further are usually tied to a single theme, heavy, or thin on WooCommerce support. AuraHF was built to be the opposite: one small plugin that gives almost any theme a proper visual header builder, an Elementor-designed footer, real WooCommerce elements, and an AI prompt generator that describes your actual built header, so an AI assistant can write exact CSS for it.
+
+AuraHF is under active development. New versions land step by step, each one tested on a real WordPress install before it is published here. The full history of what changed in every version is in the changelog below.
+
+## Inspired by WoodMart
+
+The builder experience in AuraHF, three rows with left, center and right zones and small element chips that you arrange inside them, was **inspired by the header builder of the WoodMart theme by xtemos**, which set the standard for how friendly a header builder can feel.
+
+AuraHF is an independent project. It is not affiliated with or endorsed by xtemos or WoodMart, it contains no WoodMart code, and every line was written from scratch for WordPress and Elementor. The inspiration is the design and the workflow only, and it is credited here with respect.
+
 ## Key Features
 
 - **Visual Header Builder Dashboard:**
   - **3-Row Architecture:** Top Bar, Main Header, and Bottom Header, each with independent Left, Center, and Right zones.
   - **One Layout for Every Device:** There is a single arrangement of rows and zones. On mobile the center zone is hidden automatically, the hamburger appears, the logo uses its mobile width and the call button shrinks to an icon, so the header never has to be designed twice.
   - **Desktop / Mobile Preview Toggle:** Small device icons in the toolbar switch the builder between the full width desktop canvas and a narrowed phone width canvas (about 420px). The mobile preview hides the center zones, exactly like the real site.
-  - **Plus Button Element Picker:** Every zone carries a round plus button in its top corner. Clicking it opens the element catalog as a popup grid of small cards; one click places the element in that zone.
-  - **Per-Element Settings:** Text color, hover color, font size, icon size and side spacing per element instance, applied through generated per-instance CSS.
+  - **Drag and Drop, Plus a Click Picker:** Elements are small square tiles. Drag a tile beside another one to reorder it, within its zone or into a different zone or row, with a blue edge showing where it will land. Or click the plus in any zone to open the element catalog, a searchable popup grid of icon cards, and place elements with one click.
+  - **Settings Popups in One Consistent Style:** Clicking a tile opens its settings in a tabbed popup with segmented controls, toggle switches and sliders. The main menu gains item style, alignment and gap controls; the cart gains display modes (Text, Text with subtotal, Icon, Icon with subtotal, Icon with text).
+  - **Row Settings Popup:** Per row heights, including a separate mobile height, Hide on desktop and Hide on mobile toggles, a Dark/Light text color scheme, background color and background image.
+  - **Header Settings Popup:** Make it overlap, Make it boxed, Full width header and Header dropdowns dark toggles, plus the sticky options under their own tab.
   - **Sticky Header Engine:** Enable sticky behavior on the Main Header with custom background, blur, and height.
+- **Multiple Headers, One Manager:**
+  - Build as many headers as the site needs. The **Header** screen lists them all with search by name, Add new header, Edit, Duplicate, Set as default (gold star) and Delete (the default header cannot be deleted).
+  - **Export and Import:** Any header can be exported to a JSON file and imported again, handy for moving a design between sites.
+  - **Assignments:** A header can be assigned to specific pages, posts or products, or to a whole content type (Pages, Posts, Products). A specific item wins over a content type, which wins over the site default header.
+  - The builder edits one header at a time, with a top strip showing a back arrow to the manager, the header name (editable) and a Default header badge.
+- **A Simple Four-Entry Menu:**
+  - **Templates:** Ready made header designs. The first four presets (Base, eCommerce, Double Menu, Minimal) are marked coming soon and land in a following update.
+  - **Header:** The multiple headers manager described above.
+  - **Footer:** One card for the site footer: create it (it opens straight in the Elementor editor), edit it in Elementor, or switch it off.
+  - **Custom CSS & AI Prompt:** The header and footer custom CSS editors and their AI prompt generators.
 - **16 Built-in Header Elements:**
   - Site Logo (independent desktop & mobile widths)
   - Primary Navigation with Hover Effects & Full-Width Elementor Mega Menu support
@@ -55,7 +81,9 @@ Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePre
 1. Download the `aura-header-footer` folder or release `.zip` archive from GitHub.
 2. In your WordPress Admin Dashboard, navigate to **Plugins > Add New > Upload Plugin**.
 3. Upload the `.zip` file, click **Install Now**, and **Activate** the plugin.
-4. Go to **Aura Header/Footer > Header Builder** to design your visual header, or create full-canvas Elementor Header/Footer templates under **Aura Header/Footer > Templates**.
+4. Open **AuraHF > Header** and click **Edit** on the Main Header to design your visual header in the builder.
+5. For the footer, open **AuraHF > Footer** and choose **Create footer**; it opens in the Elementor editor, ready to design.
+6. Optional: open **AuraHF > Custom CSS & AI Prompt** to copy a ready made prompt describing your header or footer, and paste CSS from any AI assistant into the matching editor.
 
 ## Changelog
 
