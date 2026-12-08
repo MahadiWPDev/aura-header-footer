@@ -13,30 +13,215 @@ class AuraHF_Header_Builder_Admin {
 
 	public function __construct() {
 		add_action( 'admin_menu', [ $this, 'register_builder_page' ], 5 );
+		add_action( 'admin_menu', [ $this, 'hide_builder_submenu' ], 99 );
 		add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_admin_assets' ] );
 		add_action( 'wp_ajax_ahf_save_header_builder', [ $this, 'ajax_save_header_builder' ] );
 		add_action( 'wp_ajax_ahf_header_action', [ $this, 'ajax_header_action' ] );
+		add_action( 'wp_ajax_ahf_footer_action', [ $this, 'ajax_footer_action' ] );
 		add_action( 'admin_post_ahf_export_header', [ $this, 'handle_export_header' ] );
 		add_action( 'admin_post_ahf_import_header', [ $this, 'handle_import_header' ] );
 	}
 
+	/**
+	 * 0.0.10 menu structure, one top level menu with four entries:
+	 * Templates, Header, Footer, Custom CSS & AI Prompt. The builder
+	 * screen itself is registered but hidden from the menu; it is
+	 * reached from the Header list through the Edit button.
+	 */
 	public function register_builder_page() {
+		add_menu_page(
+			__( 'Aura Header/Footer', 'aura-hf' ),
+			__( 'Aura Header/Footer', 'aura-hf' ),
+			'manage_options',
+			'aura-hf',
+			[ $this, 'render_templates_page' ],
+			'dashicons-layout',
+			59
+		);
 		add_submenu_page(
-			'edit.php?post_type=ahf_template',
+			'aura-hf',
+			__( 'Header Templates', 'aura-hf' ),
+			__( 'Templates', 'aura-hf' ),
+			'manage_options',
+			'aura-hf',
+			[ $this, 'render_templates_page' ]
+		);
+		add_submenu_page(
+			'aura-hf',
 			__( 'Headers', 'aura-hf' ),
-			__( 'Headers', 'aura-hf' ),
+			__( 'Header', 'aura-hf' ),
 			'manage_options',
 			'ahf-headers',
 			[ $this, 'render_headers_manager' ]
 		);
 		add_submenu_page(
-			'edit.php?post_type=ahf_template',
+			'aura-hf',
+			__( 'Footer', 'aura-hf' ),
+			__( 'Footer', 'aura-hf' ),
+			'manage_options',
+			'ahf-footer',
+			[ $this, 'render_footer_page' ]
+		);
+		// A null parent registers the builder screen without any menu
+		// entry while keeping it reachable by URL. (Removing a submenu
+		// page after registering it would make the screen a 403.)
+		add_submenu_page(
+			null,
 			__( 'Visual Header Builder', 'aura-hf' ),
 			__( 'Header Builder', 'aura-hf' ),
 			'manage_options',
 			'ahf-header-builder',
 			[ $this, 'render_builder_dashboard' ]
 		);
+	}
+
+	public function hide_builder_submenu() {
+		// Kept for backward compatibility; the builder page now uses a
+		// null parent, so there is no submenu entry left to remove.
+	}
+
+	/**
+	 * Templates screen: ready made header designs will live here. The
+	 * first presets arrive in the next update; until then the screen
+	 * shows what is coming and links to the Header list.
+	 */
+	public function render_templates_page() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$presets = [
+			[ 'name' => __( 'Base', 'aura-hf' ), 'desc' => __( 'Logo left, menu in the middle, search and cart on the right.', 'aura-hf' ) ],
+			[ 'name' => __( 'eCommerce', 'aura-hf' ), 'desc' => __( 'Top bar with offers, a big search bar and full shop tools.', 'aura-hf' ) ],
+			[ 'name' => __( 'Double Menu', 'aura-hf' ), 'desc' => __( 'Two menu rows for large catalogues and service sites.', 'aura-hf' ) ],
+			[ 'name' => __( 'Minimal', 'aura-hf' ), 'desc' => __( 'A clean single row: logo, a few links and a call button.', 'aura-hf' ) ],
+		];
+		?>
+		<div class="wrap ahf-headers-wrap">
+			<div class="ahf-headers-card">
+				<div class="ahf-headers-top">
+					<h1><?php esc_html_e( 'Header templates', 'aura-hf' ); ?></h1>
+				</div>
+				<p class="ahf-assign-hint"><?php esc_html_e( 'Ready made header designs you can apply to your site in one click. The first templates arrive in the next update. Until then, build your own from the Header page.', 'aura-hf' ); ?></p>
+				<div class="ahf-preset-grid">
+					<?php foreach ( $presets as $preset ) : ?>
+						<div class="ahf-preset-card">
+							<div class="ahf-preset-preview"><span></span><span></span><span></span></div>
+							<strong><?php echo esc_html( $preset['name'] ); ?></strong>
+							<p><?php echo esc_html( $preset['desc'] ); ?></p>
+							<span class="ahf-preset-soon"><?php esc_html_e( 'Coming soon', 'aura-hf' ); ?></span>
+						</div>
+					<?php endforeach; ?>
+				</div>
+				<p><a class="ahf-action-btn ahf-edit-btn" href="<?php echo esc_url( admin_url( 'admin.php?page=ahf-headers' ) ); ?>"><?php esc_html_e( 'Go to Header', 'aura-hf' ); ?></a></p>
+			</div>
+		</div>
+		<?php
+	}
+
+	private static function find_footer_template() {
+		$posts = get_posts( [
+			'post_type'      => 'ahf_template',
+			'posts_per_page' => 50,
+			'post_status'    => [ 'publish', 'private', 'draft' ],
+			'meta_key'       => '_ahf_template_type', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+			'meta_value'     => 'footer', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+		] );
+		$active   = null;
+		$disabled = null;
+		foreach ( $posts as $post ) {
+			if ( 'entire_site' === get_post_meta( $post->ID, '_ahf_display_status', true ) ) {
+				$active = $post;
+			} elseif ( null === $disabled ) {
+				$disabled = $post;
+			}
+		}
+		return [ 'active' => $active, 'disabled' => $disabled ];
+	}
+
+	/**
+	 * Footer screen: the site footer is designed in Elementor, and this
+	 * page is its one control point (create, edit, enable, disable).
+	 * The footer Custom CSS lives on the Custom CSS & AI Prompt page.
+	 */
+	public function render_footer_page() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$found   = self::find_footer_template();
+		$active  = $found['active'];
+		$any     = $active ? $active : $found['disabled'];
+		$edit_url = $any ? admin_url( 'post.php?post=' . $any->ID . '&action=elementor' ) : '';
+		?>
+		<div class="wrap ahf-headers-wrap">
+			<div class="ahf-headers-card">
+				<div class="ahf-headers-top">
+					<h1><?php esc_html_e( 'Footer', 'aura-hf' ); ?></h1>
+				</div>
+				<?php if ( $active ) : ?>
+					<p class="ahf-assign-hint"><?php esc_html_e( 'Your custom footer is live on the whole site.', 'aura-hf' ); ?></p>
+					<div class="ahf-header-row-item">
+						<div class="ahf-header-row-main">
+							<span class="ahf-header-name"><?php echo esc_html( $active->post_title ? $active->post_title : __( 'Site Footer', 'aura-hf' ) ); ?></span>
+							<span class="ahf-header-actions">
+								<a class="ahf-action-btn ahf-edit-btn" href="<?php echo esc_url( $edit_url ); ?>"><?php esc_html_e( 'Edit with Elementor', 'aura-hf' ); ?></a>
+								<button type="button" class="ahf-action-btn" id="ahf-footer-toggle" data-mode="disable" data-id="<?php echo esc_attr( $active->ID ); ?>"><?php esc_html_e( 'Disable footer', 'aura-hf' ); ?></button>
+							</span>
+						</div>
+					</div>
+				<?php elseif ( $any ) : ?>
+					<p class="ahf-assign-hint"><?php esc_html_e( 'A footer design exists but is switched off. Your theme footer is showing instead.', 'aura-hf' ); ?></p>
+					<div class="ahf-header-row-item">
+						<div class="ahf-header-row-main">
+							<span class="ahf-header-name"><?php echo esc_html( $any->post_title ? $any->post_title : __( 'Site Footer', 'aura-hf' ) ); ?></span>
+							<span class="ahf-header-actions">
+								<a class="ahf-action-btn ahf-edit-btn" href="<?php echo esc_url( $edit_url ); ?>"><?php esc_html_e( 'Edit with Elementor', 'aura-hf' ); ?></a>
+								<button type="button" class="ahf-action-btn" id="ahf-footer-toggle" data-mode="enable" data-id="<?php echo esc_attr( $any->ID ); ?>"><?php esc_html_e( 'Enable footer', 'aura-hf' ); ?></button>
+							</span>
+						</div>
+					</div>
+				<?php else : ?>
+					<p class="ahf-assign-hint"><?php esc_html_e( 'No custom footer yet. Your theme footer is showing. Create one and design it in Elementor: columns, menus, social icons, anything you need.', 'aura-hf' ); ?></p>
+					<button type="button" class="ahf-action-btn ahf-add-header-btn" id="ahf-footer-create"><?php esc_html_e( 'Create footer', 'aura-hf' ); ?></button>
+				<?php endif; ?>
+				<p class="ahf-assign-hint" style="margin-top:14px;"><?php esc_html_e( 'Footer colors and spacing tweaks: use the Footer Custom CSS box on the Custom CSS & AI Prompt page.', 'aura-hf' ); ?></p>
+			</div>
+		</div>
+		<?php
+	}
+
+	public function ajax_footer_action() {
+		if ( ! AuraHF_Security::verify_ajax_request( 'ahf_save_builder_nonce', 'nonce', 'manage_options' ) ) {
+			wp_send_json_error( [ 'message' => __( 'Security verification failed.', 'aura-hf' ) ], 403 );
+		}
+		$mode = isset( $_POST['footer_mode'] ) ? sanitize_key( wp_unslash( $_POST['footer_mode'] ) ) : '';
+
+		if ( 'create' === $mode ) {
+			$post_id = wp_insert_post( [
+				'post_type'   => 'ahf_template',
+				'post_title'  => __( 'Site Footer', 'aura-hf' ),
+				'post_status' => 'publish',
+			] );
+			if ( is_wp_error( $post_id ) || ! $post_id ) {
+				wp_send_json_error( [ 'message' => __( 'Could not create the footer.', 'aura-hf' ) ], 500 );
+			}
+			update_post_meta( $post_id, '_ahf_template_type', 'footer' );
+			update_post_meta( $post_id, '_ahf_display_status', 'entire_site' );
+			wp_send_json_success( [ 'edit_url' => admin_url( 'post.php?post=' . $post_id . '&action=elementor' ) ] );
+		}
+
+		$post_id = isset( $_POST['post_id'] ) ? absint( $_POST['post_id'] ) : 0;
+		if ( ! $post_id || 'ahf_template' !== get_post_type( $post_id ) ) {
+			wp_send_json_error( [ 'message' => __( 'Footer not found.', 'aura-hf' ) ], 404 );
+		}
+		if ( 'enable' === $mode ) {
+			update_post_meta( $post_id, '_ahf_display_status', 'entire_site' );
+			wp_send_json_success( [] );
+		}
+		if ( 'disable' === $mode ) {
+			update_post_meta( $post_id, '_ahf_display_status', 'disabled' );
+			wp_send_json_success( [] );
+		}
+		wp_send_json_error( [ 'message' => __( 'Unknown action.', 'aura-hf' ) ], 400 );
 	}
 
 	/**
@@ -382,7 +567,12 @@ class AuraHF_Header_Builder_Admin {
 	}
 
 	public function enqueue_admin_assets( $hook ) {
-		if ( false !== strpos( $hook, 'ahf-headers' ) && false === strpos( $hook, 'ahf-header-builder' ) ) {
+		if ( 'toplevel_page_aura-hf' === $hook ) {
+			wp_enqueue_style( 'ahf-admin-builder', AHF_URL . 'assets/css/admin-builder.css', [], AHF_VERSION );
+			return;
+		}
+
+		if ( ( false !== strpos( $hook, 'ahf-headers' ) || false !== strpos( $hook, 'ahf-footer' ) ) && false === strpos( $hook, 'ahf-header-builder' ) ) {
 			wp_enqueue_style( 'ahf-admin-builder', AHF_URL . 'assets/css/admin-builder.css', [], AHF_VERSION );
 			wp_enqueue_script( 'ahf-admin-headers', AHF_URL . 'assets/js/admin-headers.js', [], AHF_VERSION, true );
 			wp_localize_script(
@@ -441,11 +631,11 @@ class AuraHF_Header_Builder_Admin {
 				'headerId'   => $header_id,
 				'headerName' => self::get_header_name( $header_id ),
 				'isDefault'  => $header_id === $registry['default_id'],
-				'managerUrl' => admin_url( 'edit.php?post_type=ahf_template&page=ahf-headers' ),
+				'managerUrl' => admin_url( 'admin.php?page=ahf-headers' ),
 				'menus'      => $menus_data,
 				'templates'  => $templates_data,
 				'siteTitle'  => get_bloginfo( 'name' ),
-				'cssPageUrl' => admin_url( 'edit.php?post_type=ahf_template&page=ahf-custom-css' ),
+				'cssPageUrl' => admin_url( 'admin.php?page=ahf-custom-css' ),
 			]
 		);
 	}
@@ -505,7 +695,7 @@ class AuraHF_Header_Builder_Admin {
 			update_option( 'ahf_header_config_' . $new_id, $config );
 			wp_send_json_success( [
 				'id'       => $new_id,
-				'edit_url' => admin_url( 'edit.php?post_type=ahf_template&page=ahf-header-builder&header=' . $new_id ),
+				'edit_url' => admin_url( 'admin.php?page=ahf-header-builder&header=' . $new_id ),
 			] );
 		}
 
@@ -606,7 +796,7 @@ class AuraHF_Header_Builder_Admin {
 		if ( ! current_user_can( 'manage_options' ) || ! isset( $_POST['_wpnonce'] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['_wpnonce'] ) ), 'ahf_import_header' ) ) {
 			wp_die( esc_html__( 'Security verification failed.', 'aura-hf' ) );
 		}
-		$redirect = admin_url( 'edit.php?post_type=ahf_template&page=ahf-headers' );
+		$redirect = admin_url( 'admin.php?page=ahf-headers' );
 		if ( empty( $_FILES['ahf_import_file']['tmp_name'] ) || ! is_uploaded_file( $_FILES['ahf_import_file']['tmp_name'] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 			wp_safe_redirect( add_query_arg( 'ahf_import', 'failed', $redirect ) );
 			exit;
@@ -647,7 +837,7 @@ class AuraHF_Header_Builder_Admin {
 			return;
 		}
 		$registry    = self::get_registry();
-		$builder_url = admin_url( 'edit.php?post_type=ahf_template&page=ahf-header-builder' );
+		$builder_url = admin_url( 'admin.php?page=ahf-header-builder' );
 		$pages       = get_pages( [ 'number' => 200, 'sort_column' => 'post_title' ] );
 		$posts       = get_posts( [ 'post_type' => [ 'post', 'product' ], 'posts_per_page' => 40, 'post_status' => 'publish' ] );
 		$post_types  = [ 'page' => __( 'Pages', 'aura-hf' ), 'post' => __( 'Posts', 'aura-hf' ) ];

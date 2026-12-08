@@ -55,6 +55,12 @@ Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePre
 
 ## Changelog
 
+### 0.0.10
+- Simpler menu: one top level Aura Header/Footer menu with exactly four entries: Templates, Header, Footer and Custom CSS & AI Prompt. The Elementor Templates list and Add New Template screens are gone, and so is the Elementor canvas header engine: the visual builder is the header engine.
+- Templates is new: ready made header designs will be added there in the next update; the screen already shows the first four presets (Base, eCommerce, Double Menu, Minimal) as coming soon.
+- Footer is new as its own page: create the site footer, open it in Elementor, or switch it off, all from one card. Existing footers keep working exactly as before.
+- The Header Builder screen no longer sits in the menu; it opens from the Header list through Edit, like other builders.
+
 ### 0.0.09
 - Multiple headers: a new Headers manager (Aura Header/Footer, Headers) lists every saved header with search by name, Add new header, Edit, Duplicate, Set as default (gold star), Delete, Export to a JSON file and Import header from one. The layout you already had becomes the Main Header, untouched.
 - The builder now edits one header at a time: a top strip with a back arrow to the manager, an editable header name, and a Default header badge (or a Set as default button). Saving stores the layout under that header only.

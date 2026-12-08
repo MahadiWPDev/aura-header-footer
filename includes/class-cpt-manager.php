@@ -33,7 +33,10 @@ class AuraHF_CPT_Manager {
 			'public'              => true,
 			'publicly_queryable'  => true,
 			'show_ui'             => true,
-			'show_in_menu'        => true,
+			// 0.0.10: the templates stay stored for the footer, but the
+			// post list and Add New screens leave the menu. The Footer
+			// page under Aura Header/Footer manages the footer now.
+			'show_in_menu'        => false,
 			'menu_position'       => 59,
 			'menu_icon'           => 'dashicons-layout',
 			'supports'            => [ 'title', 'elementor' ],

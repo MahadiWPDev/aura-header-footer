@@ -81,3 +81,37 @@
 		});
 	});
 })();
+
+/* Footer page (0.0.10): create, enable, disable. */
+document.addEventListener('DOMContentLoaded', function () {
+	function footerPost(mode, postId) {
+		const fd = new FormData();
+		fd.append('action', 'ahf_footer_action');
+		fd.append('nonce', AuraHFHeadersData.nonce);
+		fd.append('footer_mode', mode);
+		if (postId) fd.append('post_id', postId);
+		return fetch(AuraHFHeadersData.ajaxUrl, { method: 'POST', body: fd }).then(function (r) { return r.json(); });
+	}
+
+	const createBtn = document.getElementById('ahf-footer-create');
+	if (createBtn) {
+		createBtn.addEventListener('click', function () {
+			footerPost('create', 0).then(function (res) {
+				if (res && res.success && res.data && res.data.edit_url) {
+					window.location.href = res.data.edit_url;
+				} else {
+					window.location.reload();
+				}
+			});
+		});
+	}
+
+	const toggleBtn = document.getElementById('ahf-footer-toggle');
+	if (toggleBtn) {
+		toggleBtn.addEventListener('click', function () {
+			footerPost(toggleBtn.getAttribute('data-mode'), toggleBtn.getAttribute('data-id')).then(function () {
+				window.location.reload();
+			});
+		});
+	}
+});

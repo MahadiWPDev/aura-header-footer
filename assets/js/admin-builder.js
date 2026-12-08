@@ -183,7 +183,7 @@
 			html += '<div class="ahf-topbar-shell">';
 			html += '  <div class="ahf-brand-badge">';
 			html += '    <h1>AuraHF Visual Header Builder</h1>';
-			html += '    <span class="ahf-brand-pill">v0.0.09</span>';
+			html += '    <span class="ahf-brand-pill">v0.0.10</span>';
 			html += '  </div>';
 			html += '  <div class="ahf-toolbar-controls">';
 			html += '    <div class="ahf-device-switcher" role="group" aria-label="Device preview">';
@@ -197,14 +197,6 @@
 
 			// Global Header & Sticky Settings Strip
 			html += '<div class="ahf-settings-strip">';
-			html += '  <div class="ahf-strip-group">';
-			html += '    <label><strong>Active Header Engine:</strong> ';
-			html += '      <select id="ahf-mode-select">';
-			html += '        <option value="visual"' + (state.mode === 'visual' ? ' selected' : '') + '>Visual 3-Row Header Builder</option>';
-			html += '        <option value="elementor"' + (state.mode === 'elementor' ? ' selected' : '') + '>Full Elementor Canvas Header</option>';
-			html += '      </select>';
-			html += '    </label>';
-			html += '  </div>';
 			html += '  <div class="ahf-strip-group">';
 			html += '    <span class="ahf-strip-hint">Header wide options live in the <strong>Settings</strong> button above: overlap, boxed, full width, dark dropdowns and the sticky header.</span>';
 			html += '  </div>';
@@ -655,10 +647,6 @@
 				btn.addEventListener('click', function () {
 					openRowSettingsModal(btn.getAttribute('data-row'));
 				});
-			});
-
-			app.querySelector('#ahf-mode-select').addEventListener('change', function (e) {
-				state.mode = e.target.value;
 			});
 
 			const setDefaultBtn = app.querySelector('#ahf-set-default-btn');

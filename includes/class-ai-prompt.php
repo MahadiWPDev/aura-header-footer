@@ -23,7 +23,7 @@ class AuraHF_AI_Prompt {
 
 	public function register_submenu() {
 		add_submenu_page(
-			'edit.php?post_type=ahf_template',
+			'aura-hf',
 			__( 'Custom CSS & AI Prompt', 'aura-hf' ),
 			__( 'Custom CSS & AI Prompt', 'aura-hf' ),
 			'manage_options',

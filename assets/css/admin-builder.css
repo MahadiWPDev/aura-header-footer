@@ -1548,3 +1548,61 @@
 	border-radius: 7px;
 	padding: 8px 12px;
 }
+
+/* ===== 0.0.10: templates preset cards ===== */
+.ahf-preset-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 14px;
+	margin: 14px 0 18px;
+}
+
+.ahf-preset-card {
+	border: 1px solid #e5e7eb;
+	border-radius: 10px;
+	padding: 14px;
+	background: #ffffff;
+	position: relative;
+}
+
+.ahf-preset-preview {
+	display: flex;
+	gap: 6px;
+	background: #f3f4f6;
+	border-radius: 7px;
+	padding: 12px;
+	margin-bottom: 10px;
+}
+
+.ahf-preset-preview span {
+	height: 10px;
+	border-radius: 3px;
+	background: #d1d5db;
+	flex: 1;
+}
+
+.ahf-preset-preview span:first-child {
+	background: #9ca3af;
+	flex: 1.4;
+}
+
+.ahf-preset-card strong {
+	font-size: 14px;
+	color: #111827;
+}
+
+.ahf-preset-card p {
+	color: #52525b;
+	font-size: 12.5px;
+	margin: 5px 0 10px;
+}
+
+.ahf-preset-soon {
+	display: inline-block;
+	background: #eef2ff;
+	color: #4338ca;
+	font-size: 11px;
+	font-weight: 700;
+	border-radius: 999px;
+	padding: 3px 9px;
+}

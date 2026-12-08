@@ -48,8 +48,10 @@ class AuraHF_Theme_Compat {
 		}
 
 		$config            = AuraHF_Header_Builder_Admin::get_config();
-		$this->header_mode = $config['mode'] ?? 'visual';
-		$this->header_id   = ( 'elementor' === $this->header_mode ) ? $this->get_active_template_id( 'header' ) : 0;
+		// 0.0.10: the header always comes from the visual builder. The
+		// Elementor canvas header mode was removed with the templates UI.
+		$this->header_mode = 'visual';
+		$this->header_id   = 0;
 		$this->footer_id   = $this->get_active_template_id( 'footer' );
 
 		$has_custom_header = ( 'visual' === $this->header_mode ) || ( $this->header_id > 0 );
