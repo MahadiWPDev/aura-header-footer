@@ -679,3 +679,78 @@
 	min-height: 40px;
 	padding: 7px 9px;
 }
+
+/* ===== 0.0.05: square icon-box tiles with drag and drop =====
+   Element boxes are small square tiles like the WoodMart builder:
+   no pills, no move arrows. Drag a tile beside another one to
+   reorder, even across zones. The settings gear sits inside the
+   tile; clicking the tile opens the settings popup. */
+.ahf-el-chip {
+	width: 74px;
+	height: 58px;
+	border-radius: 6px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 1px;
+	padding: 6px 4px;
+	white-space: normal;
+	text-align: center;
+	cursor: grab;
+	user-select: none;
+}
+
+.ahf-el-chip:active {
+	cursor: grabbing;
+}
+
+.ahf-el-chip.is-dragging {
+	opacity: 0.4;
+}
+
+.ahf-el-chip.drop-before {
+	box-shadow: -3px 0 0 0 #2563eb;
+}
+
+.ahf-el-chip.drop-after {
+	box-shadow: 3px 0 0 0 #2563eb;
+}
+
+.ahf-el-chip-grip {
+	font-size: 10px;
+	line-height: 1;
+	color: #cbd5e1;
+	transform: rotate(90deg);
+	display: block;
+	height: 10px;
+}
+
+.ahf-el-chip-name {
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.2;
+	max-height: 2.4em;
+	overflow: hidden;
+}
+
+.ahf-el-chip .ahf-chip-gear {
+	position: absolute;
+	bottom: 2px;
+	right: 3px;
+	background: none;
+	border: none;
+	padding: 1px;
+	font-size: 11px;
+	line-height: 1;
+	color: #94a3b8;
+	cursor: pointer;
+}
+
+.ahf-el-chip .ahf-chip-gear:hover {
+	color: #2563eb;
+}
+
+.ahf-zone-box {
+	min-height: 78px;
+}

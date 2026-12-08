@@ -7,6 +7,22 @@
 
 		let state = JSON.parse(JSON.stringify(AuraHFBuilderData.config));
 		let activeDevice = 'desktop';
+		let dragSrc = null;
+		let lastDragEnd = 0;
+
+		function moveElement(src, dst) {
+			if (!src || !dst) return;
+			const srcArr = state.rows[src.row].layout[src.zone];
+			if (!srcArr || src.idx < 0 || src.idx >= srcArr.length) return;
+			const item = srcArr.splice(src.idx, 1)[0];
+			let insertIdx = dst.idx;
+			if (src.row === dst.row && src.zone === dst.zone && src.idx < dst.idx) insertIdx -= 1;
+			const dstArr = state.rows[dst.row].layout[dst.zone];
+			insertIdx = Math.max(0, Math.min(insertIdx, dstArr.length));
+			dstArr.splice(insertIdx, 0, item);
+			dragSrc = null;
+			render();
+		}
 
 		const ELEMENT_CATALOG = {
 			logo: { name: 'Brand Logo', desc: 'Site logo image or site name' },
@@ -125,7 +141,7 @@
 			html += '<div class="ahf-topbar-shell">';
 			html += '  <div class="ahf-brand-badge">';
 			html += '    <h1>AuraHF Visual Header Builder</h1>';
-			html += '    <span class="ahf-brand-pill">v0.0.04</span>';
+			html += '    <span class="ahf-brand-pill">v0.0.05</span>';
 			html += '  </div>';
 			html += '  <div class="ahf-toolbar-controls">';
 			html += '    <div class="ahf-device-switcher" role="group" aria-label="Device preview">';
@@ -179,13 +195,10 @@
 					html += '      </div>';
 					html += '      <div class="ahf-elements-list">';
 					items.forEach(function (el, idx) {
-						html += '        <div class="ahf-el-chip" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" title="Click to open settings">';
+						html += '        <div class="ahf-el-chip" draggable="true" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" title="Drag to move, click to open settings">';
+						html += '          <span class="ahf-el-chip-grip">&#10265;</span>';
 						html += '          <span class="ahf-el-chip-name">' + escHtml(elName(el.type)) + '</span>';
-						html += '          <span class="ahf-el-chip-actions">';
-						html += '            <button type="button" class="ahf-move-el" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" data-dir="-1" title="Move earlier">&#8592;</button>';
-						html += '            <button type="button" class="ahf-move-el" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" data-dir="1" title="Move later">&#8594;</button>';
-						html += '            <button type="button" class="ahf-edit-el" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" title="Configure">&#9881;</button>';
-						html += '          </span>';
+						html += '          <button type="button" class="ahf-edit-el ahf-chip-gear" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" title="Settings">&#9881;</button>';
 						html += '          <button type="button" class="ahf-del-el ahf-chip-cross" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" title="Remove">&times;</button>';
 						html += '        </div>';
 					});
@@ -461,7 +474,76 @@
 			app.querySelectorAll('.ahf-el-chip').forEach(function (chip) {
 				chip.addEventListener('click', function (e) {
 					if (e.target.closest('button')) return;
+					if (Date.now() - lastDragEnd < 250) return;
 					openEditModal(chip.getAttribute('data-row'), chip.getAttribute('data-zone'), Number(chip.getAttribute('data-idx')));
+				});
+			});
+
+			// Drag and drop: drag an element box beside another one, in
+			// the same zone or into a different zone or row.
+			app.querySelectorAll('.ahf-el-chip').forEach(function (chip) {
+				chip.addEventListener('dragstart', function (e) {
+					dragSrc = {
+						row: chip.getAttribute('data-row'),
+						zone: chip.getAttribute('data-zone'),
+						idx: Number(chip.getAttribute('data-idx'))
+					};
+					chip.classList.add('is-dragging');
+					if (e.dataTransfer) {
+						e.dataTransfer.effectAllowed = 'move';
+						try { e.dataTransfer.setData('text/plain', 'ahf-element'); } catch (err) {}
+					}
+				});
+				chip.addEventListener('dragend', function () {
+					lastDragEnd = Date.now();
+					dragSrc = null;
+					app.querySelectorAll('.drop-before, .drop-after').forEach(function (n) { n.classList.remove('drop-before', 'drop-after'); });
+				});
+				chip.addEventListener('dragover', function (e) {
+					if (!dragSrc) return;
+					e.preventDefault();
+					if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+					const rect = chip.getBoundingClientRect();
+					const after = (e.clientX - rect.left) > rect.width / 2;
+					chip.classList.toggle('drop-after', after);
+					chip.classList.toggle('drop-before', !after);
+				});
+				chip.addEventListener('dragleave', function () {
+					chip.classList.remove('drop-before', 'drop-after');
+				});
+				chip.addEventListener('drop', function (e) {
+					if (!dragSrc) return;
+					e.preventDefault();
+					e.stopPropagation();
+					const rect = chip.getBoundingClientRect();
+					const after = (e.clientX - rect.left) > rect.width / 2;
+					const dst = {
+						row: chip.getAttribute('data-row'),
+						zone: chip.getAttribute('data-zone'),
+						idx: Number(chip.getAttribute('data-idx')) + (after ? 1 : 0)
+					};
+					moveElement(dragSrc, dst);
+				});
+			});
+
+			// Dropping on empty zone space appends the element there.
+			app.querySelectorAll('.ahf-elements-list').forEach(function (list) {
+				list.addEventListener('dragover', function (e) {
+					if (!dragSrc) return;
+					e.preventDefault();
+				});
+				list.addEventListener('drop', function (e) {
+					if (!dragSrc) return;
+					e.preventDefault();
+					const zoneBox = list.closest('.ahf-zone-box');
+					const addBtn = zoneBox ? zoneBox.querySelector('.ahf-add-el') : null;
+					if (!addBtn) return;
+					const dst = {
+						row: addBtn.getAttribute('data-row'),
+						zone: addBtn.getAttribute('data-zone'),
+						idx: state.rows[addBtn.getAttribute('data-row')].layout[addBtn.getAttribute('data-zone')].length
+					};
+					moveElement(dragSrc, dst);
 				});
 			});
 

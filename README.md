@@ -55,6 +55,11 @@ Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePre
 
 ## Changelog
 
+### 0.0.05
+- Element boxes are now small square tiles in the WoodMart builder style, no longer pill shaped, and the move arrow buttons are gone.
+- Elements are rearranged by drag and drop: drag a tile beside another one to reorder it, within its zone or into a different zone or row. A blue edge shows where the tile will land.
+- The settings gear now sits inside the tile, and clicking the tile still opens the settings popup with all colors and effects.
+
 ### 0.0.04
 - Elements inside a zone are now small boxes in a single horizontal line, side by side exactly like they appear on the real site, never stacked one under another in the builder.
 - Clicking an element box opens its settings popup (the gear button does the same), and the remove cross now sits raised on the top corner of each box.
