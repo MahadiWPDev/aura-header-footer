@@ -59,6 +59,9 @@ Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePre
 
 ## Changelog
 
+### 0.0.15
+- The Header Builder shows the colorful logo again, the same lockup as the plugin screens. The dark rounded variant stays in the plugin as a small compressed alternate asset, ready to use.
+
 ### 0.0.14
 - The logo images are optimized down to the sizes they are actually shown at: the four logo files drop from about 370 KB in total to about 113 KB, so the plugin and the dashboard stay light. The logos look the same on screen.
 
