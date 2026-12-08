@@ -1,14 +1,14 @@
 <p align="center">
-  <img src="assets/images/aurahf-logo.svg" alt="AuraHF" width="380">
+  <img src="assets/images/aurahf-lockup.svg" alt="AuraHF" width="320">
 </p>
 
-# AuraHF - Visual Header, Footer & Mega Menu Builder for WordPress
+# AuraHF - All in One Header & Footer Builder for WordPress
 
 **AuraHF** is an open-source, lightweight, security-hardened WordPress plugin combining a **visual 3-row Header Builder** with an **Elementor-designed Footer** and a built-in **Auto AI CSS Prompt Generator**.
 
 Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePress, and Kadence**) complete, update-safe header and footer customization without layout breakage.
 
-**Current version:** 0.0.18 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
+**Current version:** 0.0.19 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
 
 ## Why AuraHF Exists
 
@@ -86,6 +86,10 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 6. Optional: open **AuraHF > Custom CSS & AI Prompt** to copy a ready made prompt describing your header or footer, and paste CSS from any AI assistant into the matching editor.
 
 ## Changelog
+
+### 0.0.19
+- New tagline: the plugin is now **AuraHF - All in One Header & Footer Builder**, in the plugin name and this README. The name says what the plugin is growing into: the header builder, the footer builder and the mega menu tools, all in one place.
+- The README header now shows the clean lockup without a tagline line, so no old wording stays baked into the logo image.
 
 ### 0.0.18
 - New sidebar menu icon, drawn as a simple vector glyph in the style of the logo (the blue A with the green swoosh), the same way the built in WordPress menu icons are made, so it stays crisp and clear at menu size.
