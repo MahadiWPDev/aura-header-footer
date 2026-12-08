@@ -86,7 +86,7 @@ class AuraHF_Security {
 	}
 
 	/**
-	 * Sanitize the entire WoodMart-style visual Header Builder configuration array.
+	 * Sanitize the entire visual Header Builder configuration array.
 	 *
 	 * @param array $raw_config Unsanitized configuration array.
 	 * @return array Sanitized configuration array.
@@ -158,6 +158,13 @@ class AuraHF_Security {
 			'cta_button',
 			'mobile_burger',
 			'elementor_block',
+			'spacer',
+			'divider',
+			'cart',
+			'wishlist',
+			'compare',
+			'account',
+			'text',
 		];
 
 		$sanitized_items = [];
@@ -184,13 +191,36 @@ class AuraHF_Security {
 				'logo_width'    => max( 40, min( 400, absint( $settings['logo_width'] ?? 150 ) ) ),
 				'mobile_width'  => max( 36, min( 260, absint( $settings['mobile_width'] ?? 120 ) ) ),
 				'template_id'   => absint( $settings['template_id'] ?? 0 ),
-				'hover_style'   => in_array( $settings['hover_style'] ?? 'underline', [ 'underline', 'pill', 'none' ], true ) ? $settings['hover_style'] : 'underline',
-				'button_style'  => in_array( $settings['button_style'] ?? 'solid', [ 'solid', 'outline', 'soft' ], true ) ? $settings['button_style'] : 'solid',
+				'hover_style'   => in_array( $settings['hover_style'] ?? 'underline', [ 'underline', 'pill', 'none' ], true ) ? ( $settings['hover_style'] ?? 'underline' ) : 'underline',
+				'button_style'  => in_array( $settings['button_style'] ?? 'solid', [ 'solid', 'outline', 'soft' ], true ) ? ( $settings['button_style'] ?? 'solid' ) : 'solid',
 				'facebook_url'  => esc_url_raw( $settings['facebook_url'] ?? '' ),
 				'instagram_url' => esc_url_raw( $settings['instagram_url'] ?? '' ),
 				'youtube_url'   => esc_url_raw( $settings['youtube_url'] ?? '' ),
 				'linkedin_url'  => esc_url_raw( $settings['linkedin_url'] ?? '' ),
+				// Free text element content (basic formatting tags only).
+				'text'          => wp_kses_post( (string) ( $settings['text'] ?? '' ) ),
+				// WooCommerce / icon link toggles.
+				'show_count'    => ! empty( $settings['show_count'] ),
+				'show_subtotal' => ! empty( $settings['show_subtotal'] ),
+				// Generic per-element style controls (empty color = inherit).
+				'text_color'    => self::sanitize_color_value( $settings['text_color'] ?? '', '' ),
+				'hover_color'   => self::sanitize_color_value( $settings['hover_color'] ?? '', '' ),
+				'font_size'     => max( 0, min( 60, absint( $settings['font_size'] ?? 0 ) ) ),
+				'icon_size'     => max( 0, min( 64, absint( $settings['icon_size'] ?? 0 ) ) ),
+				'spacing'       => max( 0, min( 80, absint( $settings['spacing'] ?? 0 ) ) ),
+				// Spacer width in px (desktop value).
+				'width'         => max( 0, min( 200, absint( $settings['width'] ?? 24 ) ) ),
+				// Divider geometry.
+				'divider_height' => max( 8, min( 120, absint( $settings['divider_height'] ?? 24 ) ) ),
+				'divider_color'  => self::sanitize_color_value( $settings['divider_color'] ?? '', '' ),
 			];
+
+			// The spacer reuses the mobile_width key but with its own
+			// 0-200px range (the logo range starts at 36px, which would
+			// corrupt a slim spacer), so re-clamp it for this type only.
+			if ( 'spacer' === $type ) {
+				$clean_settings['mobile_width'] = max( 0, min( 200, absint( $settings['mobile_width'] ?? 0 ) ) );
+			}
 
 			$sanitized_items[] = [
 				'id'       => sanitize_key( $item['id'] ?? ( 'el_' . wp_rand( 1000, 9999 ) ) ),

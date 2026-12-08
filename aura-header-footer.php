@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       AuraHF - Visual Header, Footer & Mega Menu Builder
  * Plugin URI:        https://github.com/MahadiWPDev/aura-header-footer
- * Description:       WoodMart-inspired 3-row visual Header Builder, Mega Menu, Smart Responsive Call Button, and Elementor Footer Builder for Hello Elementor, Astra, GeneratePress, and Kadence with built-in AI CSS Prompt Generator.
- * Version:           1.0.0
+ * Description:       Visual 3-row Header Builder with device toggle, Mega Menu, Smart Responsive Call Button, WooCommerce header elements, and Elementor Footer Builder for Hello Elementor, Astra, GeneratePress, and Kadence with built-in AI CSS Prompt Generator.
+ * Version:           2.0.0
  * Author:            MD. HASAN MAHADI
  * Author URI:        https://github.com/MahadiWPDev
  * License:           GPL-2.0-or-later
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'AHF_VERSION', '1.0.0' );
+define( 'AHF_VERSION', '2.0.0' );
 define( 'AHF_FILE', __FILE__ );
 define( 'AHF_PATH', plugin_dir_path( __FILE__ ) );
 define( 'AHF_URL', plugin_dir_url( __FILE__ ) );
@@ -27,6 +27,7 @@ require_once AHF_PATH . 'includes/class-security.php';
 require_once AHF_PATH . 'includes/class-cpt-manager.php';
 require_once AHF_PATH . 'includes/class-mega-menu-walker.php';
 require_once AHF_PATH . 'includes/class-header-builder-admin.php';
+require_once AHF_PATH . 'includes/class-dynamic-css.php';
 require_once AHF_PATH . 'includes/class-header-renderer.php';
 require_once AHF_PATH . 'includes/class-theme-compat.php';
 require_once AHF_PATH . 'includes/class-ai-prompt.php';
@@ -78,7 +79,7 @@ final class AuraHF_Plugin {
 	}
 
 	/**
-	 * Activation hook: seed default WoodMart-style header configuration and enable Elementor CPT support.
+	 * Activation hook: seed default header configuration and enable Elementor CPT support.
 	 */
 	public function on_activate() {
 		$cpt_support = get_option( 'elementor_cpt_support', [ 'page', 'post' ] );

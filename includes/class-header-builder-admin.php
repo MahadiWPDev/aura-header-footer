@@ -1,6 +1,6 @@
 <?php
 /**
- * WoodMart-inspired Visual 3-Row Header Builder Dashboard & AJAX Persistence.
+ * Visual 3-Row Header Builder Dashboard & AJAX Persistence.
  *
  * @package AuraHF
  */

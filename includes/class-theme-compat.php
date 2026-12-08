@@ -120,7 +120,7 @@ class AuraHF_Theme_Compat {
 
 	public function render_footer() {
 		if ( $this->footer_id > 0 && class_exists( '\Elementor\Plugin' ) ) {
-			echo '<footer id="ahf-site-footer" class="ahf-main-footer" role="contentinfo">';
+			echo '<footer id="ahf-site-footer" class="ahf-site-footer ahf-main-footer" role="contentinfo">';
 			echo \Elementor\Plugin::instance()->frontend->get_builder_content_for_display( $this->footer_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			echo '</footer>';
 		}

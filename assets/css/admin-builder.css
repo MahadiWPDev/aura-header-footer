@@ -1,4 +1,4 @@
-/* AuraHF WoodMart-Inspired Visual Header Builder Dashboard */
+/* AuraHF Visual Header Builder Dashboard */
 .ahf-builder-wrap {
 	max-width: 1420px;
 	margin: 20px 20px 40px 0;
@@ -368,4 +368,148 @@
 	font-size: 13px;
 	z-index: 100001;
 	box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+/* ===== v2.0: device toggle, narrow mobile canvas, zone plus popup ===== */
+
+.ahf-topbar-shell {
+	background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+}
+
+.ahf-device-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.ahf-device-btn svg {
+	flex: 0 0 auto;
+}
+
+.ahf-device-note {
+	background: #eff6ff;
+	border-left: 1px solid #cbd5e1;
+	border-right: 1px solid #cbd5e1;
+	border-bottom: 1px solid #cbd5e1;
+	color: #1e40af;
+	font-size: 13px;
+	padding: 10px 24px;
+}
+
+.ahf-canvas-body.ahf-canvas-narrow {
+	max-width: 420px;
+	margin-left: auto;
+	margin-right: auto;
+	border-top: 1px solid #cbd5e1;
+	border-radius: 10px;
+	margin-top: 18px;
+}
+
+.ahf-canvas-narrow .ahf-zones-grid {
+	grid-template-columns: 1fr;
+}
+
+.ahf-canvas-narrow .ahf-row-header {
+	flex-direction: column;
+	align-items: flex-start;
+}
+
+.ahf-row-card {
+	box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+.ahf-zone-box {
+	position: relative;
+	background: #ffffff;
+}
+
+.ahf-add-el-btn.ahf-zone-plus {
+	position: absolute;
+	top: -11px;
+	right: -11px;
+	width: 26px;
+	height: 26px;
+	padding: 0;
+	border-radius: 50%;
+	background: #2563eb;
+	color: #ffffff;
+	border: 2px solid #ffffff;
+	box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+	font-size: 17px;
+	font-weight: 700;
+	line-height: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	z-index: 3;
+}
+
+.ahf-add-el-btn.ahf-zone-plus:hover {
+	background: #1d4ed8;
+	color: #ffffff;
+	transform: scale(1.08);
+}
+
+.ahf-modal-card.ahf-modal-wide {
+	max-width: 720px;
+}
+
+.ahf-catalog-item {
+	text-align: left;
+	padding: 12px 14px;
+}
+
+.ahf-catalog-name {
+	display: block;
+	font-weight: 700;
+	font-size: 13px;
+	color: #0f172a;
+}
+
+.ahf-catalog-desc {
+	display: block;
+	margin-top: 3px;
+	font-size: 11.5px;
+	font-weight: 500;
+	line-height: 1.45;
+	color: #64748b;
+}
+
+.ahf-catalog-item:hover .ahf-catalog-name {
+	color: #2563eb;
+}
+
+.ahf-form-section {
+	margin: 18px 0 10px;
+	padding-top: 14px;
+	border-top: 1px solid #e2e8f0;
+	font-size: 12px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+	color: #64748b;
+}
+
+.ahf-form-hint {
+	font-size: 12.5px;
+	color: #64748b;
+	line-height: 1.5;
+	margin: 4px 0 14px;
+}
+
+.ahf-form-row textarea {
+	width: 100%;
+	padding: 7px 10px;
+	border: 1px solid #cbd5e1;
+	border-radius: 6px;
+	font-family: inherit;
+}
+
+.ahf-form-row input[type="range"] {
+	width: 100%;
+	accent-color: #2563eb;
+}
+
+.ahf-form-row input[type="checkbox"] {
+	margin-right: 6px;
 }

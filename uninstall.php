@@ -12,6 +12,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 // Remove plugin options
 delete_option( 'ahf_header_builder_config' );
 delete_option( 'ahf_global_custom_css' );
+delete_option( 'ahf_footer_custom_css' );
 
 // Clean up template post meta
 global $wpdb;

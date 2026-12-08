@@ -2,6 +2,11 @@
 /**
  * XSS-Safe Custom CSS Studio & Dynamic Auto AI Design Prompt Generator.
  *
+ * The header prompt is generated from the actual saved builder layout and
+ * embeds the real dynamic CSS the plugin generates for that layout, so an
+ * AI assistant edits true code instead of guessing class names. The same
+ * page carries a separate footer CSS editor and footer AI prompt.
+ *
  * @package AuraHF
  */
 
@@ -27,53 +32,186 @@ class AuraHF_AI_Prompt {
 		);
 	}
 
-	private function build_dynamic_ai_prompt( $current_css ) {
-		$config = AuraHF_Header_Builder_Admin::get_config();
-		$rows   = $config['rows'] ?? [];
+	/**
+	 * Human readable element names for the structure summary.
+	 *
+	 * @return array
+	 */
+	private function element_names() {
+		return [
+			'logo'            => 'Logo',
+			'main_menu'       => 'Main Menu (with mega menu)',
+			'categories_menu' => 'Categories Dropdown',
+			'call_button'     => 'Smart Call Button',
+			'search'          => 'Search Bar',
+			'socials'         => 'Social Icons',
+			'cta_button'      => 'CTA Button',
+			'mobile_burger'   => 'Mobile Hamburger',
+			'elementor_block' => 'Elementor Template Block',
+			'spacer'          => 'Spacer',
+			'divider'         => 'Divider',
+			'cart'            => 'WooCommerce Cart',
+			'wishlist'        => 'Wishlist Link',
+			'compare'         => 'Compare Link',
+			'account'         => 'My Account Link',
+			'text'            => 'Custom Text',
+		];
+	}
 
-		$active_rows = [];
-		foreach ( [ 'top_bar', 'main_header', 'bottom_header' ] as $key ) {
-			if ( ! empty( $rows[ $key ]['enabled'] ) ) {
-				$active_rows[] = $key . ' (height: ' . absint( $rows[ $key ]['height'] ?? 70 ) . 'px, bg: ' . ( $rows[ $key ]['bg_color'] ?? '#ffffff' ) . ')';
+	/**
+	 * Describe the actual saved layout: rows, zones and placed elements.
+	 *
+	 * @param array $config Builder configuration.
+	 * @return string
+	 */
+	private function describe_layout_structure( $config ) {
+		$names     = $this->element_names();
+		$row_names = [
+			'top_bar'       => 'Top Bar',
+			'main_header'   => 'Main Header',
+			'bottom_header' => 'Bottom Header',
+		];
+
+		$lines   = [];
+		$lines[] = '- Builder mode: ' . ( $config['mode'] ?? 'visual' );
+		$lines[] = '- Sticky main header: ' . ( ! empty( $config['sticky']['enabled'] ) ? 'enabled' : 'disabled' );
+
+		foreach ( $row_names as $row_key => $row_label ) {
+			$row = $config['rows'][ $row_key ] ?? null;
+			if ( empty( $row ) || empty( $row['enabled'] ) ) {
+				$lines[] = '- Row "' . $row_label . '": disabled';
+				continue;
+			}
+
+			$lines[] = '- Row "' . $row_label . '": height ' . absint( $row['height'] ?? 70 ) . 'px, background ' . ( $row['bg_color'] ?? '#ffffff' ) . ', text ' . ( $row['text_color'] ?? '#0f172a' ) . ', accent ' . ( $row['accent_color'] ?? '#2563eb' );
+
+			foreach ( [ 'desktop', 'mobile' ] as $device ) {
+				foreach ( [ 'left', 'center', 'right' ] as $zone ) {
+					$items = $row['layout'][ $device ][ $zone ] ?? [];
+					if ( empty( $items ) || ! is_array( $items ) ) {
+						continue;
+					}
+					$placed = [];
+					foreach ( $items as $item ) {
+						$type     = $item['type'] ?? '';
+						$placed[] = ( $names[ $type ] ?? $type ) . ' (instance class .ahf-el-' . sanitize_key( $item['id'] ?? '' ) . ')';
+					}
+					$lines[] = '  - ' . ucfirst( $device ) . ' / ' . $zone . ' zone: ' . implode( ', ', $placed );
+				}
 			}
 		}
 
-		$rows_summary = ! empty( $active_rows ) ? implode( ', ', $active_rows ) : 'main_header';
+		return implode( "\n", $lines );
+	}
 
-		return "You are a senior WordPress & CSS UI architect. Customize the styling of my AuraHF Header and Footer using ONLY clean, modern, responsive CSS without breaking Flexbox alignment or mobile drawer behavior.\n\n"
-			. "### Active Header Configuration:\n"
-			. "- Builder Mode: " . ( $config['mode'] ?? 'visual' ) . "\n"
-			. "- Enabled Header Rows: " . $rows_summary . "\n"
-			. "- Sticky Header Enabled: " . ( ! empty( $config['sticky']['enabled'] ) ? 'Yes' : 'No' ) . "\n\n"
+	private function build_dynamic_ai_prompt( $current_css ) {
+		$config     = AuraHF_Header_Builder_Admin::get_config();
+		$structure  = $this->describe_layout_structure( $config );
+		$dynamic_css = AuraHF_Dynamic_CSS::generate( $config );
+
+		return "You are a senior WordPress & CSS UI architect. Customize the styling of my AuraHF header using ONLY clean, modern, responsive CSS. Never rename or remove the classes listed below, and never break the flexbox alignment or the mobile drawer behavior.\n\n"
+			. "### How This Header Is Structured (my actual saved layout):\n"
+			. $structure . "\n\n"
 			. "### Fixed CSS Class Architecture (Do Not Alter Class Names):\n"
 			. "- Outer Site Header Wrapper: `.ahf-site-header`\n"
 			. "- Sticky Header Active State: `.ahf-site-header.is-stuck`\n"
-			. "- Top Bar Row: `.ahf-top-bar`\n"
-			. "- Main Header Row: `.ahf-main-header`\n"
-			. "- Bottom Header Row: `.ahf-bottom-header`\n"
+			. "- Header Rows: `.ahf-top-bar`, `.ahf-main-header`, `.ahf-bottom-header` (each also `.ahf-header-row`)\n"
 			. "- Row Inner Container: `.ahf-header-row .ahf-container`\n"
 			. "- Zone Containers: `.ahf-zone-left`, `.ahf-zone-center`, `.ahf-zone-right`\n"
-			. "- Brand Logo Image: `.ahf-brand-logo img`\n"
+			. "- Every element also carries a unique instance class `.ahf-el-{id}` (listed in the structure above). Use instance classes when a change must affect only one element.\n"
+			. "- Brand Logo: `.ahf-brand-logo`, logo image `.ahf-brand-logo img`, text fallback `.ahf-site-title-text`\n"
 			. "- Primary Menu List: `.ahf-nav-menu`\n"
 			. "- Top-Level Menu Links: `.ahf-nav-menu > li > .ahf-link-row > a`\n"
 			. "- Mega Menu Dropdown Panel: `.ahf-mega-menu-panel`\n"
-			. "- Categories Menu Trigger: `.ahf-categories-trigger`\n"
-			. "- Smart Call Button Wrapper: `.ahf-call-btn`\n"
-			. "- Call Button Phone Text (auto-hidden on <=1024px): `.ahf-call-text`\n"
-			. "- Call Button Icon: `.ahf-call-icon`\n"
-			. "- Social Icons Bar & Links: `.ahf-social-bar`, `.ahf-social-link`\n"
+			. "- Categories Menu: `.ahf-categories-menu`, trigger `.ahf-categories-trigger`, panel `.ahf-categories-dropdown`\n"
+			. "- Smart Call Button: `.ahf-call-btn`, phone text `.ahf-call-text` (auto-hidden at 1024px and below), icon `.ahf-call-icon`\n"
+			. "- Search Form: `.ahf-search-form`, input `.ahf-search-input`\n"
+			. "- Social Icons Bar: `.ahf-social-bar`, links `.ahf-social-link`\n"
 			. "- CTA Button: `.ahf-cta-btn`\n"
+			. "- Spacer: `.ahf-spacer` (fixed pixel width set by the dynamic CSS below)\n"
+			. "- Divider: `.ahf-divider` (vertical line, height and color set by the dynamic CSS below)\n"
+			. "- Icon Links (shared): `.ahf-icon-link`, icon `.ahf-icon-link-icon`, label `.ahf-icon-link-label`\n"
+			. "- WooCommerce Cart Link: `.ahf-cart-link`, live count badge `.ahf-cart-count`, subtotal `.ahf-cart-subtotal`\n"
+			. "- Wishlist Link: `.ahf-wishlist-link`, count `.ahf-wishlist-count`\n"
+			. "- Compare Link: `.ahf-compare-link`, count `.ahf-compare-count`\n"
+			. "- My Account Link: `.ahf-account-link`\n"
+			. "- Custom Text Element: `.ahf-text-element`\n"
 			. "- Mobile Hamburger Button: `.ahf-mobile-toggle`\n"
-			. "- Mobile Off-Canvas Drawer: `.ahf-mobile-drawer`\n"
-			. "- Main Footer Wrapper: `.ahf-main-footer`\n\n"
+			. "- Mobile Off-Canvas Drawer: `.ahf-mobile-drawer`\n\n"
 			. "### Responsive Breakpoints:\n"
-			. "- Desktop: `@media (min-width: 1025px)`\n"
-			. "- Tablet & Mobile: `@media (max-width: 1024px)`\n"
-			. "- Small Mobile: `@media (max-width: 767px)`\n\n"
-			. "### Current Active Custom CSS:\n"
-			. ( ! empty( $current_css ) ? $current_css : '/* No custom CSS applied yet */' ) . "\n\n"
+			. "- Desktop layout applies above 1024px.\n"
+			. "- Mobile layout applies at or below 1024px: `@media (max-width: 1024px)`. The desktop row (`.ahf-desktop-row`) is hidden and the mobile row (`.ahf-mobile-row`) is shown.\n"
+			. "- Small mobile adjustments may use `@media (max-width: 767px)`.\n\n"
+			. "### The Actual CSS This Plugin Generates For My Current Header (edit this real code, do not invent selectors):\n"
+			. "```css\n" . ( '' !== trim( $dynamic_css ) ? $dynamic_css : '/* No per-element dynamic CSS is generated for the current layout. */' ) . "\n```\n\n"
+			. "### My Current Custom CSS (already active on the site):\n"
+			. "```css\n" . ( ! empty( $current_css ) ? $current_css : '/* No custom CSS applied yet */' ) . "\n```\n\n"
 			. "### My Design Request:\n"
-			. "[Describe your target color palette, glassmorphism/shadow effects, hover animations, or reference website here. Return ONLY valid CSS ready to paste.]";
+			. "[Describe your target design, color palette, hover effects, or the reference website here. Return ONLY the complete modified CSS, ready to paste into the Custom CSS box.]";
+	}
+
+	/**
+	 * Find the active entire-site footer template, if one exists.
+	 *
+	 * @return array|null Array with id and title, or null.
+	 */
+	private function get_active_footer_template() {
+		$query = new WP_Query( [
+			'post_type'      => 'ahf_template',
+			'post_status'    => 'publish',
+			'posts_per_page' => 1,
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+			'meta_query'     => [
+				'relation' => 'AND',
+				[
+					'key'   => '_ahf_template_type',
+					'value' => 'footer',
+				],
+				[
+					'key'   => '_ahf_display_status',
+					'value' => 'entire_site',
+				],
+			],
+		] );
+
+		if ( empty( $query->posts ) ) {
+			return null;
+		}
+
+		$id = absint( $query->posts[0] );
+		return [
+			'id'    => $id,
+			'title' => get_the_title( $id ),
+		];
+	}
+
+	private function build_footer_ai_prompt( $current_footer_css ) {
+		$template = $this->get_active_footer_template();
+
+		if ( $template ) {
+			$template_line = '- Active footer template: "' . $template['title'] . '" (Elementor template ID ' . $template['id'] . '), displayed on the entire site.';
+		} else {
+			$template_line = '- No active entire-site footer template right now. The site theme footer is used until an AuraHF footer template is published with display rule "Entire Site".';
+		}
+
+		return "You are a senior WordPress & CSS UI architect. Customize the styling of my AuraHF footer using ONLY clean, modern, responsive CSS. Never rename or remove the classes listed below.\n\n"
+			. "### How This Footer Is Structured:\n"
+			. "- The footer is printed inside a wrapper element: `<footer id=\"ahf-site-footer\" class=\"ahf-site-footer ahf-main-footer\">`.\n"
+			. $template_line . "\n"
+			. "- The content inside the wrapper is a full Elementor template. It is designed in the Elementor editor with containers and columns, exactly like a normal Elementor section: the user arranges containers, sets how many columns each container holds, and places widgets inside. Elementor generates its own element classes inside the template; the stable AuraHF selectors you may rely on are the wrapper classes above.\n"
+			. "- Footer custom CSS (the box next to this prompt) is printed in wp_head after the header custom CSS, inside a style tag marked `ahf-footer-custom-css`, so footer rules can build on header rules.\n\n"
+			. "### Fixed CSS Class Architecture (Do Not Alter Class Names):\n"
+			. "- Footer Wrapper: `#ahf-site-footer`, `.ahf-site-footer`, `.ahf-main-footer`\n"
+			. "- Anything inside the wrapper belongs to the active Elementor template; target it as `#ahf-site-footer .your-selector` to raise specificity safely.\n\n"
+			. "### Responsive Breakpoints:\n"
+			. "- Desktop layout applies above 1024px.\n"
+			. "- Mobile layout applies at or below 1024px: `@media (max-width: 1024px)`.\n"
+			. "- Small mobile adjustments may use `@media (max-width: 767px)`.\n\n"
+			. "### My Current Footer Custom CSS (already active on the site):\n"
+			. "```css\n" . ( ! empty( $current_footer_css ) ? $current_footer_css : '/* No footer custom CSS applied yet */' ) . "\n```\n\n"
+			. "### My Design Request:\n"
+			. "[Describe your target footer design, colors, spacing, or the reference website here. Return ONLY the complete CSS, ready to paste into the Footer Custom CSS box.]";
 	}
 
 	public function render_settings_page() {
@@ -81,57 +219,103 @@ class AuraHF_AI_Prompt {
 			return;
 		}
 
-		$saved_notice = false;
+		$saved_header_notice = false;
 		if ( isset( $_POST['ahf_save_css_submit'] ) && AuraHF_Security::verify_request( 'ahf_css_nonce', 'ahf_save_custom_css', 'manage_options' ) ) {
 			$raw_css       = isset( $_POST['ahf_custom_css'] ) ? wp_unslash( $_POST['ahf_custom_css'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 			$sanitized_css = AuraHF_Security::sanitize_css( $raw_css );
 			update_option( 'ahf_global_custom_css', $sanitized_css );
-			$saved_notice = true;
+			$saved_header_notice = true;
 		}
 
-		$current_css = get_option( 'ahf_global_custom_css', '' );
-		$ai_prompt   = $this->build_dynamic_ai_prompt( $current_css );
+		$saved_footer_notice = false;
+		if ( isset( $_POST['ahf_save_footer_css_submit'] ) && AuraHF_Security::verify_request( 'ahf_footer_css_nonce', 'ahf_save_footer_custom_css', 'manage_options' ) ) {
+			$raw_footer_css       = isset( $_POST['ahf_footer_custom_css'] ) ? wp_unslash( $_POST['ahf_footer_custom_css'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			$sanitized_footer_css = AuraHF_Security::sanitize_css( $raw_footer_css );
+			update_option( 'ahf_footer_custom_css', $sanitized_footer_css );
+			$saved_footer_notice = true;
+		}
+
+		$current_css        = get_option( 'ahf_global_custom_css', '' );
+		$current_footer_css = get_option( 'ahf_footer_custom_css', '' );
+		$ai_prompt          = $this->build_dynamic_ai_prompt( $current_css );
+		$footer_ai_prompt   = $this->build_footer_ai_prompt( $current_footer_css );
+
+		$editor_style = 'width:100%; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13px; line-height:1.55; background:#0f172a; color:#e2e8f0; padding:14px; border-radius:6px; border:1px solid #334155;';
+		$prompt_style = 'width:100%; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px; line-height:1.5; background:#f8fafc; color:#1e293b; padding:14px; border-radius:6px; border:1px solid #cbd5e1;';
+		$card_style   = 'background:#fff; padding:22px; border:1px solid #cbd5e1; border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,0.05);';
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e( 'AuraHF — Custom CSS Studio & Auto AI Design Prompt', 'aura-hf' ); ?></h1>
 
-			<?php if ( $saved_notice ) : ?>
-				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Custom CSS sanitized and saved successfully.', 'aura-hf' ); ?></p></div>
+			<?php if ( $saved_header_notice ) : ?>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Header custom CSS sanitized and saved successfully.', 'aura-hf' ); ?></p></div>
+			<?php endif; ?>
+			<?php if ( $saved_footer_notice ) : ?>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Footer custom CSS sanitized and saved successfully.', 'aura-hf' ); ?></p></div>
 			<?php endif; ?>
 
-			<div style="display:grid; grid-template-columns: 1fr 1fr; gap:24px; margin-top:20px;">
-				<div style="background:#fff; padding:22px; border:1px solid #cbd5e1; border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
-					<h2 style="margin-top:0;"><?php esc_html_e( '1. Custom CSS Editor (XSS-Protected)', 'aura-hf' ); ?></h2>
+			<h2 style="margin-top:24px;"><?php esc_html_e( 'Header', 'aura-hf' ); ?></h2>
+			<div style="display:grid; grid-template-columns: 1fr 1fr; gap:24px; margin-top:12px;">
+				<div style="<?php echo esc_attr( $card_style ); ?>">
+					<h3 style="margin-top:0;"><?php esc_html_e( '1. Header Custom CSS Editor (XSS-Protected)', 'aura-hf' ); ?></h3>
 					<p style="color:#475569;"><?php esc_html_e( 'Paste the CSS generated by your AI assistant below. All HTML tags and unsafe expressions are automatically stripped before saving.', 'aura-hf' ); ?></p>
 					<form method="post">
 						<?php wp_nonce_field( 'ahf_save_custom_css', 'ahf_css_nonce' ); ?>
-						<textarea name="ahf_custom_css" rows="20" style="width:100%; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13px; line-height:1.55; background:#0f172a; color:#e2e8f0; padding:14px; border-radius:6px; border:1px solid #334155;" placeholder=".ahf-main-header { box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); }"><?php echo esc_textarea( $current_css ); ?></textarea>
+						<textarea name="ahf_custom_css" rows="20" style="<?php echo esc_attr( $editor_style ); ?>" placeholder=".ahf-main-header { box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); }"><?php echo esc_textarea( $current_css ); ?></textarea>
 						<p style="margin-bottom:0;">
-							<button type="submit" name="ahf_save_css_submit" class="button button-primary button-large"><?php esc_html_e( 'Save Custom CSS', 'aura-hf' ); ?></button>
+							<button type="submit" name="ahf_save_css_submit" class="button button-primary button-large"><?php esc_html_e( 'Save Header Custom CSS', 'aura-hf' ); ?></button>
 						</p>
 					</form>
 				</div>
 
-				<div style="background:#fff; padding:22px; border:1px solid #cbd5e1; border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
-					<h2 style="margin-top:0;"><?php esc_html_e( '2. Auto-Generated AI Architecture Prompt', 'aura-hf' ); ?></h2>
-					<p style="color:#475569;"><?php esc_html_e( 'Copy this prompt into your AI assistant. It automatically injects your active header rows, fixed CSS selectors, and responsive breakpoints.', 'aura-hf' ); ?></p>
-					<textarea id="ahf-ai-prompt-box" rows="20" readonly style="width:100%; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px; line-height:1.5; background:#f8fafc; color:#1e293b; padding:14px; border-radius:6px; border:1px solid #cbd5e1;"><?php echo esc_textarea( $ai_prompt ); ?></textarea>
+				<div style="<?php echo esc_attr( $card_style ); ?>">
+					<h3 style="margin-top:0;"><?php esc_html_e( '2. Auto-Generated AI Prompt (Header)', 'aura-hf' ); ?></h3>
+					<p style="color:#475569;"><?php esc_html_e( 'Copy this prompt into your AI assistant. It contains your actual header structure, the fixed class map, the breakpoints, and the real CSS the plugin generates for your current header.', 'aura-hf' ); ?></p>
+					<textarea id="ahf-ai-prompt-box" rows="20" readonly style="<?php echo esc_attr( $prompt_style ); ?>"><?php echo esc_textarea( $ai_prompt ); ?></textarea>
 					<p style="margin-bottom:0;">
-						<button type="button" id="ahf-copy-prompt-btn" class="button button-secondary button-large"><?php esc_html_e( 'Copy AI Design Prompt', 'aura-hf' ); ?></button>
+						<button type="button" class="button button-secondary button-large ahf-copy-btn" data-target="ahf-ai-prompt-box" data-status="ahf-copy-status"><?php esc_html_e( 'Copy Header AI Prompt', 'aura-hf' ); ?></button>
 						<span id="ahf-copy-status" style="margin-left:12px; color:#16a34a; font-weight:600;"></span>
+					</p>
+				</div>
+			</div>
+
+			<h2 style="margin-top:32px;"><?php esc_html_e( 'Footer', 'aura-hf' ); ?></h2>
+			<div style="display:grid; grid-template-columns: 1fr 1fr; gap:24px; margin-top:12px;">
+				<div style="<?php echo esc_attr( $card_style ); ?>">
+					<h3 style="margin-top:0;"><?php esc_html_e( '3. Footer Custom CSS Editor (XSS-Protected)', 'aura-hf' ); ?></h3>
+					<p style="color:#475569;"><?php esc_html_e( 'CSS for the footer only. It is printed on the site after the header custom CSS, inside a style tag marked ahf-footer-custom-css.', 'aura-hf' ); ?></p>
+					<form method="post">
+						<?php wp_nonce_field( 'ahf_save_footer_custom_css', 'ahf_footer_css_nonce' ); ?>
+						<textarea name="ahf_footer_custom_css" rows="16" style="<?php echo esc_attr( $editor_style ); ?>" placeholder=".ahf-site-footer { letter-spacing: 0.01em; }"><?php echo esc_textarea( $current_footer_css ); ?></textarea>
+						<p style="margin-bottom:0;">
+							<button type="submit" name="ahf_save_footer_css_submit" class="button button-primary button-large"><?php esc_html_e( 'Save Footer Custom CSS', 'aura-hf' ); ?></button>
+						</p>
+					</form>
+				</div>
+
+				<div style="<?php echo esc_attr( $card_style ); ?>">
+					<h3 style="margin-top:0;"><?php esc_html_e( '4. Auto-Generated AI Prompt (Footer)', 'aura-hf' ); ?></h3>
+					<p style="color:#475569;"><?php esc_html_e( 'Copy this prompt into your AI assistant to restyle the footer. It explains the footer wrapper and how the Elementor footer template inside it is built.', 'aura-hf' ); ?></p>
+					<textarea id="ahf-footer-ai-prompt-box" rows="16" readonly style="<?php echo esc_attr( $prompt_style ); ?>"><?php echo esc_textarea( $footer_ai_prompt ); ?></textarea>
+					<p style="margin-bottom:0;">
+						<button type="button" class="button button-secondary button-large ahf-copy-btn" data-target="ahf-footer-ai-prompt-box" data-status="ahf-footer-copy-status"><?php esc_html_e( 'Copy Footer AI Prompt', 'aura-hf' ); ?></button>
+						<span id="ahf-footer-copy-status" style="margin-left:12px; color:#16a34a; font-weight:600;"></span>
 					</p>
 				</div>
 			</div>
 		</div>
 
 		<script>
-		document.getElementById('ahf-copy-prompt-btn').addEventListener('click', function () {
-			const box = document.getElementById('ahf-ai-prompt-box');
-			box.select();
-			navigator.clipboard.writeText(box.value).then(function () {
-				const status = document.getElementById('ahf-copy-status');
-				status.textContent = 'Prompt copied to clipboard!';
-				setTimeout(function () { status.textContent = ''; }, 3000);
+		document.querySelectorAll('.ahf-copy-btn').forEach(function (btn) {
+			btn.addEventListener('click', function () {
+				const box = document.getElementById(btn.getAttribute('data-target'));
+				const status = document.getElementById(btn.getAttribute('data-status'));
+				if (!box || !status) return;
+				box.select();
+				navigator.clipboard.writeText(box.value).then(function () {
+					status.textContent = 'Prompt copied to clipboard!';
+					setTimeout(function () { status.textContent = ''; }, 3000);
+				});
 			});
 		});
 		</script>
@@ -142,6 +326,11 @@ class AuraHF_AI_Prompt {
 		$css = get_option( 'ahf_global_custom_css', '' );
 		if ( ! empty( $css ) ) {
 			echo "\n<style id=\"ahf-global-custom-css\">\n" . AuraHF_Security::sanitize_css( $css ) . "\n</style>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		}
+
+		$footer_css = get_option( 'ahf_footer_custom_css', '' );
+		if ( ! empty( $footer_css ) ) {
+			echo "\n<style id=\"ahf-footer-custom-css\">\n/* AuraHF Footer Custom CSS */\n" . AuraHF_Security::sanitize_css( $footer_css ) . "\n</style>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
 	}
 }
