@@ -59,6 +59,9 @@ Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePre
 
 ## Changelog
 
+### 0.0.13
+- Two logo variants, each where it reads best: the colorful logo stays in the WordPress dashboard (admin menu icon and the plugin screens, where its colors stand out), and the dark rounded logo now sits inside the Header Builder as its badge, a compact dark tile that stays sharp next to the builder title.
+
 ### 0.0.12
 - The final AuraHF logo artwork (the 4K master) now ships with the plugin, as optimized images: the symbol in the WordPress admin menu, the full lockup at the top of the Header Builder and on the Templates, Header, Footer and Custom CSS & AI Prompt screens, and the full logo at the top of this README.
 

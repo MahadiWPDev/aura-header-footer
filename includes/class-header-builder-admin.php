@@ -642,7 +642,7 @@ class AuraHF_Header_Builder_Admin {
 				'templates'  => $templates_data,
 				'siteTitle'  => get_bloginfo( 'name' ),
 				'cssPageUrl' => admin_url( 'admin.php?page=ahf-custom-css' ),
-				'logoUrl'    => AHF_URL . 'assets/images/aurahf-lockup.svg',
+				'logoUrl'    => AHF_URL . 'assets/images/aurahf-badge.svg',
 			]
 		);
 	}
