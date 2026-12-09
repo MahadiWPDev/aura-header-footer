@@ -540,10 +540,12 @@
 				fields += '<p class="ahf-form-hint">The cart element only appears when WooCommerce is active. The count and subtotal refresh automatically after AJAX add to cart.</p>';
 			} else if (el.type === 'wishlist' || el.type === 'compare') {
 				fields += '<div class="ahf-form-row"><label>Label (blank hides the text)</label><input type="text" id="f-label" value="' + escHtml(s.label || '') + '"></div>';
+				fields += '<div class="ahf-setting-block"><span class="ahf-setting-label">Display</span>' + segHtml('f-display-mode', [['text', 'Text'], ['icon', 'Icon'], ['icon_text', 'Icon with text']], s.display_mode || 'icon_text') + '<span class="ahf-setting-desc">Select whether to display the text, the icon, or both.</span></div>';
 				fields += '<div class="ahf-form-row"><label>Link URL (e.g. your wishlist or compare page)</label><input type="url" id="f-url" value="' + escHtml(s.url || '#') + '"></div>';
 				fields += switchHtml('f-show-count', !!s.show_count, 'Show count badge', 'Starts at 0, your wishlist or compare plugin can update it.');
 			} else if (el.type === 'account') {
 				fields += '<div class="ahf-form-row"><label>Label (blank hides the text)</label><input type="text" id="f-label" value="' + escHtml(s.label || 'My Account') + '"></div>';
+				fields += '<div class="ahf-setting-block"><span class="ahf-setting-label">Display</span>' + segHtml('f-display-mode', [['text', 'Text'], ['icon', 'Icon'], ['icon_text', 'Icon with text']], s.display_mode || 'icon_text') + '<span class="ahf-setting-desc">Select whether to display the text, the icon, or both.</span></div>';
 				fields += '<p class="ahf-form-hint">Links to the WooCommerce My Account page when WooCommerce is active, otherwise to the WordPress profile or login page.</p>';
 			} else if (el.type === 'text') {
 				fields += '<div class="ahf-form-row"><label>Text (basic formatting tags allowed)</label><textarea id="f-text-content" rows="3">' + escHtml(s.text || '') + '</textarea></div>';

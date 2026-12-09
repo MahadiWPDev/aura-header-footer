@@ -395,14 +395,18 @@ class AuraHF_Header_Renderer {
 				break;
 
 			case 'wishlist':
-				$wish_label = ! empty( $settings['label'] ) ? $settings['label'] : __( 'Wishlist', 'aura-hf' );
+				$wish_label = array_key_exists( 'label', $settings ) ? (string) $settings['label'] : __( 'Wishlist', 'aura-hf' );
 				$wish_url   = ! empty( $settings['url'] ) ? $settings['url'] : '#';
+				$wish_mode  = in_array( $settings['display_mode'] ?? 'icon_text', [ 'icon', 'text', 'icon_text' ], true ) ? $settings['display_mode'] : 'icon_text';
+				$wish_name  = '' !== $wish_label ? $wish_label : __( 'Wishlist', 'aura-hf' );
 				?>
-				<a href="<?php echo esc_url( $wish_url ); ?>" class="ahf-element ahf-icon-link ahf-wishlist-link<?php echo esc_attr( $instance_class ); ?>" aria-label="<?php echo esc_attr( $wish_label ); ?>">
+				<a href="<?php echo esc_url( $wish_url ); ?>" class="ahf-element ahf-icon-link ahf-wishlist-link<?php echo esc_attr( $instance_class ); ?>" aria-label="<?php echo esc_attr( $wish_name ); ?>">
+					<?php if ( 'text' !== $wish_mode ) : ?>
 					<span class="ahf-icon-link-icon" aria-hidden="true">
 						<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
 					</span>
-					<?php if ( ! empty( $wish_label ) ) : ?>
+					<?php endif; ?>
+					<?php if ( 'icon' !== $wish_mode && '' !== $wish_label ) : ?>
 						<span class="ahf-icon-link-label"><?php echo esc_html( $wish_label ); ?></span>
 					<?php endif; ?>
 					<?php if ( ! empty( $settings['show_count'] ) ) : ?>
@@ -413,14 +417,18 @@ class AuraHF_Header_Renderer {
 				break;
 
 			case 'compare':
-				$cmp_label = ! empty( $settings['label'] ) ? $settings['label'] : __( 'Compare', 'aura-hf' );
+				$cmp_label = array_key_exists( 'label', $settings ) ? (string) $settings['label'] : __( 'Compare', 'aura-hf' );
 				$cmp_url   = ! empty( $settings['url'] ) ? $settings['url'] : '#';
+				$cmp_mode  = in_array( $settings['display_mode'] ?? 'icon_text', [ 'icon', 'text', 'icon_text' ], true ) ? $settings['display_mode'] : 'icon_text';
+				$cmp_name  = '' !== $cmp_label ? $cmp_label : __( 'Compare', 'aura-hf' );
 				?>
-				<a href="<?php echo esc_url( $cmp_url ); ?>" class="ahf-element ahf-icon-link ahf-compare-link<?php echo esc_attr( $instance_class ); ?>" aria-label="<?php echo esc_attr( $cmp_label ); ?>">
+				<a href="<?php echo esc_url( $cmp_url ); ?>" class="ahf-element ahf-icon-link ahf-compare-link<?php echo esc_attr( $instance_class ); ?>" aria-label="<?php echo esc_attr( $cmp_name ); ?>">
+					<?php if ( 'text' !== $cmp_mode ) : ?>
 					<span class="ahf-icon-link-icon" aria-hidden="true">
 						<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
 					</span>
-					<?php if ( ! empty( $cmp_label ) ) : ?>
+					<?php endif; ?>
+					<?php if ( 'icon' !== $cmp_mode && '' !== $cmp_label ) : ?>
 						<span class="ahf-icon-link-label"><?php echo esc_html( $cmp_label ); ?></span>
 					<?php endif; ?>
 					<?php if ( ! empty( $settings['show_count'] ) ) : ?>
@@ -431,7 +439,9 @@ class AuraHF_Header_Renderer {
 				break;
 
 			case 'account':
-				$acc_label = ! empty( $settings['label'] ) ? $settings['label'] : __( 'My Account', 'aura-hf' );
+				$acc_label = array_key_exists( 'label', $settings ) ? (string) $settings['label'] : __( 'My Account', 'aura-hf' );
+				$acc_mode  = in_array( $settings['display_mode'] ?? 'icon_text', [ 'icon', 'text', 'icon_text' ], true ) ? $settings['display_mode'] : 'icon_text';
+				$acc_name  = '' !== $acc_label ? $acc_label : __( 'My Account', 'aura-hf' );
 				if ( class_exists( 'WooCommerce' ) && wc_get_page_id( 'myaccount' ) > 0 ) {
 					$acc_url = wc_get_page_permalink( 'myaccount' );
 				} elseif ( is_user_logged_in() ) {
@@ -440,11 +450,13 @@ class AuraHF_Header_Renderer {
 					$acc_url = wp_login_url();
 				}
 				?>
-				<a href="<?php echo esc_url( $acc_url ); ?>" class="ahf-element ahf-icon-link ahf-account-link<?php echo esc_attr( $instance_class ); ?>" aria-label="<?php echo esc_attr( $acc_label ); ?>">
+				<a href="<?php echo esc_url( $acc_url ); ?>" class="ahf-element ahf-icon-link ahf-account-link<?php echo esc_attr( $instance_class ); ?>" aria-label="<?php echo esc_attr( $acc_name ); ?>">
+					<?php if ( 'text' !== $acc_mode ) : ?>
 					<span class="ahf-icon-link-icon" aria-hidden="true">
 						<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
 					</span>
-					<?php if ( ! empty( $acc_label ) ) : ?>
+					<?php endif; ?>
+					<?php if ( 'icon' !== $acc_mode && '' !== $acc_label ) : ?>
 						<span class="ahf-icon-link-label"><?php echo esc_html( $acc_label ); ?></span>
 					<?php endif; ?>
 				</a>
