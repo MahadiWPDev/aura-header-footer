@@ -8,7 +8,7 @@
 
 Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePress, and Kadence**) complete, update-safe header and footer customization without layout breakage.
 
-**Current version:** 0.0.19 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
+**Current version:** 0.0.20 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
 
 ## Why AuraHF Exists
 
@@ -43,6 +43,8 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
   - **Header:** The multiple headers manager described above.
   - **Footer:** One card for the site footer: create it (it opens straight in the Elementor editor), edit it in Elementor, or switch it off.
   - **Custom CSS & AI Prompt:** The header and footer custom CSS editors and their AI prompt generators.
+- **Full Theme Header Takeover, One Header Only:**
+  - While the plugin is active and a header is published, the theme's own header steps aside completely. Hello Elementor, Astra, GeneratePress and Kadence are replaced through their own header hooks, block themes have their header template part swapped out, and other classic themes have their header hidden while the AuraHF header takes the top of the page. Deactivate the plugin and the theme header returns.
 - **16 Built-in Header Elements:**
   - Site Logo (independent desktop & mobile widths)
   - Primary Navigation with Hover Effects & Full-Width Elementor Mega Menu support
@@ -86,6 +88,9 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 6. Optional: open **AuraHF > Custom CSS & AI Prompt** to copy a ready made prompt describing your header or footer, and paste CSS from any AI assistant into the matching editor.
 
 ## Changelog
+
+### 0.0.20
+- One header only, on any theme. While AuraHF is active and a header is published in the builder, the theme's own header is fully taken over, so the two never show together. Hello Elementor, Astra, GeneratePress and Kadence hand their header spot over through their own hooks, block themes get their header template part swapped for the AuraHF header, and every other classic theme has its header wrappers hidden while the AuraHF header prints at the top of the page. Deactivate the plugin and the theme header comes straight back.
 
 ### 0.0.19
 - New tagline: the plugin is now **AuraHF - All in One Header & Footer Builder**, in the plugin name and this README. The name says what the plugin is growing into: the header builder, the footer builder and the mega menu tools, all in one place.

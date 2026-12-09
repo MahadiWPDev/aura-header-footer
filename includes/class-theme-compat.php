@@ -1,6 +1,9 @@
 <?php
 /**
- * Theme compatibility engine for Hello Elementor, Astra, GeneratePress, and Kadence.
+ * Theme compatibility engine: hard header takeover for Hello Elementor, Astra,
+ * GeneratePress and Kadence, template part swap for block themes, and a
+ * suppression fallback for every other classic theme, so the site only
+ * ever shows one header.
  *
  * @package AuraHF
  */
@@ -95,7 +98,6 @@ class AuraHF_Theme_Compat {
 				break;
 
 			case 'hello-elementor':
-			default:
 				if ( $has_custom_header || $has_custom_footer ) {
 					add_filter( 'hello_elementor_header_footer', '__return_false' );
 				}
@@ -106,7 +108,63 @@ class AuraHF_Theme_Compat {
 					add_action( 'wp_footer', [ $this, 'render_footer' ], 5 );
 				}
 				break;
+
+			default:
+				// Every other theme: the AuraHF header takes over completely,
+				// so the site never shows two headers at once.
+				if ( $has_custom_header ) {
+					if ( function_exists( 'wp_is_block_theme' ) && wp_is_block_theme() ) {
+						// Block themes build the header from a template part:
+						// swap that part for the AuraHF header.
+						add_filter( 'render_block', [ $this, 'replace_block_header_part' ], 10, 2 );
+					} else {
+						// Classic themes: print the AuraHF header at the top of
+						// the body and hide the theme's own header wrappers.
+						add_action( 'wp_body_open', [ $this, 'render_header' ], 20 );
+						add_action( 'wp_head', [ $this, 'suppress_theme_header_css' ], 999 );
+					}
+				}
+				if ( $has_custom_footer ) {
+					add_action( 'wp_footer', [ $this, 'render_footer' ], 5 );
+				}
+				break;
 		}
+	}
+
+	/**
+	 * Hide the active theme's own header wrappers on generic classic themes.
+	 * The AuraHF header carries its own id and classes, so it never matches.
+	 * Developers can adjust the list with the ahf_theme_header_selectors filter.
+	 */
+	public function suppress_theme_header_css() {
+		$selectors = apply_filters( 'ahf_theme_header_selectors', [
+			'#masthead',
+			'.site-header:not(.ahf-site-header)',
+			'#site-header',
+		] );
+		if ( empty( $selectors ) || ! is_array( $selectors ) ) {
+			return;
+		}
+		$css = implode( ',', array_map( 'sanitize_text_field', $selectors ) ) . '{display:none!important}';
+		echo '<style id="ahf-theme-header-suppress">' . esc_html( $css ) . '</style>' . "\n";
+	}
+
+	/**
+	 * Block themes: replace the header template part with the AuraHF header,
+	 * wherever the theme would have printed its own header.
+	 *
+	 * @param string $block_content The block content.
+	 * @param array  $block         The block data.
+	 * @return string
+	 */
+	public function replace_block_header_part( $block_content, $block ) {
+		if ( isset( $block['blockName'] ) && 'core/template-part' === $block['blockName']
+			&& isset( $block['attrs']['slug'] ) && 'header' === $block['attrs']['slug'] ) {
+			ob_start();
+			$this->render_header();
+			return ob_get_clean();
+		}
+		return $block_content;
 	}
 
 	public function render_header() {
