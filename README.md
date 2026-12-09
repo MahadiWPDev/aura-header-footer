@@ -8,7 +8,7 @@
 
 Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePress, and Kadence**) complete, update-safe header and footer customization without layout breakage.
 
-**Current version:** 0.0.21 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
+**Current version:** 0.0.22 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
 
 ## Why AuraHF Exists
 
@@ -88,6 +88,10 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 6. Optional: open **AuraHF > Custom CSS & AI Prompt** to copy a ready made prompt describing your header or footer, and paste CSS from any AI assistant into the matching editor.
 
 ## Changelog
+
+### 0.0.22
+- The menu Background (pill) hover style now actually works: the builder offered it, but the frontend rule was missing, so hovering only changed the text color. Top level items now get a rounded accent background with white text on hover.
+- The remaining header buttons are sealed off from theme button styles, the same fix the search bar got in 0.0.21: the submenu caret, the categories dropdown trigger (designed as a solid accent button) and the mobile menu toggle, so themes no longer repaint them with their own button colors and borders.
 
 ### 0.0.21
 - Search bar styling is now sealed off from the active theme. Some themes paint every button and input on the page with their own borders and colors, which leaked into the header search box and showed a colored box around the search icon. The search field, input and icon button now carry their own complete styling, so the search bar looks the same clean way on every theme.

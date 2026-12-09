@@ -153,14 +153,44 @@
 	color: var(--ahf-row-accent, #2563eb);
 }
 
-.ahf-submenu-toggle {
+/* Scoped to the header ID for the same reason as the search bar: theme
+   button styles (Hello Elementor and others) otherwise leak in and paint
+   a colored box around the caret. */
+#ahf-site-header .ahf-submenu-toggle {
 	background: transparent;
-	border: none;
+	border: 0;
+	border-radius: 6px;
+	box-shadow: none;
 	padding: 3px;
+	margin: 0;
 	color: inherit;
 	cursor: pointer;
 	display: inline-flex;
 	align-items: center;
+	justify-content: center;
+	line-height: 1;
+	appearance: none;
+	-webkit-appearance: none;
+}
+
+#ahf-site-header .ahf-submenu-toggle:hover,
+#ahf-site-header .ahf-submenu-toggle:focus {
+	background: rgba(148, 163, 184, 0.16);
+}
+
+/* Menu hover style: Background (pill). The builder has offered this
+   style since the settings popup release, but the frontend rule was
+   missing, so choosing it changed nothing. */
+.ahf-hover-pill .ahf-nav-menu > li > .ahf-link-row > a {
+	padding: 10px 16px;
+	border-radius: 999px;
+	transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.ahf-hover-pill .ahf-nav-menu > li:hover > .ahf-link-row > a,
+.ahf-hover-pill .ahf-nav-menu > li.current-menu-item > .ahf-link-row > a {
+	background-color: var(--ahf-row-accent, #2563eb);
+	color: #ffffff;
 }
 
 @media (min-width: 1025px) {
@@ -226,18 +256,28 @@
 	position: relative;
 }
 
-.ahf-categories-trigger {
+/* ID scoped and fully specified for the same theme leak reason: this
+   button is designed as a solid accent button, and theme button styles
+   otherwise repaint it as an outlined button in the theme color. */
+#ahf-site-header .ahf-categories-trigger {
 	display: inline-flex;
 	align-items: center;
 	gap: 10px;
 	background: var(--ahf-row-accent, #2563eb);
 	color: #ffffff;
-	border: none;
+	border: 0;
 	border-radius: 7px;
+	box-shadow: none;
 	padding: 10px 16px;
+	margin: 0;
 	font-weight: 600;
 	font-size: 14px;
+	line-height: 1.2;
+	text-transform: none;
+	letter-spacing: normal;
 	cursor: pointer;
+	appearance: none;
+	-webkit-appearance: none;
 }
 
 .ahf-categories-dropdown {
@@ -451,18 +491,25 @@
 	}
 }
 
-.ahf-mobile-toggle {
+/* ID scoped with full resets, same theme button leak as above: the
+   toggle keeps its own subtle border instead of the theme's. */
+#ahf-site-header .ahf-mobile-toggle {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	background: transparent;
 	border: 1px solid rgba(148, 163, 184, 0.35);
+	box-shadow: none;
 	color: inherit;
 	border-radius: 7px;
 	width: 38px;
 	height: 38px;
 	padding: 0;
+	margin: 0;
+	line-height: 1;
 	cursor: pointer;
+	appearance: none;
+	-webkit-appearance: none;
 }
 
 .ahf-drawer-overlay {
