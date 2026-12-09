@@ -80,7 +80,7 @@
 	.ahf-zone-center {
 		display: none !important;
 	}
-	.ahf-search-input {
+	#ahf-site-header .ahf-search-input {
 		width: 110px;
 	}
 }
@@ -324,33 +324,66 @@
 	}
 }
 
-/* Search Bar */
-.ahf-search-form {
+/* Search Bar. Rules are scoped to the header ID on purpose: many themes
+   (Hello Elementor, Twenty Twenty-One and others) paint every <button>
+   and <input> on the page with their own borders, backgrounds and text
+   colors, and those styles used to leak into this search box, showing a
+   colored box around the search icon. The ID scope keeps the search bar
+   looking exactly as designed on every theme. */
+#ahf-site-header .ahf-search-form {
 	display: inline-flex;
-	align-items: center;
+	align-items: stretch;
 	border: 1px solid #cbd5e1;
 	border-radius: 8px;
 	overflow: hidden;
 	background: #f8fafc;
+	margin: 0;
+	padding: 0;
+	box-shadow: none;
 }
 
-.ahf-search-input {
-	border: none;
+#ahf-site-header .ahf-search-input {
+	border: 0;
 	background: transparent;
 	padding: 7px 12px;
+	margin: 0;
 	font-size: 13px;
+	line-height: 1.4;
 	color: #0f172a;
 	width: 170px;
 	outline: none;
+	box-shadow: none;
+	appearance: none;
+	-webkit-appearance: none;
 }
 
-.ahf-search-submit {
+#ahf-site-header .ahf-search-submit {
 	background: transparent;
-	border: none;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
 	padding: 7px 10px;
+	margin: 0;
 	cursor: pointer;
 	color: #475569;
 	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	line-height: 1;
+	text-transform: none;
+	letter-spacing: normal;
+	appearance: none;
+	-webkit-appearance: none;
+}
+
+#ahf-site-header .ahf-search-submit:hover,
+#ahf-site-header .ahf-search-submit:focus {
+	background: rgba(148, 163, 184, 0.16);
+	color: #0f172a;
+}
+
+#ahf-site-header .ahf-search-submit svg {
+	display: block;
 }
 
 /* Social Bar & CTA Button */

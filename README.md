@@ -8,7 +8,7 @@
 
 Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePress, and Kadence**) complete, update-safe header and footer customization without layout breakage.
 
-**Current version:** 0.0.20 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
+**Current version:** 0.0.21 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
 
 ## Why AuraHF Exists
 
@@ -88,6 +88,9 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 6. Optional: open **AuraHF > Custom CSS & AI Prompt** to copy a ready made prompt describing your header or footer, and paste CSS from any AI assistant into the matching editor.
 
 ## Changelog
+
+### 0.0.21
+- Search bar styling is now sealed off from the active theme. Some themes paint every button and input on the page with their own borders and colors, which leaked into the header search box and showed a colored box around the search icon. The search field, input and icon button now carry their own complete styling, so the search bar looks the same clean way on every theme.
 
 ### 0.0.20
 - One header only, on any theme. While AuraHF is active and a header is published in the builder, the theme's own header is fully taken over, so the two never show together. Hello Elementor, Astra, GeneratePress and Kadence hand their header spot over through their own hooks, block themes get their header template part swapped for the AuraHF header, and every other classic theme has its header wrappers hidden while the AuraHF header prints at the top of the page. Deactivate the plugin and the theme header comes straight back.
