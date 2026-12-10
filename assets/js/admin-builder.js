@@ -163,6 +163,15 @@
 				case 'text':
 					base.text = 'Free shipping on orders over $50';
 					break;
+				case 'socials':
+					// Default profile URLs so a freshly placed element shows
+					// its icons right away; the owner replaces them with
+					// their own page links in the settings.
+					base.facebook_url = 'https://facebook.com';
+					base.instagram_url = 'https://instagram.com';
+					base.youtube_url = 'https://youtube.com';
+					base.linkedin_url = 'https://linkedin.com';
+					break;
 			}
 			return base;
 		}
@@ -514,10 +523,11 @@
 				fields += '<div class="ahf-form-row"><label>Button Link URL</label><input type="url" id="f-url" value="' + escHtml(s.url || '#') + '"></div>';
 				fields += '<div class="ahf-setting-block"><span class="ahf-setting-label">Button Style</span>' + segHtml('f-btn-style', [['solid', 'Solid'], ['outline', 'Outline'], ['soft', 'Soft']], s.button_style || 'solid') + '</div>';
 			} else if (el.type === 'socials') {
-				fields += '<div class="ahf-form-row"><label>Facebook URL</label><input type="url" id="f-fb" value="' + escHtml(s.facebook_url || '') + '"></div>';
-				fields += '<div class="ahf-form-row"><label>Instagram URL</label><input type="url" id="f-ig" value="' + escHtml(s.instagram_url || '') + '"></div>';
-				fields += '<div class="ahf-form-row"><label>YouTube URL</label><input type="url" id="f-yt" value="' + escHtml(s.youtube_url || '') + '"></div>';
-				fields += '<div class="ahf-form-row"><label>LinkedIn URL</label><input type="url" id="f-li" value="' + escHtml(s.linkedin_url || '') + '"></div>';
+				fields += '<div class="ahf-form-row"><label>Facebook URL</label><input type="url" id="f-fb" value="' + escHtml(s.facebook_url || 'https://facebook.com') + '"></div>';
+				fields += '<div class="ahf-form-row"><label>Instagram URL</label><input type="url" id="f-ig" value="' + escHtml(s.instagram_url || 'https://instagram.com') + '"></div>';
+				fields += '<div class="ahf-form-row"><label>YouTube URL</label><input type="url" id="f-yt" value="' + escHtml(s.youtube_url || 'https://youtube.com') + '"></div>';
+				fields += '<div class="ahf-form-row"><label>LinkedIn URL</label><input type="url" id="f-li" value="' + escHtml(s.linkedin_url || 'https://linkedin.com') + '"></div>';
+				fields += '<p class="ahf-form-hint">Replace these with your own page links. Clear a field to hide that one icon.</p>';
 			} else if (el.type === 'search') {
 				fields += '<div class="ahf-form-row"><label>Search Placeholder</label><input type="text" id="f-label" value="' + escHtml(s.label || 'Search...') + '"></div>';
 			} else if (el.type === 'elementor_block') {

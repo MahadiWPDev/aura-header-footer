@@ -60,6 +60,17 @@ class AuraHF_Theme_Compat {
 		$has_custom_header = ( 'visual' === $this->header_mode ) || ( $this->header_id > 0 );
 		$has_custom_footer = ( $this->footer_id > 0 );
 
+		// An existing header built with Elementor Theme Builder (or the
+		// Header Footer Elementor plugin) is printed independently of the
+		// theme's own header hooks, so the per-theme takeover below cannot
+		// remove it. Suppress those wrappers on every theme while the
+		// AuraHF header is active, or the site shows two headers at once.
+		// The same applies to an Elementor-built footer once an AuraHF
+		// footer is active.
+		if ( $has_custom_header || $has_custom_footer ) {
+			add_action( 'wp_head', [ $this, 'suppress_theme_header_css' ], 999 );
+		}
+
 		// Parent theme slug (automatically supports child themes)
 		$theme = get_template();
 
@@ -119,9 +130,9 @@ class AuraHF_Theme_Compat {
 						add_filter( 'render_block', [ $this, 'replace_block_header_part' ], 10, 2 );
 					} else {
 						// Classic themes: print the AuraHF header at the top of
-						// the body and hide the theme's own header wrappers.
+						// the body; the theme's own header wrappers are hidden
+						// by the suppression CSS registered above.
 						add_action( 'wp_body_open', [ $this, 'render_header' ], 20 );
-						add_action( 'wp_head', [ $this, 'suppress_theme_header_css' ], 999 );
 					}
 				}
 				if ( $has_custom_footer ) {
@@ -132,16 +143,30 @@ class AuraHF_Theme_Compat {
 	}
 
 	/**
-	 * Hide the active theme's own header wrappers on generic classic themes.
-	 * The AuraHF header carries its own id and classes, so it never matches.
-	 * Developers can adjust the list with the ahf_theme_header_selectors filter.
+	 * Hide the previous header (and footer) wrappers while AuraHF owns
+	 * them: the theme's own header wrappers plus the Elementor Theme
+	 * Builder and Header Footer Elementor wrappers, which render outside
+	 * the theme hooks. The AuraHF header carries its own id and classes,
+	 * so it never matches. Developers can adjust the lists with the
+	 * ahf_theme_header_selectors and ahf_theme_footer_selectors filters.
 	 */
 	public function suppress_theme_header_css() {
 		$selectors = apply_filters( 'ahf_theme_header_selectors', [
 			'#masthead',
 			'.site-header:not(.ahf-site-header)',
 			'#site-header',
+			'.elementor-location-header',
+			'.hfe-header',
 		] );
+		if ( $this->footer_id > 0 ) {
+			$footer_selectors = apply_filters( 'ahf_theme_footer_selectors', [
+				'.elementor-location-footer',
+				'.hfe-footer',
+			] );
+			if ( is_array( $footer_selectors ) ) {
+				$selectors = array_merge( (array) $selectors, $footer_selectors );
+			}
+		}
 		if ( empty( $selectors ) || ! is_array( $selectors ) ) {
 			return;
 		}

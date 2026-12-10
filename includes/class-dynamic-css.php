@@ -168,7 +168,16 @@ class AuraHF_Dynamic_CSS {
 		$hover = AuraHF_Security::sanitize_color_value( $settings['hover_color'] ?? '', '' );
 		if ( '' !== $hover ) {
 			$hover_color = $hover;
-			$rules[]     = $selector . ':hover, ' . $selector . ' a:hover, ' . $selector . ' button:hover { color: ' . $hover_color . '; }';
+			// Only the hovered link or button takes the hover color. The
+			// bare wrapper :hover used to be included here, which painted
+			// the whole element (every menu item at once, since the links
+			// inherit color) as soon as the cursor entered its area. The
+			// text element has no inner link, so it keeps the wrapper rule.
+			$hover_selectors = $selector . ' a:hover, ' . $selector . ' button:hover';
+			if ( 'text' === $type ) {
+				$hover_selectors = $selector . ':hover, ' . $hover_selectors;
+			}
+			$rules[] = $hover_selectors . ' { color: ' . $hover_color . '; }';
 		}
 
 		$icon_size = absint( $settings['icon_size'] ?? 0 );

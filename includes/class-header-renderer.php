@@ -257,6 +257,19 @@ class AuraHF_Header_Renderer {
 					'youtube'   => $settings['youtube_url'] ?? '',
 					'linkedin'  => $settings['linkedin_url'] ?? '',
 				];
+				// An element saved before default URLs existed (or placed
+				// without opening its settings) would render an empty,
+				// invisible bar. When every URL is empty, fall back to the
+				// networks' homepages so the icons show; clearing one field
+				// still hides that single icon once any URL is set.
+				if ( '' === trim( implode( '', $networks ) ) ) {
+					$networks = [
+						'facebook'  => 'https://facebook.com',
+						'instagram' => 'https://instagram.com',
+						'youtube'   => 'https://youtube.com',
+						'linkedin'  => 'https://linkedin.com',
+					];
+				}
 				?>
 				<div class="ahf-element ahf-social-bar<?php echo esc_attr( $instance_class ); ?>">
 					<?php if ( ! empty( $networks['facebook'] ) ) : ?>
