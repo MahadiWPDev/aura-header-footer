@@ -60,6 +60,15 @@
 			});
 		});
 
+		// Back way out of the assign panel: the close button returns the
+		// row to its initial state without saving.
+		document.querySelectorAll('.ahf-assign-close').forEach(function (btn) {
+			btn.addEventListener('click', function () {
+				const panel = document.getElementById('assign-' + btn.getAttribute('data-id'));
+				if (panel) panel.hidden = true;
+			});
+		});
+
 		document.querySelectorAll('.ahf-assign-save').forEach(function (btn) {
 			btn.addEventListener('click', function () {
 				const id = btn.getAttribute('data-id');
@@ -67,16 +76,23 @@
 				if (!panel) return;
 				const items = Array.from(panel.querySelectorAll('.ahf-assign-item:checked')).map(function (c) { return c.value; });
 				const types = Array.from(panel.querySelectorAll('.ahf-assign-type:checked')).map(function (c) { return c.value; });
+				btn.disabled = true;
 				post('save_assignments', {
 					header_id: id,
 					items: JSON.stringify(items),
 					types: JSON.stringify(types)
 				}).then(function (res) {
+					btn.disabled = false;
 					if (res && res.success) {
 						btn.textContent = 'Saved';
-						setTimeout(function () { btn.textContent = 'Save assignments'; }, 1500);
+						// Return to the previous state on its own: the panel
+						// closes shortly after the save lands.
+						setTimeout(function () {
+							panel.hidden = true;
+							btn.textContent = 'Save assignments';
+						}, 900);
 					}
-				});
+				}).catch(function () { btn.disabled = false; });
 			});
 		});
 	});

@@ -6,12 +6,26 @@
 		const siteHeader = document.querySelector('.ahf-site-header.ahf-is-sticky-enabled');
 		if (siteHeader) {
 			const triggerOffset = 90;
+			const smart = siteHeader.classList.contains('ahf-sticky-anim-smart');
+			let lastY = window.scrollY;
 			window.addEventListener('scroll', function () {
-				if (window.scrollY > triggerOffset) {
+				const y = window.scrollY;
+				if (y > triggerOffset) {
 					siteHeader.classList.add('is-stuck');
+					if (smart) {
+						// Hide while scrolling down to give the content room,
+						// slide back in as soon as the visitor scrolls up.
+						if (y > lastY + 4 && y > triggerOffset + 160) {
+							siteHeader.classList.add('is-hidden');
+						} else if (y < lastY - 4) {
+							siteHeader.classList.remove('is-hidden');
+						}
+					}
 				} else {
 					siteHeader.classList.remove('is-stuck');
+					siteHeader.classList.remove('is-hidden');
 				}
+				lastY = y;
 			}, { passive: true });
 		}
 

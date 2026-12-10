@@ -64,7 +64,8 @@ class AuraHF_Header_Renderer {
 	public static function render_visual_header() {
 		$config       = AuraHF_Header_Builder_Admin::get_config();
 		$sticky       = $config['sticky'] ?? [];
-		$sticky_class = ! empty( $sticky['enabled'] ) ? ' ahf-is-sticky-enabled' : '';
+		$sticky_anim  = in_array( $sticky['animation'] ?? '', [ 'slide', 'smart', 'shrink', 'fade' ], true ) ? $sticky['animation'] : 'slide';
+		$sticky_class = ! empty( $sticky['enabled'] ) ? ' ahf-is-sticky-enabled ahf-sticky-anim-' . $sticky_anim : '';
 		$blur_class   = ! empty( $sticky['blur'] ) ? ' ahf-sticky-blur' : '';
 
 		$general       = $config['general'] ?? [];

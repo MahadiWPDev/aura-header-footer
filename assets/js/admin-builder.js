@@ -95,6 +95,34 @@
 			setTimeout(function () { toast.remove(); }, 3000);
 		}
 
+		// Save feedback: a loading veil over the builder while the save
+		// runs, then a big confirmation in the center of the screen, so
+		// it is unmistakable that the header saved and published. The
+		// small corner toast alone was too easy to miss.
+		function showSaveOverlay(mode, message) {
+			let overlay = document.querySelector('.ahf-save-overlay');
+			if (!overlay) {
+				overlay = document.createElement('div');
+				overlay.className = 'ahf-save-overlay';
+				document.body.appendChild(overlay);
+			}
+			clearTimeout(overlay._ahfTimer);
+			if (mode === 'saving') {
+				overlay.innerHTML = '<div class="ahf-save-card"><div class="ahf-save-spinner"></div><div class="ahf-save-title">Saving header...</div></div>';
+				overlay.classList.add('is-visible');
+				return;
+			}
+			const icon = mode === 'success'
+				? '<div class="ahf-save-check"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div>'
+				: '<div class="ahf-save-check is-error"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>';
+			overlay.innerHTML = '<div class="ahf-save-card">' + icon + '<div class="ahf-save-title">' + escHtml(message) + '</div></div>';
+			overlay.classList.add('is-visible');
+			overlay._ahfTimer = setTimeout(function () {
+				overlay.classList.remove('is-visible');
+			}, mode === 'success' ? 1900 : 3200);
+			overlay.onclick = function () { overlay.classList.remove('is-visible'); };
+		}
+
 		function escHtml(str) {
 			return String(str || '').replace(/[&<>"']/g, function (m) {
 				return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' })[m];
@@ -404,8 +432,16 @@
 				+ switchHtml('hs-fullwidth', g.full_width, 'Full width header', 'Full width layout for the header container.')
 				+ switchHtml('hs-dark', g.dropdowns_dark, 'Header dropdowns dark', 'Make all menu, shopping cart, search, mobile menu dropdowns in dark color scheme.')
 				+ '</div>';
+			const stickyAnim = state.sticky.animation || 'slide';
 			const sticky = '<div class="ahf-section-card">'
 				+ switchHtml('hs-sticky-enabled', state.sticky.enabled, 'Enable sticky header', 'The main header row sticks to the top while the page scrolls.')
+				+ '<div class="ahf-form-row"><label>Sticky animation</label><select id="hs-sticky-animation">'
+				+ '<option value="slide"' + (stickyAnim === 'slide' ? ' selected' : '') + '>Slide down</option>'
+				+ '<option value="smart"' + (stickyAnim === 'smart' ? ' selected' : '') + '>Hide on scroll down, show on scroll up</option>'
+				+ '<option value="shrink"' + (stickyAnim === 'shrink' ? ' selected' : '') + '>Shrink smoothly</option>'
+				+ '<option value="fade"' + (stickyAnim === 'fade' ? ' selected' : '') + '>Fade in</option>'
+				+ '</select></div>'
+				+ '<p class="ahf-form-hint">How the header behaves when it becomes sticky. Slide down is the classic drop-in, the hide and show option keeps the header out of the way while reading, shrink keeps it visible and slims it down, fade in appears softly.</p>'
 				+ '<div class="ahf-form-row"><label>Sticky height (px)</label><input type="number" id="hs-sticky-height" min="48" max="160" value="' + escHtml(state.sticky.height) + '"></div>'
 				+ '<div class="ahf-form-row"><label>Sticky background</label><input type="color" id="hs-sticky-bg" value="' + escHtml(state.sticky.bg_color) + '"></div>'
 				+ '</div>';
@@ -420,6 +456,7 @@
 				state.general.full_width = c('hs-fullwidth');
 				state.general.dropdowns_dark = c('hs-dark');
 				state.sticky.enabled = c('hs-sticky-enabled');
+				state.sticky.animation = v('hs-sticky-animation') || 'slide';
 				state.sticky.height = Math.max(48, Math.min(160, Number(v('hs-sticky-height')) || 68));
 				state.sticky.bg_color = v('hs-sticky-bg');
 			});
@@ -826,6 +863,7 @@
 			});
 
 			app.querySelector('#ahf-save-builder-btn').addEventListener('click', function () {
+				const saveBtn = app.querySelector('#ahf-save-builder-btn');
 				const formData = new FormData();
 				formData.append('action', 'ahf_save_header_builder');
 				formData.append('nonce', AuraHFBuilderData.nonce);
@@ -834,6 +872,8 @@
 				const nameInput = app.querySelector('#ahf-header-name');
 				formData.append('header_name', nameInput ? nameInput.value : (AuraHFBuilderData.headerName || ''));
 
+				saveBtn.disabled = true;
+				showSaveOverlay('saving');
 				fetch(AuraHFBuilderData.ajaxUrl, {
 					method: 'POST',
 					credentials: 'same-origin',
@@ -841,15 +881,17 @@
 				})
 				.then(function (res) { return res.json(); })
 				.then(function (data) {
+					saveBtn.disabled = false;
 					if (data.success) {
 						state = data.data.config;
-						showToast(data.data.message);
+						showSaveOverlay('success', 'Header saved and published');
 					} else {
-						showToast((data.data && data.data.message) || 'Error saving header layout.');
+						showSaveOverlay('error', (data.data && data.data.message) || 'Error saving header layout.');
 					}
 				})
 				.catch(function () {
-					showToast('Network error while saving.');
+					saveBtn.disabled = false;
+					showSaveOverlay('error', 'Network error while saving.');
 				});
 			});
 		}

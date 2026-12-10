@@ -8,7 +8,7 @@
 
 Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePress, and Kadence**) complete, update-safe header and footer customization without layout breakage.
 
-**Current version:** 0.0.24 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
+**Current version:** 0.0.25 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
 
 ## Why AuraHF Exists
 
@@ -88,6 +88,12 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 6. Optional: open **AuraHF > Custom CSS & AI Prompt** to copy a ready made prompt describing your header or footer, and paste CSS from any AI assistant into the matching editor.
 
 ## Changelog
+
+### 0.0.25
+- Saving a header now shows a loading veil while it saves, then a big "Header saved and published" confirmation in the center of the screen, instead of only a small note in the corner.
+- The Assign panel can be closed with its new close button, and it closes on its own right after Save assignments, returning the list to its initial state.
+- Dropdown rows are full-width steps: clicking anywhere in a submenu, categories or mobile drawer row opens the item, not only clicking its text. A very light line separates the rows and the hover state fills the whole row so the selectable item is clear.
+- Sticky header animation choices in Settings, Sticky header: Slide down, Hide on scroll down and show on scroll up, Shrink smoothly, and Fade in.
 
 ### 0.0.24
 - The previous header now really disappears. A header built with Elementor Theme Builder (or the Header Footer Elementor plugin) used to stay on the page next to the AuraHF header, because it renders outside the theme's header hooks. Its wrappers are now suppressed on every theme while the AuraHF header is active, and the same applies to an Elementor-built footer once an AuraHF footer is active.

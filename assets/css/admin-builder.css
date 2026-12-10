@@ -370,6 +370,77 @@
 	box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
 }
 
+/* Save loading veil + big centered confirmation (0.0.25). */
+.ahf-save-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 100002;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: rgba(15, 23, 42, 0.35);
+	backdrop-filter: blur(2px);
+	opacity: 0;
+	visibility: hidden;
+	transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.ahf-save-overlay.is-visible {
+	opacity: 1;
+	visibility: visible;
+}
+
+.ahf-save-card {
+	background: #ffffff;
+	border-radius: 18px;
+	padding: 38px 54px;
+	text-align: center;
+	box-shadow: 0 30px 70px rgba(15, 23, 42, 0.35);
+	transform: scale(0.94);
+	transition: transform 0.2s ease;
+}
+
+.ahf-save-overlay.is-visible .ahf-save-card {
+	transform: scale(1);
+}
+
+.ahf-save-spinner {
+	width: 54px;
+	height: 54px;
+	margin: 0 auto 18px;
+	border-radius: 50%;
+	border: 5px solid #e2e8f0;
+	border-top-color: #2563eb;
+	animation: ahf-save-spin 0.8s linear infinite;
+}
+
+@keyframes ahf-save-spin {
+	to { transform: rotate(360deg); }
+}
+
+.ahf-save-check {
+	width: 72px;
+	height: 72px;
+	margin: 0 auto 18px;
+	border-radius: 50%;
+	background: #16a34a;
+	color: #ffffff;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.ahf-save-check.is-error {
+	background: #dc2626;
+}
+
+.ahf-save-title {
+	font-size: 24px;
+	font-weight: 800;
+	color: #0f172a;
+	letter-spacing: -0.01em;
+}
+
 /* ===== v2.0: device toggle, narrow mobile canvas, zone plus popup ===== */
 
 .ahf-topbar-shell {
@@ -1473,6 +1544,31 @@
 	border-top: 1px solid #eef0f3;
 	margin-top: 12px;
 	padding-top: 12px;
+}
+
+.ahf-assign-panel-head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.ahf-assign-close {
+	flex: 0 0 auto;
+	width: 28px;
+	height: 28px;
+	border: 1px solid #e2e8f0;
+	border-radius: 8px;
+	background: #ffffff;
+	color: #475569;
+	font-size: 18px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.ahf-assign-close:hover {
+	background: #f1f5f9;
+	color: #0f172a;
 }
 
 .ahf-assign-hint {

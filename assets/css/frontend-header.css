@@ -12,7 +12,27 @@
 	right: 0;
 	z-index: 9990;
 	box-shadow: 0 8px 28px rgba(15, 23, 42, 0.09);
+}
+
+/* Sticky animation choices (Settings > Sticky header > Sticky animation). */
+.ahf-site-header.ahf-sticky-anim-slide.is-stuck {
 	animation: ahfSlideDown 0.25s ease;
+}
+
+.ahf-site-header.ahf-sticky-anim-fade.is-stuck {
+	animation: ahfFadeIn 0.35s ease;
+}
+
+.ahf-site-header.ahf-sticky-anim-shrink .ahf-main-header {
+	transition: min-height 0.3s ease, background-color 0.3s ease;
+}
+
+.ahf-site-header.ahf-sticky-anim-smart.is-stuck {
+	transition: transform 0.3s ease;
+}
+
+.ahf-site-header.ahf-sticky-anim-smart.is-stuck.is-hidden {
+	transform: translateY(-100%);
 }
 
 .ahf-site-header.ahf-is-sticky-enabled.is-stuck .ahf-top-bar,
@@ -33,6 +53,11 @@
 @keyframes ahfSlideDown {
 	from { transform: translateY(-100%); }
 	to { transform: translateY(0); }
+}
+
+@keyframes ahfFadeIn {
+	from { opacity: 0; transform: translateY(-8px); }
+	to { opacity: 1; transform: translateY(0); }
 }
 
 .ahf-header-row {
@@ -211,7 +236,7 @@
 		transition: all 0.22s ease;
 		z-index: 9999;
 		list-style: none;
-		padding: 10px 0;
+		padding: 6px 0;
 	}
 
 	.ahf-mega-menu-panel {
@@ -236,17 +261,37 @@
 		transform: translate(-50%, 0);
 	}
 
+	/* Each dropdown row is one full-width step: the link fills the whole
+	   row, so clicking anywhere in the row (not only on the text) opens
+	   it. A very light line separates the rows, and the hover state
+	   fills the row so it is clear which item is selectable. */
+	.ahf-nav-menu ul.sub-menu li {
+		border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+	}
+
+	.ahf-nav-menu ul.sub-menu li:last-child {
+		border-bottom: 0;
+	}
+
+	.ahf-nav-menu ul.sub-menu li .ahf-link-row {
+		display: block;
+	}
+
 	.ahf-nav-menu ul.sub-menu li a {
 		display: block;
-		padding: 9px 18px;
+		width: 100%;
+		box-sizing: border-box;
+		padding: 11px 18px;
 		color: #1e293b;
 		text-decoration: none;
 		font-size: 14px;
 		font-weight: 500;
+		transition: background-color 0.15s ease, color 0.15s ease;
 	}
 
-	.ahf-nav-menu ul.sub-menu li a:hover {
-		background: #f1f5f9;
+	.ahf-nav-menu ul.sub-menu li a:hover,
+	.ahf-nav-menu ul.sub-menu li a:focus-visible {
+		background: #eef4ff;
 		color: var(--ahf-row-accent, #2563eb);
 	}
 }
@@ -304,17 +349,29 @@
 	padding: 8px 0;
 }
 
+.ahf-cat-list > li {
+	border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.ahf-cat-list > li:last-child {
+	border-bottom: 0;
+}
+
 .ahf-cat-list > li > .ahf-link-row > a {
 	display: block;
-	padding: 10px 16px;
+	width: 100%;
+	box-sizing: border-box;
+	padding: 11px 16px;
 	color: #1e293b;
 	text-decoration: none;
 	font-size: 14px;
 	font-weight: 500;
+	transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.ahf-cat-list > li:hover > .ahf-link-row > a {
-	background: #f8fafc;
+.ahf-cat-list > li:hover > .ahf-link-row > a,
+.ahf-cat-list > li > .ahf-link-row > a:focus-visible {
+	background: #eef4ff;
 	color: var(--ahf-row-accent, #2563eb);
 }
 
@@ -610,12 +667,28 @@
 	display: block;
 }
 
+.ahf-mobile-nav-list ul.sub-menu li {
+	border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.ahf-mobile-nav-list ul.sub-menu li:last-child {
+	border-bottom: 0;
+}
+
 .ahf-mobile-nav-list ul.sub-menu li a {
 	display: block;
-	padding: 7px 0;
+	width: 100%;
+	box-sizing: border-box;
+	padding: 11px 12px;
 	color: #475569;
 	text-decoration: none;
 	font-size: 14px;
+}
+
+.ahf-mobile-nav-list ul.sub-menu li a:hover,
+.ahf-mobile-nav-list ul.sub-menu li a:active {
+	background: #eef4ff;
+	color: var(--ahf-row-accent, #2563eb);
 }
 
 /* Desktop fix for the Elementor Smart Menu widget:

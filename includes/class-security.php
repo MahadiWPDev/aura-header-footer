@@ -104,6 +104,9 @@ class AuraHF_Security {
 				'bg_color'  => self::sanitize_color_value( $raw_config['sticky']['bg_color'] ?? '#ffffff', '#ffffff' ),
 				'blur'      => ! empty( $raw_config['sticky']['blur'] ),
 				'height'    => max( 48, min( 160, absint( $raw_config['sticky']['height'] ?? 68 ) ) ),
+				'animation' => in_array( $raw_config['sticky']['animation'] ?? '', [ 'slide', 'smart', 'shrink', 'fade' ], true )
+					? $raw_config['sticky']['animation']
+					: 'slide',
 			],
 			'general' => [
 				'overlap'        => ! empty( $raw_config['general']['overlap'] ),

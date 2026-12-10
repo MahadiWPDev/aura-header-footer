@@ -369,10 +369,11 @@ class AuraHF_Header_Builder_Admin {
 		return [
 			'mode'   => 'visual',
 			'sticky' => [
-				'enabled'  => true,
-				'bg_color' => '#ffffff',
-				'blur'     => true,
-				'height'   => 68,
+				'enabled'   => true,
+				'bg_color'  => '#ffffff',
+				'blur'      => true,
+				'height'    => 68,
+				'animation' => 'slide',
 			],
 			'general' => [
 				'overlap'        => false,
@@ -895,7 +896,10 @@ class AuraHF_Header_Builder_Admin {
 								</span>
 							</div>
 							<div class="ahf-assign-panel" id="assign-<?php echo esc_attr( $header['id'] ); ?>" hidden>
-								<p class="ahf-assign-hint"><?php esc_html_e( 'Show this header on these pages and items instead of the default header. A specific item wins over a content type.', 'aura-hf' ); ?></p>
+								<div class="ahf-assign-panel-head">
+									<p class="ahf-assign-hint"><?php esc_html_e( 'Show this header on these pages and items instead of the default header. A specific item wins over a content type.', 'aura-hf' ); ?></p>
+									<button type="button" class="ahf-assign-close" data-id="<?php echo esc_attr( $header['id'] ); ?>" aria-label="<?php esc_attr_e( 'Close', 'aura-hf' ); ?>">&times;</button>
+								</div>
 								<div class="ahf-assign-cols">
 									<div class="ahf-assign-col">
 										<strong><?php esc_html_e( 'Pages', 'aura-hf' ); ?></strong>
