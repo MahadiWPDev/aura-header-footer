@@ -508,6 +508,111 @@
 	color: #ffffff;
 }
 
+/* Icon shape, color and hover animation (0.0.26). Applies to the social
+   links and to the icon badge inside cart, wishlist, compare and
+   account links. Defaults keep the historical look. */
+.ahf-icon-link-icon {
+	transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+/* Plain: just the icon, no shape around it. */
+.ahf-social-bar.ahf-icon-style-plain .ahf-social-link {
+	background: transparent;
+	border-radius: 0;
+}
+
+.ahf-social-bar.ahf-icon-style-plain .ahf-social-link:hover {
+	background: transparent;
+	color: var(--ahf-row-accent, #2563eb);
+}
+
+/* Circle filled and rounded square. */
+.ahf-icon-link.ahf-icon-style-circle .ahf-icon-link-icon,
+.ahf-icon-link.ahf-icon-style-rounded .ahf-icon-link-icon,
+.ahf-icon-link.ahf-icon-style-ring .ahf-icon-link-icon {
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+	background: rgba(148, 163, 184, 0.16);
+}
+
+.ahf-icon-link.ahf-icon-style-rounded .ahf-icon-link-icon {
+	border-radius: 9px;
+}
+
+.ahf-social-bar.ahf-icon-style-rounded .ahf-social-link {
+	border-radius: 9px;
+}
+
+/* Ring outline: hollow circle with a border. */
+.ahf-social-bar.ahf-icon-style-ring .ahf-social-link,
+.ahf-icon-link.ahf-icon-style-ring .ahf-icon-link-icon {
+	background: transparent;
+	border: 1.5px solid currentColor;
+}
+
+.ahf-social-bar.ahf-icon-style-ring .ahf-social-link:hover {
+	background: transparent;
+}
+
+/* Owner-chosen icon color. On filled shapes the color becomes the fill
+   and the glyph turns white; on plain and ring it colors the glyph
+   (and the ring border). */
+.ahf-has-icon-color.ahf-icon-style-plain .ahf-social-link,
+.ahf-has-icon-color.ahf-icon-style-ring .ahf-social-link,
+.ahf-icon-link.ahf-has-icon-color.ahf-icon-style-plain .ahf-icon-link-icon,
+.ahf-icon-link.ahf-has-icon-color.ahf-icon-style-ring .ahf-icon-link-icon {
+	color: var(--ahf-icon-color);
+}
+
+.ahf-has-icon-color.ahf-icon-style-circle .ahf-social-link,
+.ahf-has-icon-color.ahf-icon-style-rounded .ahf-social-link,
+.ahf-icon-link.ahf-has-icon-color.ahf-icon-style-circle .ahf-icon-link-icon,
+.ahf-icon-link.ahf-has-icon-color.ahf-icon-style-rounded .ahf-icon-link-icon {
+	background: var(--ahf-icon-color);
+	color: #ffffff;
+}
+
+/* Owner-chosen hover color, same split as the icon color. */
+.ahf-has-icon-hover-color.ahf-icon-style-plain .ahf-social-link:hover,
+.ahf-has-icon-hover-color.ahf-icon-style-ring .ahf-social-link:hover,
+.ahf-icon-link.ahf-has-icon-hover-color.ahf-icon-style-plain:hover .ahf-icon-link-icon,
+.ahf-icon-link.ahf-has-icon-hover-color.ahf-icon-style-ring:hover .ahf-icon-link-icon {
+	color: var(--ahf-icon-hover-color);
+}
+
+.ahf-has-icon-hover-color.ahf-icon-style-circle .ahf-social-link:hover,
+.ahf-has-icon-hover-color.ahf-icon-style-rounded .ahf-social-link:hover,
+.ahf-icon-link.ahf-has-icon-hover-color.ahf-icon-style-circle:hover .ahf-icon-link-icon,
+.ahf-icon-link.ahf-has-icon-hover-color.ahf-icon-style-rounded:hover .ahf-icon-link-icon {
+	background: var(--ahf-icon-hover-color);
+	color: #ffffff;
+}
+
+/* Hover animations. */
+.ahf-icon-anim-lift .ahf-social-link:hover,
+.ahf-icon-link.ahf-icon-anim-lift:hover .ahf-icon-link-icon {
+	transform: translateY(-3px);
+}
+
+.ahf-icon-anim-zoom .ahf-social-link:hover,
+.ahf-icon-link.ahf-icon-anim-zoom:hover .ahf-icon-link-icon {
+	transform: scale(1.15);
+}
+
+.ahf-icon-anim-fill .ahf-social-link:hover,
+.ahf-icon-link.ahf-icon-anim-fill:hover .ahf-icon-link-icon {
+	background: var(--ahf-icon-hover-color, var(--ahf-row-accent, #2563eb));
+	color: #ffffff;
+	border-color: transparent;
+}
+
+.ahf-icon-link.ahf-icon-style-plain.ahf-icon-anim-fill .ahf-icon-link-icon {
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+}
+
 .ahf-cta-btn {
 	display: inline-flex;
 	align-items: center;

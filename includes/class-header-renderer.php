@@ -151,6 +151,32 @@ class AuraHF_Header_Renderer {
 		<?php
 	}
 
+	/**
+	 * Icon shape, color and hover animation classes plus color variables
+	 * for the icon widgets. Returns [classes, inline style]. The default
+	 * style keeps each widget's historical look (socials circled, the
+	 * WooCommerce icon links plain) until the owner picks a shape.
+	 */
+	private static function icon_attrs( $settings, $default_style ) {
+		$style = in_array( $settings['icon_style'] ?? '', [ 'plain', 'circle', 'ring', 'rounded' ], true )
+			? $settings['icon_style'] : $default_style;
+		$anim  = in_array( $settings['icon_hover_anim'] ?? '', [ 'lift', 'zoom', 'fill' ], true )
+			? $settings['icon_hover_anim'] : 'none';
+		$classes = ' ahf-icon-style-' . $style . ' ahf-icon-anim-' . $anim;
+		$vars    = '';
+		$color   = AuraHF_Security::sanitize_color_value( $settings['icon_color'] ?? '', '' );
+		if ( '' !== $color ) {
+			$classes .= ' ahf-has-icon-color';
+			$vars    .= '--ahf-icon-color:' . $color . ';';
+		}
+		$hover = AuraHF_Security::sanitize_color_value( $settings['icon_hover_color'] ?? '', '' );
+		if ( '' !== $hover ) {
+			$classes .= ' ahf-has-icon-hover-color';
+			$vars    .= '--ahf-icon-hover-color:' . $hover . ';';
+		}
+		return [ $classes, $vars ];
+	}
+
 	private static function render_element( $element ) {
 		$type     = $element['type'] ?? '';
 		$settings = $element['settings'] ?? [];
@@ -272,7 +298,8 @@ class AuraHF_Header_Renderer {
 					];
 				}
 				?>
-				<div class="ahf-element ahf-social-bar<?php echo esc_attr( $instance_class ); ?>">
+				<?php list( $icon_classes, $icon_vars ) = self::icon_attrs( $settings, 'circle' ); ?>
+				<div class="ahf-element ahf-social-bar<?php echo esc_attr( $instance_class . $icon_classes ); ?>"<?php echo '' !== $icon_vars ? ' style="' . esc_attr( $icon_vars ) . '"' : ''; ?>>
 					<?php if ( ! empty( $networks['facebook'] ) ) : ?>
 						<a href="<?php echo esc_url( $networks['facebook'] ); ?>" target="_blank" rel="noopener noreferrer" class="ahf-social-link" aria-label="Facebook">
 							<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
@@ -389,7 +416,8 @@ class AuraHF_Header_Renderer {
 					$show_subtotal = true;
 				}
 				?>
-				<a href="<?php echo esc_url( wc_get_cart_url() ); ?>" class="ahf-element ahf-icon-link ahf-cart-link<?php echo esc_attr( $instance_class ); ?>" aria-label="<?php echo esc_attr( $cart_label ); ?>">
+				<?php list( $icon_classes, $icon_vars ) = self::icon_attrs( $settings, 'plain' ); ?>
+				<a href="<?php echo esc_url( wc_get_cart_url() ); ?>" class="ahf-element ahf-icon-link ahf-cart-link<?php echo esc_attr( $instance_class . $icon_classes ); ?>"<?php echo '' !== $icon_vars ? ' style="' . esc_attr( $icon_vars ) . '"' : ''; ?> aria-label="<?php echo esc_attr( $cart_label ); ?>">
 					<?php if ( $show_icon ) : ?>
 					<span class="ahf-icon-link-icon" aria-hidden="true">
 						<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
@@ -414,7 +442,8 @@ class AuraHF_Header_Renderer {
 				$wish_mode  = in_array( $settings['display_mode'] ?? 'icon_text', [ 'icon', 'text', 'icon_text' ], true ) ? $settings['display_mode'] : 'icon_text';
 				$wish_name  = '' !== $wish_label ? $wish_label : __( 'Wishlist', 'aura-hf' );
 				?>
-				<a href="<?php echo esc_url( $wish_url ); ?>" class="ahf-element ahf-icon-link ahf-wishlist-link<?php echo esc_attr( $instance_class ); ?>" aria-label="<?php echo esc_attr( $wish_name ); ?>">
+				<?php list( $icon_classes, $icon_vars ) = self::icon_attrs( $settings, 'plain' ); ?>
+				<a href="<?php echo esc_url( $wish_url ); ?>" class="ahf-element ahf-icon-link ahf-wishlist-link<?php echo esc_attr( $instance_class . $icon_classes ); ?>"<?php echo '' !== $icon_vars ? ' style="' . esc_attr( $icon_vars ) . '"' : ''; ?> aria-label="<?php echo esc_attr( $wish_name ); ?>">
 					<?php if ( 'text' !== $wish_mode ) : ?>
 					<span class="ahf-icon-link-icon" aria-hidden="true">
 						<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
@@ -436,7 +465,8 @@ class AuraHF_Header_Renderer {
 				$cmp_mode  = in_array( $settings['display_mode'] ?? 'icon_text', [ 'icon', 'text', 'icon_text' ], true ) ? $settings['display_mode'] : 'icon_text';
 				$cmp_name  = '' !== $cmp_label ? $cmp_label : __( 'Compare', 'aura-hf' );
 				?>
-				<a href="<?php echo esc_url( $cmp_url ); ?>" class="ahf-element ahf-icon-link ahf-compare-link<?php echo esc_attr( $instance_class ); ?>" aria-label="<?php echo esc_attr( $cmp_name ); ?>">
+				<?php list( $icon_classes, $icon_vars ) = self::icon_attrs( $settings, 'plain' ); ?>
+				<a href="<?php echo esc_url( $cmp_url ); ?>" class="ahf-element ahf-icon-link ahf-compare-link<?php echo esc_attr( $instance_class . $icon_classes ); ?>"<?php echo '' !== $icon_vars ? ' style="' . esc_attr( $icon_vars ) . '"' : ''; ?> aria-label="<?php echo esc_attr( $cmp_name ); ?>">
 					<?php if ( 'text' !== $cmp_mode ) : ?>
 					<span class="ahf-icon-link-icon" aria-hidden="true">
 						<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
@@ -464,7 +494,8 @@ class AuraHF_Header_Renderer {
 					$acc_url = wp_login_url();
 				}
 				?>
-				<a href="<?php echo esc_url( $acc_url ); ?>" class="ahf-element ahf-icon-link ahf-account-link<?php echo esc_attr( $instance_class ); ?>" aria-label="<?php echo esc_attr( $acc_name ); ?>">
+				<?php list( $icon_classes, $icon_vars ) = self::icon_attrs( $settings, 'plain' ); ?>
+				<a href="<?php echo esc_url( $acc_url ); ?>" class="ahf-element ahf-icon-link ahf-account-link<?php echo esc_attr( $instance_class . $icon_classes ); ?>"<?php echo '' !== $icon_vars ? ' style="' . esc_attr( $icon_vars ) . '"' : ''; ?> aria-label="<?php echo esc_attr( $acc_name ); ?>">
 					<?php if ( 'text' !== $acc_mode ) : ?>
 					<span class="ahf-icon-link-icon" aria-hidden="true">
 						<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>

@@ -8,7 +8,7 @@
 
 Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePress, and Kadence**) complete, update-safe header and footer customization without layout breakage.
 
-**Current version:** 0.0.25 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
+**Current version:** 0.0.26 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
 
 ## Why AuraHF Exists
 
@@ -88,6 +88,10 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 6. Optional: open **AuraHF > Custom CSS & AI Prompt** to copy a ready made prompt describing your header or footer, and paste CSS from any AI assistant into the matching editor.
 
 ## Changelog
+
+### 0.0.26
+- A real color picker everywhere a color is chosen: click the color box and pick from preset colors, the color area and hue slider, or type a HEX or RGB value and watch it apply. Automatic keeps the inherited color. This replaces the plain hex text boxes that were glitchy and hard to use.
+- Icon widgets (social icons, cart, wishlist, compare, account) gained an Icon style section: shape choices Plain, Circle filled, Ring outline and Rounded square, an icon color, a hover color, and hover animations None, Lift up, Zoom and Fill background.
 
 ### 0.0.25
 - Saving a header now shows a loading veil while it saves, then a big "Header saved and published" confirmation in the center of the screen, instead of only a small note in the corner.

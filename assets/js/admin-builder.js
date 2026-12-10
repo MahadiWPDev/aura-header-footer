@@ -123,6 +123,219 @@
 			overlay.onclick = function () { overlay.classList.remove('is-visible'); };
 		}
 
+		// ----- Professional color picker (0.0.26) -----
+		// A swatch box that opens a popover with preset colors, a
+		// saturation/value area, a hue slider, HEX and RGB inputs, and an
+		// Automatic (inherit) choice where empty is allowed. The chosen
+		// value lives in a hidden input with the field id, so every
+		// existing apply handler keeps reading it the same way.
+		const COLOR_PRESETS = ['#0f172a', '#334155', '#64748b', '#94a3b8', '#cbd5e1', '#ffffff',
+			'#dc2626', '#ea580c', '#f59e0b', '#eab308', '#16a34a', '#059669',
+			'#0d9488', '#0891b2', '#0284c7', '#2563eb', '#1d4ed8', '#4f46e5',
+			'#7c3aed', '#9333ea', '#c026d3', '#db2777', '#e11d48', '#78350f'];
+
+		function colorFieldHtml(id, label, value, allowEmpty) {
+			const v = value || '';
+			return '<div class="ahf-form-row"><label>' + escHtml(label) + '</label>'
+				+ '<div class="ahf-color-field" data-allow-empty="' + (allowEmpty ? '1' : '0') + '">'
+				+ '<button type="button" class="ahf-color-swatch' + (v ? '' : ' is-empty') + '" style="' + (v ? 'background:' + escHtml(v) : '') + '" aria-label="Pick a color"></button>'
+				+ '<span class="ahf-color-value">' + escHtml(v || 'Automatic') + '</span>'
+				+ '<input type="hidden" id="' + id + '" value="' + escHtml(v) + '">'
+				+ '</div></div>';
+		}
+
+		function hexToHsv(hex) {
+			const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
+			if (!m) return { h: 217, s: 0.83, v: 0.92 };
+			const n = parseInt(m[1], 16);
+			const r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+			const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+			let h = 0;
+			if (d) {
+				if (max === r) h = ((g - b) / d) % 6;
+				else if (max === g) h = (b - r) / d + 2;
+				else h = (r - g) / d + 4;
+				h *= 60;
+				if (h < 0) h += 360;
+			}
+			return { h: h, s: max ? d / max : 0, v: max };
+		}
+
+		function hsvToHex(h, s, v) {
+			const c = v * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = v - c;
+			let r = 0, g = 0, b = 0;
+			if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; }
+			else if (h < 180) { g = c; b = x; } else if (h < 240) { g = x; b = c; }
+			else if (h < 300) { r = x; b = c; } else { r = c; b = x; }
+			const to = function (n) { return Math.round((n + m) * 255); };
+			return {
+				hex: '#' + [to(r), to(g), to(b)].map(function (n) { return n.toString(16).padStart(2, '0'); }).join(''),
+				r: to(r), g: to(g), b: to(b)
+			};
+		}
+
+		let colorPopover = null;
+		let colorTarget = null; // { field, input, swatch, valueLabel, hsv }
+
+		function buildColorPopover() {
+			const pop = document.createElement('div');
+			pop.className = 'ahf-color-popover';
+			pop.innerHTML = '<div class="ahf-cp-sv"><div class="ahf-cp-sv-handle"></div></div>'
+				+ '<div class="ahf-cp-hue"><div class="ahf-cp-hue-handle"></div></div>'
+				+ '<div class="ahf-cp-presets">' + COLOR_PRESETS.map(function (c) {
+					return '<button type="button" class="ahf-cp-preset" data-color="' + c + '" style="background:' + c + '" aria-label="' + c + '"></button>';
+				}).join('') + '</div>'
+				+ '<div class="ahf-cp-inputs">'
+				+ '<label class="ahf-cp-hex-wrap">HEX<input type="text" class="ahf-cp-hex" maxlength="7" spellcheck="false"></label>'
+				+ '<label>R<input type="number" class="ahf-cp-r" min="0" max="255"></label>'
+				+ '<label>G<input type="number" class="ahf-cp-g" min="0" max="255"></label>'
+				+ '<label>B<input type="number" class="ahf-cp-b" min="0" max="255"></label>'
+				+ '</div>'
+				+ '<button type="button" class="ahf-cp-auto">Automatic (inherit)</button>';
+			document.body.appendChild(pop);
+
+			const sv = pop.querySelector('.ahf-cp-sv');
+			const hue = pop.querySelector('.ahf-cp-hue');
+
+			function drag(el, onMove) {
+				el.addEventListener('pointerdown', function (e) {
+					el.setPointerCapture(e.pointerId);
+					onMove(e);
+					const move = function (ev) { onMove(ev); };
+					const up = function () {
+						el.removeEventListener('pointermove', move);
+						el.removeEventListener('pointerup', up);
+					};
+					el.addEventListener('pointermove', move);
+					el.addEventListener('pointerup', up);
+				});
+			}
+			drag(sv, function (e) {
+				if (!colorTarget) return;
+				const r = sv.getBoundingClientRect();
+				colorTarget.hsv.s = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+				colorTarget.hsv.v = 1 - Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+				applyColorFromHsv();
+			});
+			drag(hue, function (e) {
+				if (!colorTarget) return;
+				const r = hue.getBoundingClientRect();
+				colorTarget.hsv.h = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * 360;
+				applyColorFromHsv();
+			});
+
+			pop.querySelectorAll('.ahf-cp-preset').forEach(function (btn) {
+				btn.addEventListener('click', function () {
+					if (!colorTarget) return;
+					colorTarget.hsv = hexToHsv(btn.getAttribute('data-color'));
+					applyColorFromHsv();
+				});
+			});
+
+			pop.querySelector('.ahf-cp-hex').addEventListener('input', function (e) {
+				if (!colorTarget) return;
+				let v = e.target.value.trim();
+				if (v && v[0] !== '#') v = '#' + v;
+				if (/^#[0-9a-f]{6}$/i.test(v)) {
+					colorTarget.hsv = hexToHsv(v);
+					applyColorFromHsv(true);
+				}
+			});
+			['r', 'g', 'b'].forEach(function (ch) {
+				pop.querySelector('.ahf-cp-' + ch).addEventListener('input', function () {
+					if (!colorTarget) return;
+					const clamp = function (n) { return Math.max(0, Math.min(255, Number(n) || 0)); };
+					const hex = '#' + ['r', 'g', 'b'].map(function (c) {
+						return clamp(pop.querySelector('.ahf-cp-' + c).value).toString(16).padStart(2, '0');
+					}).join('');
+					colorTarget.hsv = hexToHsv(hex);
+					applyColorFromHsv(true);
+				});
+			});
+
+			pop.querySelector('.ahf-cp-auto').addEventListener('click', function () {
+				if (!colorTarget) return;
+				setColorFieldValue('');
+				closeColorPicker();
+			});
+
+			return pop;
+		}
+
+		function setColorFieldValue(hex) {
+			if (!colorTarget) return;
+			colorTarget.input.value = hex;
+			colorTarget.swatch.style.background = hex || '';
+			colorTarget.swatch.classList.toggle('is-empty', !hex);
+			colorTarget.valueLabel.textContent = hex || 'Automatic';
+		}
+
+		function applyColorFromHsv(skipInputs) {
+			if (!colorTarget || !colorPopover) return;
+			const hsv = colorTarget.hsv;
+			const out = hsvToHex(hsv.h, hsv.s, hsv.v);
+			setColorFieldValue(out.hex);
+			const sv = colorPopover.querySelector('.ahf-cp-sv');
+			sv.style.background = 'linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, hsl(' + hsv.h + ', 100%, 50%))';
+			const svHandle = colorPopover.querySelector('.ahf-cp-sv-handle');
+			svHandle.style.left = (hsv.s * 100) + '%';
+			svHandle.style.top = ((1 - hsv.v) * 100) + '%';
+			colorPopover.querySelector('.ahf-cp-hue-handle').style.left = (hsv.h / 360 * 100) + '%';
+			if (!skipInputs) {
+				colorPopover.querySelector('.ahf-cp-hex').value = out.hex;
+				colorPopover.querySelector('.ahf-cp-r').value = out.r;
+				colorPopover.querySelector('.ahf-cp-g').value = out.g;
+				colorPopover.querySelector('.ahf-cp-b').value = out.b;
+			} else {
+				const hexInput = colorPopover.querySelector('.ahf-cp-hex');
+				if (document.activeElement !== hexInput) hexInput.value = out.hex;
+			}
+		}
+
+		function closeColorPicker() {
+			if (colorPopover) colorPopover.classList.remove('is-open');
+			colorTarget = null;
+		}
+
+		function openColorPicker(field) {
+			if (!colorPopover) colorPopover = buildColorPopover();
+			const input = field.querySelector('input[type="hidden"]');
+			const swatch = field.querySelector('.ahf-color-swatch');
+			colorTarget = {
+				field: field,
+				input: input,
+				swatch: swatch,
+				valueLabel: field.querySelector('.ahf-color-value'),
+				hsv: hexToHsv(input.value || '#2563eb')
+			};
+			colorPopover.querySelector('.ahf-cp-auto').style.display = field.getAttribute('data-allow-empty') === '1' ? '' : 'none';
+			const rect = swatch.getBoundingClientRect();
+			colorPopover.classList.add('is-open');
+			const popW = 248, popH = colorPopover.offsetHeight || 360;
+			let left = Math.min(rect.left, window.innerWidth - popW - 12);
+			let top = rect.bottom + 8;
+			if (top + popH > window.innerHeight - 8) top = Math.max(8, rect.top - popH - 8);
+			colorPopover.style.left = Math.max(8, left) + 'px';
+			colorPopover.style.top = top + 'px';
+			const wasEmpty = !input.value;
+			applyColorFromHsv();
+			// Merely opening the picker must not turn Automatic into a color.
+			if (wasEmpty) setColorFieldValue('');
+		}
+
+		document.addEventListener('click', function (e) {
+			const swatch = e.target.closest ? e.target.closest('.ahf-color-swatch') : null;
+			if (swatch) {
+				const field = swatch.closest('.ahf-color-field');
+				if (colorTarget && colorTarget.field === field) { closeColorPicker(); return; }
+				openColorPicker(field);
+				return;
+			}
+			if (colorPopover && colorPopover.classList.contains('is-open') && !e.target.closest('.ahf-color-popover')) {
+				closeColorPicker();
+			}
+		});
+
 		function escHtml(str) {
 			return String(str || '').replace(/[&<>"']/g, function (m) {
 				return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' })[m];
@@ -382,12 +595,12 @@
 				+ '<div class="ahf-setting-block"><span class="ahf-setting-label">Text color scheme</span>'
 				+ segHtml('rs-scheme', [['dark', 'Dark'], ['light', 'Light']], scheme)
 				+ '<span class="ahf-setting-desc">Select different text color scheme depending on your background.</span></div>'
-				+ '<div class="ahf-form-row"><label>Background color</label><input type="color" id="rs-bg" value="' + escHtml(row.bg_color) + '"></div>'
+				+ colorFieldHtml('rs-bg', 'Background color', row.bg_color || '#ffffff', false)
 				+ '<div class="ahf-form-row"><label>Background image URL</label><input type="url" id="rs-bg-image" value="' + escHtml(row.bg_image || '') + '"></div>'
 				+ '<div class="ahf-form-row"><button type="button" id="rs-bg-upload" class="button">Upload an image</button></div>'
-				+ '<div class="ahf-form-row"><label>Text color</label><input type="color" id="rs-text" value="' + escHtml(row.text_color) + '"></div>'
-				+ '<div class="ahf-form-row"><label>Accent color</label><input type="color" id="rs-accent" value="' + escHtml(row.accent_color) + '"></div>'
-				+ '<div class="ahf-form-row"><label>Border color</label><input type="color" id="rs-border" value="' + escHtml(row.border_color || '#e2e8f0') + '"></div>'
+				+ colorFieldHtml('rs-text', 'Text color', row.text_color || '#0f172a', false)
+				+ colorFieldHtml('rs-accent', 'Accent color', row.accent_color || '#2563eb', false)
+				+ colorFieldHtml('rs-border', 'Border color', row.border_color || '#e2e8f0', false)
 				+ '</div>';
 			const modal = openSettingsModal('Configure ' + ROW_LABELS[rowKey] + ' settings', [
 				{ id: 'general', label: 'General', html: general },
@@ -409,7 +622,14 @@
 			if (schemeInput) {
 				schemeInput.addEventListener('change', function () {
 					const t = modal.querySelector('#rs-text');
-					if (t) t.value = schemeInput.value === 'light' ? '#f8fafc' : '#0f172a';
+					if (t) {
+						t.value = schemeInput.value === 'light' ? '#f8fafc' : '#0f172a';
+						const field = t.closest('.ahf-color-field');
+						if (field) {
+							field.querySelector('.ahf-color-swatch').style.background = t.value;
+							field.querySelector('.ahf-color-value').textContent = t.value;
+						}
+					}
 				});
 			}
 			const up = modal.querySelector('#rs-bg-upload');
@@ -443,7 +663,7 @@
 				+ '</select></div>'
 				+ '<p class="ahf-form-hint">How the header behaves when it becomes sticky. Slide down is the classic drop-in, the hide and show option keeps the header out of the way while reading, shrink keeps it visible and slims it down, fade in appears softly.</p>'
 				+ '<div class="ahf-form-row"><label>Sticky height (px)</label><input type="number" id="hs-sticky-height" min="48" max="160" value="' + escHtml(state.sticky.height) + '"></div>'
-				+ '<div class="ahf-form-row"><label>Sticky background</label><input type="color" id="hs-sticky-bg" value="' + escHtml(state.sticky.bg_color) + '"></div>'
+				+ colorFieldHtml('hs-sticky-bg', 'Sticky background', state.sticky.bg_color || '#ffffff', false)
 				+ '</div>';
 			openSettingsModal('Configure Header settings', [
 				{ id: 'general', label: 'General', html: general },
@@ -511,10 +731,25 @@
 			});
 		}
 
+		// Icon shape, color, hover color and hover animation for the icon
+		// widgets (socials, cart, wishlist, compare, account).
+		function iconStyleFields(s, defaultStyle) {
+			let f = '<div class="ahf-form-section">Icon style</div>';
+			f += '<div class="ahf-setting-block"><span class="ahf-setting-label">Shape</span>'
+				+ segHtml('f-icon-style', [['plain', 'Plain'], ['circle', 'Circle filled'], ['ring', 'Ring outline'], ['rounded', 'Rounded square']], s.icon_style || defaultStyle)
+				+ '<span class="ahf-setting-desc">Plain shows just the icon, the others put it inside a shape.</span></div>';
+			f += colorFieldHtml('f-icon-color', 'Icon Color', s.icon_color || '', true);
+			f += colorFieldHtml('f-icon-hover-color', 'Icon Hover Color', s.icon_hover_color || '', true);
+			f += '<div class="ahf-setting-block"><span class="ahf-setting-label">Hover animation</span>'
+				+ segHtml('f-icon-hover-anim', [['none', 'None'], ['lift', 'Lift up'], ['zoom', 'Zoom'], ['fill', 'Fill background']], s.icon_hover_anim || 'none')
+				+ '</div>';
+			return f;
+		}
+
 		function styleFields(s) {
-			let f = '<div class="ahf-form-section">Colors and sizes (optional, blank = inherit)</div>';
-			f += '<div class="ahf-form-row"><label>Text Color (hex, e.g. #0f172a)</label><input type="text" id="f-text-color" placeholder="#0f172a" value="' + escHtml(s.text_color || '') + '"></div>';
-			f += '<div class="ahf-form-row"><label>Hover Color (hex)</label><input type="text" id="f-hover-color" placeholder="#2563eb" value="' + escHtml(s.hover_color || '') + '"></div>';
+			let f = '<div class="ahf-form-section">Colors and sizes (optional, Automatic = inherit)</div>';
+			f += colorFieldHtml('f-text-color', 'Text Color', s.text_color || '', true);
+			f += colorFieldHtml('f-hover-color', 'Hover Color', s.hover_color || '', true);
 			f += '<div class="ahf-form-row"><label>Font Size (px, 0 = inherit)</label><input type="number" id="f-font-size" min="0" max="60" value="' + escHtml(s.font_size || 0) + '"></div>';
 			f += '<div class="ahf-form-row"><label>Icon Size (px, 0 = inherit)</label><input type="number" id="f-icon-size" min="0" max="64" value="' + escHtml(s.icon_size || 0) + '"></div>';
 			f += '<div class="ahf-form-row"><label>Side Spacing (px, margin on both sides)</label><input type="number" id="f-spacing" min="0" max="80" value="' + escHtml(s.spacing || 0) + '"></div>';
@@ -565,6 +800,7 @@
 				fields += '<div class="ahf-form-row"><label>YouTube URL</label><input type="url" id="f-yt" value="' + escHtml(s.youtube_url || 'https://youtube.com') + '"></div>';
 				fields += '<div class="ahf-form-row"><label>LinkedIn URL</label><input type="url" id="f-li" value="' + escHtml(s.linkedin_url || 'https://linkedin.com') + '"></div>';
 				fields += '<p class="ahf-form-hint">Replace these with your own page links. Clear a field to hide that one icon.</p>';
+				fields += iconStyleFields(s, 'circle');
 			} else if (el.type === 'search') {
 				fields += '<div class="ahf-form-row"><label>Search Placeholder</label><input type="text" id="f-label" value="' + escHtml(s.label || 'Search...') + '"></div>';
 			} else if (el.type === 'elementor_block') {
@@ -579,21 +815,24 @@
 				fields += '<p class="ahf-form-hint">One layout serves every device, so this width applies on desktop and mobile alike.</p>';
 			} else if (el.type === 'divider') {
 				fields += '<div class="ahf-form-row"><label>Divider Height (px)</label><input type="number" id="f-divider-height" min="8" max="120" value="' + escHtml(s.divider_height || 24) + '"></div>';
-				fields += '<div class="ahf-form-row"><label>Divider Color (hex)</label><input type="text" id="f-divider-color" placeholder="#cbd5e1" value="' + escHtml(s.divider_color || '') + '"></div>';
+				fields += colorFieldHtml('f-divider-color', 'Divider Color', s.divider_color || '', true);
 			} else if (el.type === 'cart') {
 				fields += '<div class="ahf-form-row"><label>Label (blank hides the text)</label><input type="text" id="f-label" value="' + escHtml(s.label || 'Cart') + '"></div>';
 				fields += '<div class="ahf-setting-block"><span class="ahf-setting-label">Display</span>' + segHtml('f-display-mode', [['text', 'Text'], ['text_subtotal', 'Text with subtotal'], ['icon', 'Icon'], ['icon_subtotal', 'Icon with subtotal'], ['icon_text', 'Icon with text']], s.display_mode || 'icon_text') + '<span class="ahf-setting-desc">Select whether to display the text, the icon, or include both along with the cart subtotal.</span></div>';
 				fields += switchHtml('f-show-count', !!s.show_count, 'Show count badge', 'Show the live item count badge.');
 				fields += '<p class="ahf-form-hint">The cart element only appears when WooCommerce is active. The count and subtotal refresh automatically after AJAX add to cart.</p>';
+				fields += iconStyleFields(s, 'plain');
 			} else if (el.type === 'wishlist' || el.type === 'compare') {
 				fields += '<div class="ahf-form-row"><label>Label (blank hides the text)</label><input type="text" id="f-label" value="' + escHtml(s.label || '') + '"></div>';
 				fields += '<div class="ahf-setting-block"><span class="ahf-setting-label">Display</span>' + segHtml('f-display-mode', [['text', 'Text'], ['icon', 'Icon'], ['icon_text', 'Icon with text']], s.display_mode || 'icon_text') + '<span class="ahf-setting-desc">Select whether to display the text, the icon, or both.</span></div>';
 				fields += '<div class="ahf-form-row"><label>Link URL (e.g. your wishlist or compare page)</label><input type="url" id="f-url" value="' + escHtml(s.url || '#') + '"></div>';
 				fields += switchHtml('f-show-count', !!s.show_count, 'Show count badge', 'Starts at 0, your wishlist or compare plugin can update it.');
+				fields += iconStyleFields(s, 'plain');
 			} else if (el.type === 'account') {
 				fields += '<div class="ahf-form-row"><label>Label (blank hides the text)</label><input type="text" id="f-label" value="' + escHtml(s.label || 'My Account') + '"></div>';
 				fields += '<div class="ahf-setting-block"><span class="ahf-setting-label">Display</span>' + segHtml('f-display-mode', [['text', 'Text'], ['icon', 'Icon'], ['icon_text', 'Icon with text']], s.display_mode || 'icon_text') + '<span class="ahf-setting-desc">Select whether to display the text, the icon, or both.</span></div>';
 				fields += '<p class="ahf-form-hint">Links to the WooCommerce My Account page when WooCommerce is active, otherwise to the WordPress profile or login page.</p>';
+				fields += iconStyleFields(s, 'plain');
 			} else if (el.type === 'text') {
 				fields += '<div class="ahf-form-row"><label>Text (basic formatting tags allowed)</label><textarea id="f-text-content" rows="3">' + escHtml(s.text || '') + '</textarea></div>';
 			}
@@ -675,6 +914,10 @@
 				if (val('#f-menu-align') !== null) s.menu_align = val('#f-menu-align');
 				if (val('#f-menu-gap') !== null) s.menu_gap = val('#f-menu-gap');
 				if (num('#f-gap-custom') !== null) s.menu_gap_custom = num('#f-gap-custom');
+				if (val('#f-icon-style') !== null) s.icon_style = val('#f-icon-style');
+				if (val('#f-icon-color') !== null) s.icon_color = val('#f-icon-color');
+				if (val('#f-icon-hover-color') !== null) s.icon_hover_color = val('#f-icon-hover-color');
+				if (val('#f-icon-hover-anim') !== null) s.icon_hover_anim = val('#f-icon-hover-anim');
 				if (val('#f-text-color') !== null) s.text_color = val('#f-text-color');
 				if (val('#f-hover-color') !== null) s.hover_color = val('#f-hover-color');
 				if (num('#f-font-size') !== null) s.font_size = num('#f-font-size');
