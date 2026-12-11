@@ -29,4 +29,4 @@ delete_option( 'ahf_footer_custom_css' );
 
 // Clean up template post meta
 global $wpdb;
-$wpdb->query( "DELETE FROM {$wpdb->postmeta} WHERE meta_key IN ('_ahf_template_type', '_ahf_display_status', '_ahf_mega_template_id', '_ahf_mega_mode', '_ahf_mega_width', '_ahf_mega_image_id', '_ahf_mega_image_position')" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+$wpdb->query( "DELETE FROM {$wpdb->postmeta} WHERE meta_key IN ('_ahf_template_type', '_ahf_display_status', '_ahf_mega_template_id', '_ahf_mega_mode', '_ahf_mega_width', '_ahf_mega_image_id', '_ahf_mega_image_position', '_ahf_mega_image_enabled')" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching

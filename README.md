@@ -8,7 +8,7 @@
 
 Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePress, and Kadence**) complete, update-safe header and footer customization without layout breakage.
 
-**Current version:** 0.0.32 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
+**Current version:** 0.0.33 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
 
 ## Why AuraHF Exists
 
@@ -49,7 +49,7 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 - **16 Built-in Header Elements:**
   - Site Logo (a separate logo element, image and width per device)
   - Primary Navigation with Hover Effects and Mega Menu design modes, set per top-level item in Appearance > Menus: standard dropdown, Built-in columns built from the menu itself (each child with sub-items becomes a column, no Elementor needed), or an Elementor template panel. Panel width is Contained or Full width of header.
-  - Mega Menu Images: every menu item can carry a clickable image from the media library, shown above the link, beside the link, or as a hover-synced featured image on the right of the columns panel that changes (image, caption and link) while hovering links. A top-level item image becomes the panel side image. On mobile the panel folds into the drawer accordion with stacked columns.
+  - Image with Mega Menu: a switch on the top-level item in Appearance > Menus. Off is the normal mega menu with clean columns only. On adds a slim, tall image area on the right of the panel; each category can carry its own image and hovering that category crossfades the right image to it (caption and link included), while the menu columns stay clean with no images inside the items. Above/beside item images still work in standard dropdowns and the mobile drawer. On mobile the panel folds into the drawer accordion with stacked columns.
   - Vertical Categories Dropdown Menu (`Browse Categories`)
   - Smart Responsive Call Button (displays full phone number on desktop, morphs into a clickable call icon on tablet/mobile)
   - Search Bar / Search Trigger
@@ -90,6 +90,11 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 6. Optional: open **AuraHF > Custom CSS & AI Prompt** to copy a ready made prompt describing your header or footer, and paste CSS from any AI assistant into the matching editor.
 
 ## Changelog
+
+### 0.0.33
+- Mega menu image design refined: new "Image with Mega Menu" switch on the top-level item in Appearance > Menus (Built-in columns mode). Off is the normal mega menu, clean columns only. On adds a slim, tall image area on the right side of the panel.
+- Menu columns stay clean: images no longer print inside menu items in the columns panel. Each category (column heading) can carry its own image; hovering that category smoothly crossfades the right image to the category image, caption and link target included. Links inside a category keep the category image unless they carry their own. The top-level item image is the resting image, and leaving the panel fades back to it. Reduced-motion preferences are respected.
+- Existing panels that already had a side or hover image keep showing it (the switch starts on for them); saved above/beside images inside a columns panel now feed the right-side image instead of printing in the menu. Above/beside still print in a standard dropdown and the mobile drawer.
 
 ### 0.0.32
 - Frontend editor: edit the header while looking at the real site. "Edit on frontend" in the builder toolbar (and beside every header in the Header manager) opens the same builder in a side panel with a live preview of your actual pages beside it.

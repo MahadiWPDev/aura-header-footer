@@ -13,12 +13,17 @@
  *              collect into one simple link list column. No
  *              Elementor needed.
  *
- * Every menu item can carry an image. On a top-level item it is the
- * side image of the columns panel. On items inside the panel the
- * image can sit above the link, beside the link, or feed the
- * hover-synced featured area on the right of the panel: hovering a
- * link swaps the featured image, its caption and its link target.
- * Images are always clickable to the item URL.
+ * "Image with Mega Menu" (0.0.33) is a per-item switch for the
+ * columns panel. OFF: clean menu columns only, the normal mega
+ * menu. ON: a slim, tall image area stands on the right of the
+ * panel and the columns stay clean with no images inside the menu
+ * items. Each category (column heading) can carry its own image;
+ * hovering the category crossfades the right image to that
+ * category image, with its caption and link target. Links inside
+ * a category keep the category image unless they carry their own.
+ * The top-level item image is the resting image. Above/beside
+ * item images still print in a standard dropdown and the mobile
+ * drawer, but never inside the columns panel.
  *
  * @package AuraHF
  */
@@ -36,6 +41,7 @@ class AuraHF_Mega_Menu_Admin {
 		'_ahf_mega_width',
 		'_ahf_mega_image_id',
 		'_ahf_mega_image_position',
+		'_ahf_mega_image_enabled',
 	];
 
 	public function __construct() {
@@ -75,6 +81,23 @@ class AuraHF_Mega_Menu_Admin {
 		return absint( get_post_meta( $item_id, '_ahf_mega_template_id', true ) ) > 0 ? 'template' : 'none';
 	}
 
+	/**
+	 * "Image with Mega Menu" switch for a top-level item. Explicit
+	 * on/off meta wins; items saved before 0.0.33 have no meta, so
+	 * a columns panel that already had a side or hover image keeps
+	 * showing it, and everything else starts OFF (clean columns).
+	 */
+	public static function item_image_enabled( $item_id, $has_images = false ) {
+		$value = get_post_meta( $item_id, '_ahf_mega_image_enabled', true );
+		if ( '1' === $value ) {
+			return true;
+		}
+		if ( '0' === $value ) {
+			return false;
+		}
+		return (bool) $has_images;
+	}
+
 	public static function item_width( $item_id ) {
 		return 'full' === get_post_meta( $item_id, '_ahf_mega_width', true ) ? 'full' : 'contained';
 	}
@@ -93,7 +116,7 @@ class AuraHF_Mega_Menu_Admin {
 
 	public static function item_image_position( $item_id ) {
 		$position = get_post_meta( $item_id, '_ahf_mega_image_position', true );
-		return in_array( $position, [ 'above', 'beside', 'hover' ], true ) ? $position : 'above';
+		return in_array( $position, [ 'above', 'beside', 'hover' ], true ) ? $position : 'hover';
 	}
 
 	/**
@@ -107,6 +130,7 @@ class AuraHF_Mega_Menu_Admin {
 
 		if ( 0 === (int) $depth ) {
 			$mode              = self::item_mode( $item_id );
+			$image_enabled     = self::item_image_enabled( $item_id, $image_id > 0 );
 			$width             = self::item_width( $item_id );
 			$selected_template = absint( get_post_meta( $item_id, '_ahf_mega_template_id', true ) );
 			$templates         = get_posts( [
@@ -148,10 +172,18 @@ class AuraHF_Mega_Menu_Admin {
 						</select>
 					</label>
 				</p>
+				<p data-ahf-mega-row="image-toggle" style="margin:0 0 8px;">
+					<label for="edit-menu-item-ahf-mega-image-enabled-<?php echo esc_attr( $item_id ); ?>">
+						<input type="hidden" name="menu-item-ahf-mega-image-enabled-marker[<?php echo esc_attr( $item_id ); ?>]" value="1">
+						<input type="checkbox" class="ahf-mega-image-enabled-toggle" id="edit-menu-item-ahf-mega-image-enabled-<?php echo esc_attr( $item_id ); ?>" name="menu-item-ahf-mega-image-enabled[<?php echo esc_attr( $item_id ); ?>]" value="1" <?php checked( $image_enabled ); ?>>
+						<strong><?php esc_html_e( 'Image with Mega Menu', 'aura-hf' ); ?></strong>
+					</label><br>
+					<span style="color:#64748b;"><?php esc_html_e( 'On: a slim image area stands on the right of the panel and changes per category on hover. Off: normal mega menu, clean columns only.', 'aura-hf' ); ?></span>
+				</p>
 				<div data-ahf-mega-row="image">
-					<?php $this->render_image_picker( $item_id, $image_id, $thumb, __( 'Side image (right side of the columns panel, clickable):', 'aura-hf' ) ); ?>
+					<?php $this->render_image_picker( $item_id, $image_id, $thumb, __( 'Resting image (right side of the panel, clickable):', 'aura-hf' ) ); ?>
 					<p style="margin:6px 0 0; color:#64748b;">
-						<?php esc_html_e( 'Built-in columns uses this menu itself: each child with sub-items becomes a column. Give sub-items their own image below and set it to "Hover featured image" to make this side image change while hovering links.', 'aura-hf' ); ?>
+						<?php esc_html_e( 'Built-in columns uses this menu itself: each child with sub-items becomes a column. Give each category its own image in its menu item below; hovering that category fades the right image to the category image.', 'aura-hf' ); ?>
 					</p>
 				</div>
 			</div>
@@ -162,14 +194,14 @@ class AuraHF_Mega_Menu_Admin {
 		$position = self::item_image_position( $item_id );
 		?>
 		<div class="field-ahf-mega-image description description-wide" style="margin-top:8px; padding:10px; background:#f8fafc; border-left:3px solid #94a3b8;">
-			<?php $this->render_image_picker( $item_id, $image_id, $thumb, __( 'AuraHF menu image (clickable):', 'aura-hf' ) ); ?>
+			<?php $this->render_image_picker( $item_id, $image_id, $thumb, __( 'AuraHF category / menu image:', 'aura-hf' ) ); ?>
 			<p style="margin:8px 0 0;">
 				<label for="edit-menu-item-ahf-mega-image-position-<?php echo esc_attr( $item_id ); ?>">
 					<?php esc_html_e( 'Image position:', 'aura-hf' ); ?><br>
 					<select id="edit-menu-item-ahf-mega-image-position-<?php echo esc_attr( $item_id ); ?>" name="menu-item-ahf-mega-image-position[<?php echo esc_attr( $item_id ); ?>]" style="width:100%; margin-top:4px;">
-						<option value="above" <?php selected( $position, 'above' ); ?>><?php esc_html_e( 'Above the link', 'aura-hf' ); ?></option>
-						<option value="beside" <?php selected( $position, 'beside' ); ?>><?php esc_html_e( 'Beside the link', 'aura-hf' ); ?></option>
-						<option value="hover" <?php selected( $position, 'hover' ); ?>><?php esc_html_e( 'Hover featured image (Built-in columns panel)', 'aura-hf' ); ?></option>
+						<option value="hover" <?php selected( $position, 'hover' ); ?>><?php esc_html_e( 'Mega menu image (right side, changes on hover)', 'aura-hf' ); ?></option>
+						<option value="above" <?php selected( $position, 'above' ); ?>><?php esc_html_e( 'Above the link (standard dropdown / drawer only)', 'aura-hf' ); ?></option>
+						<option value="beside" <?php selected( $position, 'beside' ); ?>><?php esc_html_e( 'Beside the link (standard dropdown / drawer only)', 'aura-hf' ); ?></option>
 					</select>
 				</label>
 			</p>
@@ -234,6 +266,12 @@ class AuraHF_Mega_Menu_Admin {
 			}
 		}
 
+		if ( isset( $_POST['menu-item-ahf-mega-image-enabled-marker'][ $menu_item_db_id ] ) ) {
+			$enabled = isset( $_POST['menu-item-ahf-mega-image-enabled'][ $menu_item_db_id ] )
+				&& '1' === sanitize_key( wp_unslash( $_POST['menu-item-ahf-mega-image-enabled'][ $menu_item_db_id ] ) );
+			update_post_meta( $menu_item_db_id, '_ahf_mega_image_enabled', $enabled ? '1' : '0' );
+		}
+
 		if ( isset( $_POST['menu-item-ahf-mega-image'][ $menu_item_db_id ] ) ) {
 			$image_id = absint( wp_unslash( $_POST['menu-item-ahf-mega-image'][ $menu_item_db_id ] ) );
 			if ( $image_id > 0 && wp_attachment_is_image( $image_id ) ) {
@@ -245,7 +283,7 @@ class AuraHF_Mega_Menu_Admin {
 
 		if ( isset( $_POST['menu-item-ahf-mega-image-position'][ $menu_item_db_id ] ) ) {
 			$position = sanitize_key( wp_unslash( $_POST['menu-item-ahf-mega-image-position'][ $menu_item_db_id ] ) );
-			if ( in_array( $position, [ 'beside', 'hover' ], true ) ) {
+			if ( in_array( $position, [ 'above', 'beside' ], true ) ) {
 				update_post_meta( $menu_item_db_id, '_ahf_mega_image_position', $position );
 			} else {
 				delete_post_meta( $menu_item_db_id, '_ahf_mega_image_position' );
@@ -456,7 +494,10 @@ class AuraHF_Nav_Walker extends Walker_Nav_Menu {
 		}
 
 		$side_image_id = AuraHF_Mega_Menu_Admin::item_image_id( $item->ID );
-		$has_featured  = $side_image_id > 0 || ! empty( $hover );
+		$has_images    = $side_image_id > 0 || ! empty( $hover );
+		// "Image with Mega Menu" switch: OFF is the normal mega
+		// menu (clean columns, no image area, no hover swap).
+		$has_featured  = $has_images && AuraHF_Mega_Menu_Admin::item_image_enabled( $item->ID, $has_images );
 		$default_id    = $side_image_id > 0 ? $side_image_id : ( $hover[0][0] ?? 0 );
 		$default_url   = $side_image_id > 0 ? $item->url : ( $hover[0][1] ?? $item->url );
 		$default_title = $side_image_id > 0 ? $item->title : ( $hover[0][2] ?? $item->title );
@@ -470,12 +511,14 @@ class AuraHF_Nav_Walker extends Walker_Nav_Menu {
 		foreach ( $columns as $column ) {
 			$html .= '<div class="ahf-mega-column">';
 			if ( $column['heading'] ) {
-				$html .= $this->panel_link( $column['heading'], 'ahf-mega-column-heading' );
+				$html .= $this->panel_link( $column['heading'], 'ahf-mega-column-heading', null, $has_featured );
 			}
 			$html .= '<ul class="ahf-mega-column-links">';
 			foreach ( $column['links'] as $link_entry ) {
 				$link_class = 'ahf-mega-column-link' . ( $link_entry[1] ? ' ahf-mega-deep-link' : '' );
-				$html .= '<li>' . $this->panel_link( $link_entry[0], $link_class ) . '</li>';
+				// Links keep their category image on hover unless
+				// they carry an image of their own.
+				$html .= '<li>' . $this->panel_link( $link_entry[0], $link_class, $column['heading'], $has_featured ) . '</li>';
 			}
 			$html .= '</ul></div>';
 		}
@@ -483,10 +526,13 @@ class AuraHF_Nav_Walker extends Walker_Nav_Menu {
 
 		if ( $has_featured && $default_id > 0 ) {
 			$img = wp_get_attachment_image( $default_id, 'large', false, [
-				'class' => 'ahf-mega-featured-img',
+				'class' => 'ahf-mega-featured-img is-active',
 				'alt'   => $default_title,
 			] );
 			if ( '' !== $img ) {
+				// Second stacked layer: the script crossfades
+				// between the two on category hover.
+				$img .= '<img class="ahf-mega-featured-img ahf-mega-featured-img-alt" alt="" aria-hidden="true">';
 				$html .= '<a class="ahf-mega-featured" href="' . esc_url( $default_url ? $default_url : '#' ) . '"'
 					. ' data-ahf-default-image="' . esc_url( wp_get_attachment_image_url( $default_id, 'large' ) ) . '"'
 					. ' data-ahf-default-url="' . esc_url( $default_url ? $default_url : '#' ) . '"'
@@ -515,9 +561,11 @@ class AuraHF_Nav_Walker extends Walker_Nav_Menu {
 	}
 
 	private function collect_hover_image( $item, &$hover ) {
-		if ( 'hover' !== AuraHF_Mega_Menu_Admin::item_image_position( $item->ID ) ) {
-			return;
-		}
+		// Inside the columns panel every item image is a hover
+		// image for the right-side area (0.0.33): columns stay
+		// clean, so saved above/beside values migrate to hover
+		// behaviour here. Above/beside still print in a standard
+		// dropdown and the mobile drawer via link_inner().
 		$image_id = AuraHF_Mega_Menu_Admin::item_image_id( $item->ID );
 		if ( $image_id > 0 ) {
 			$hover[] = [ $image_id, $item->url, $item->title ];
@@ -525,36 +573,37 @@ class AuraHF_Nav_Walker extends Walker_Nav_Menu {
 	}
 
 	/**
-	 * One link inside the columns panel. Above/beside images print
-	 * with the link (the whole link, image included, is clickable);
-	 * hover images ride along as data attributes for the featured
-	 * area swap.
+	 * One link inside the columns panel. Columns stay clean: no
+	 * image ever prints inside a menu item here. When "Image with
+	 * Mega Menu" is on, the item image (or the inherited category
+	 * image) rides along as data attributes and hovering the link
+	 * crossfades the slim right-side image to it.
+	 *
+	 * @param object      $item       Menu item.
+	 * @param string      $class      Link class.
+	 * @param object|null $inherit    Category heading to inherit an image from.
+	 * @param bool        $with_image Whether the image area is enabled.
 	 */
-	private function panel_link( $item, $class ) {
-		$image_id = AuraHF_Mega_Menu_Admin::item_image_id( $item->ID );
-		$position = AuraHF_Mega_Menu_Admin::item_image_position( $item->ID );
-
+	private function panel_link( $item, $class, $inherit = null, $with_image = false ) {
 		$data = '';
-		if ( $image_id > 0 && 'hover' === $position ) {
-			$data = ' data-ahf-mega-image="' . esc_url( wp_get_attachment_image_url( $image_id, 'large' ) ) . '"'
-				. ' data-ahf-mega-title="' . esc_attr( $item->title ) . '"';
+		if ( $with_image ) {
+			$image_id = AuraHF_Mega_Menu_Admin::item_image_id( $item->ID );
+			$source   = $item;
+			if ( 0 === $image_id && $inherit ) {
+				$image_id = AuraHF_Mega_Menu_Admin::item_image_id( $inherit->ID );
+				$source   = $inherit;
+			}
+			if ( $image_id > 0 ) {
+				$data = ' data-ahf-mega-image="' . esc_url( wp_get_attachment_image_url( $image_id, 'large' ) ) . '"'
+					. ' data-ahf-mega-title="' . esc_attr( $source->title ) . '"'
+					. ' data-ahf-mega-url="' . esc_url( $source->url ? $source->url : '#' ) . '"';
+			}
 		}
 
 		$target = ! empty( $item->target ) ? ' target="' . esc_attr( $item->target ) . '"' : '';
 		$rel    = ! empty( $item->xfn ) ? ' rel="' . esc_attr( $item->xfn ) . '"' : '';
 
-		$inner = esc_html( $item->title );
-		if ( $image_id > 0 && 'hover' !== $position ) {
-			$img = wp_get_attachment_image( $image_id, 'medium', false, [
-				'class' => 'ahf-menu-item-img ahf-menu-item-img-' . $position,
-				'alt'   => $item->title,
-			] );
-			if ( '' !== $img ) {
-				$inner = '<span class="ahf-menu-link-with-img ahf-img-' . esc_attr( $position ) . '">' . $img
-					. '<span class="ahf-menu-link-text">' . esc_html( $item->title ) . '</span></span>';
-			}
-		}
-
-		return '<a class="' . esc_attr( $class ) . '" href="' . esc_url( $item->url ? $item->url : '#' ) . '"' . $target . $rel . $data . '>' . $inner . '</a>';
+		return '<a class="' . esc_attr( $class ) . '" href="' . esc_url( $item->url ? $item->url : '#' ) . '"' . $target . $rel . $data . '>' . esc_html( $item->title ) . '</a>';
 	}
+
 }

@@ -1121,7 +1121,10 @@
 		position: relative;
 	}
 
-	.ahf-device-tablet .ahf-nav-menu > li.ahf-mega-full {
+	.ahf-device-tablet .ahf-nav-menu > li.ahf-mega-full,
+	.ahf-device-tablet .ahf-nav-menu > li.ahf-has-mega-menu {
+		/* Panel centers on the header, not the item, so a wide
+		   columns panel never clips off the tablet screen. */
 		position: static;
 	}
 
@@ -1202,7 +1205,7 @@
 	}
 
 	.ahf-device-tablet .ahf-mega-featured {
-		width: 220px;
+		width: 190px;
 	}
 }
 
@@ -1268,23 +1271,40 @@
 	font-size: 13px;
 }
 
-/* Featured / side image area. */
+/* "Image with Mega Menu" area (0.0.33): a slim, tall image zone
+   on the right of the clean columns. Two stacked layers crossfade
+   on category hover. */
 .ahf-mega-featured {
 	position: relative;
 	display: block;
 	flex: 0 0 auto;
-	width: 260px;
+	width: 220px;
+	min-height: 260px;
 	border-radius: 10px;
 	overflow: hidden;
 	text-decoration: none;
 }
 
 .ahf-mega-featured-img {
+	position: absolute;
+	inset: 0;
 	display: block;
 	width: 100%;
 	height: 100%;
-	min-height: 220px;
 	object-fit: cover;
+	opacity: 0;
+	transition: opacity 0.32s ease;
+}
+
+.ahf-mega-featured-img.is-active {
+	opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ahf-mega-featured-img,
+	.ahf-mega-featured-caption {
+		transition: none;
+	}
 }
 
 .ahf-mega-featured-caption {
@@ -1297,6 +1317,11 @@
 	color: #ffffff;
 	font-size: 15px;
 	font-weight: 700;
+	transition: opacity 0.16s ease;
+}
+
+.ahf-mega-featured-caption.is-fading {
+	opacity: 0;
 }
 
 /* Menu item images: above the link (card) or beside it (thumb).

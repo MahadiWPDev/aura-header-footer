@@ -14,7 +14,11 @@
 			var show = false;
 			if (kind === 'template') show = mode === 'template';
 			if (kind === 'width') show = mode === 'template' || mode === 'columns';
-			if (kind === 'image') show = mode === 'columns';
+			if (kind === 'image-toggle') show = mode === 'columns';
+			if (kind === 'image') {
+				var toggle = box.querySelector('.ahf-mega-image-enabled-toggle');
+				show = mode === 'columns' && (!toggle || toggle.checked);
+			}
 			row.style.display = show ? '' : 'none';
 		});
 	}
@@ -25,6 +29,13 @@
 
 	$(document).on('change', '.ahf-mega-mode-select', function () {
 		syncModeRows(this);
+	});
+
+	// "Image with Mega Menu" switch shows/hides the resting image.
+	$(document).on('change', '.ahf-mega-image-enabled-toggle', function () {
+		var box = this.closest('.menu-item-settings');
+		var select = box ? box.querySelector('.ahf-mega-mode-select') : null;
+		if (select) syncModeRows(select);
 	});
 
 	// Core expands a menu item by toggling classes; resync after any

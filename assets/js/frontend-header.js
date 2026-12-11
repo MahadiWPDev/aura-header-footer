@@ -56,47 +56,78 @@
 			});
 		}
 
-		// 3. Mega menu hover-synced featured image (0.0.31).
-		// Hovering or focusing a panel link that carries an image
-		// swaps the featured image, caption and link target on the
-		// right of the Built-in columns panel. Leaving the panel
-		// restores the side image (or the first hover image).
+		// 3. "Image with Mega Menu" hover crossfade (0.0.33).
+		// Hovering or focusing a category (or a link inheriting its
+		// category image) crossfades the slim right-side image to
+		// that category image, with caption and link target.
+		// Leaving the panel fades back to the resting image.
 		document.querySelectorAll('.ahf-mega-panel-columns').forEach(function (panel) {
 			if (panel.dataset.ahfBound) return;
 			panel.dataset.ahfBound = '1';
 			const featured = panel.querySelector('.ahf-mega-featured');
 			if (!featured) return;
-			const img = featured.querySelector('.ahf-mega-featured-img');
+			const layers = featured.querySelectorAll('.ahf-mega-featured-img');
 			const caption = featured.querySelector('.ahf-mega-featured-caption');
-			if (!img) return;
+			if (!layers.length) return;
+			const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+			let currentSrc = featured.getAttribute('data-ahf-default-image') || '';
 
-			const links = panel.querySelectorAll('[data-ahf-mega-image]');
-			links.forEach(function (link) {
+			function show(src, title, url) {
+				if (!src || src === currentSrc) {
+					if (url) featured.href = url;
+					return;
+				}
+				currentSrc = src;
+				const active = featured.querySelector('.ahf-mega-featured-img.is-active') || layers[0];
+				const next = layers[0] === active && layers[1] ? layers[1] : layers[0];
+				function activate() {
+					next.alt = title || '';
+					next.classList.add('is-active');
+					active.classList.remove('is-active');
+				}
+				if (reduced || layers.length < 2) {
+					active.src = src;
+					active.alt = title || '';
+				} else if (next.src === src || next.getAttribute('src') === src) {
+					activate();
+				} else {
+					next.onload = activate;
+					next.src = src;
+					if (next.complete && next.naturalWidth) activate();
+				}
+				if (caption && caption.textContent !== (title || '')) {
+					if (reduced) {
+						caption.textContent = title || '';
+					} else {
+						caption.classList.add('is-fading');
+						setTimeout(function () {
+							caption.textContent = title || '';
+							caption.classList.remove('is-fading');
+						}, 160);
+					}
+				}
+				if (url) featured.href = url;
+			}
+
+			panel.querySelectorAll('[data-ahf-mega-image]').forEach(function (link) {
 				const src = link.getAttribute('data-ahf-mega-image');
 				if (src) {
 					const preload = new Image();
 					preload.src = src;
 				}
 				function swap() {
-					if (!src) return;
-					img.src = src;
-					const title = link.getAttribute('data-ahf-mega-title') || '';
-					img.alt = title;
-					if (caption) caption.textContent = title;
-					featured.href = link.href;
+					show(src, link.getAttribute('data-ahf-mega-title') || '', link.getAttribute('data-ahf-mega-url') || link.href);
 				}
 				link.addEventListener('mouseenter', swap);
 				link.addEventListener('focus', swap);
 			});
 
 			panel.addEventListener('mouseleave', function () {
-				const src = featured.getAttribute('data-ahf-default-image');
-				if (src) img.src = src;
-				const title = featured.getAttribute('data-ahf-default-title') || '';
-				img.alt = title;
-				if (caption) caption.textContent = title;
-				const url = featured.getAttribute('data-ahf-default-url');
-				if (url) featured.href = url;
+				show(
+					featured.getAttribute('data-ahf-default-image'),
+					featured.getAttribute('data-ahf-default-title') || '',
+					featured.getAttribute('data-ahf-default-url')
+				);
 			});
 		});
 
