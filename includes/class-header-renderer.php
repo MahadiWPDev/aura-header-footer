@@ -61,8 +61,19 @@ class AuraHF_Header_Renderer {
 		return '<span class="ahf-cart-subtotal">' . wp_kses_post( $subtotal ) . '</span>';
 	}
 
-	public static function render_visual_header() {
-		$config       = AuraHF_Header_Builder_Admin::get_config();
+	/**
+	 * Render the header. With no argument the saved header for the
+	 * current page is used; the frontend editor passes its unsaved
+	 * config to preview exactly what saving would publish.
+	 *
+	 * @param array|null $config Builder config, or null for the saved one.
+	 */
+	public static function render_visual_header( $config = null ) {
+		if ( null === $config || ! is_array( $config ) ) {
+			$config = AuraHF_Header_Builder_Admin::get_config();
+		} else {
+			$config = AuraHF_Header_Builder_Admin::migrate_config( $config );
+		}
 		$sticky       = $config['sticky'] ?? [];
 		$sticky_anim  = in_array( $sticky['animation'] ?? '', [ 'slide', 'smart', 'shrink', 'fade' ], true ) ? $sticky['animation'] : 'slide';
 		$sticky_class = ! empty( $sticky['enabled'] ) ? ' ahf-is-sticky-enabled ahf-sticky-anim-' . $sticky_anim : '';

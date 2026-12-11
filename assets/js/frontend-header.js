@@ -1,10 +1,16 @@
 (function () {
 	'use strict';
 
-	document.addEventListener('DOMContentLoaded', function () {
+	let docBound = false;
+
+	// Named so the frontend editor can re-bind the header it swaps
+	// into the preview after every change (0.0.32). Element guards
+	// keep a second call from binding anything twice.
+	function initHeader() {
 		// 1. Sticky Header Observer
 		const siteHeader = document.querySelector('.ahf-site-header.ahf-is-sticky-enabled');
-		if (siteHeader) {
+		if (siteHeader && !siteHeader.dataset.ahfStickyBound) {
+			siteHeader.dataset.ahfStickyBound = '1';
 			const triggerOffset = 90;
 			const smart = siteHeader.classList.contains('ahf-sticky-anim-smart');
 			let lastY = window.scrollY;
@@ -32,7 +38,8 @@
 		// 2. Categories Dropdown Toggle
 		document.querySelectorAll('.ahf-categories-menu').forEach(function (catBox) {
 			const btn = catBox.querySelector('.ahf-categories-trigger');
-			if (!btn) return;
+			if (!btn || catBox.dataset.ahfBound) return;
+			catBox.dataset.ahfBound = '1';
 			btn.addEventListener('click', function (e) {
 				e.stopPropagation();
 				const open = catBox.classList.toggle('is-open');
@@ -40,11 +47,14 @@
 			});
 		});
 
-		document.addEventListener('click', function () {
-			document.querySelectorAll('.ahf-categories-menu.is-open').forEach(function (el) {
-				el.classList.remove('is-open');
+		if (!docBound) {
+			docBound = true;
+			document.addEventListener('click', function () {
+				document.querySelectorAll('.ahf-categories-menu.is-open').forEach(function (el) {
+					el.classList.remove('is-open');
+				});
 			});
-		});
+		}
 
 		// 3. Mega menu hover-synced featured image (0.0.31).
 		// Hovering or focusing a panel link that carries an image
@@ -52,6 +62,8 @@
 		// right of the Built-in columns panel. Leaving the panel
 		// restores the side image (or the first hover image).
 		document.querySelectorAll('.ahf-mega-panel-columns').forEach(function (panel) {
+			if (panel.dataset.ahfBound) return;
+			panel.dataset.ahfBound = '1';
 			const featured = panel.querySelector('.ahf-mega-featured');
 			if (!featured) return;
 			const img = featured.querySelector('.ahf-mega-featured-img');
@@ -91,7 +103,8 @@
 		// 4. Tap/click caret on the desktop and tablet menu opens the
 		// dropdown or mega panel without hover (touch tablets).
 		document.querySelectorAll('.ahf-nav-menu .ahf-submenu-toggle').forEach(function (btn) {
-			if (btn.closest('.ahf-mobile-drawer')) return;
+			if (btn.closest('.ahf-mobile-drawer') || btn.dataset.ahfBound) return;
+			btn.dataset.ahfBound = '1';
 			btn.addEventListener('click', function (e) {
 				e.preventDefault();
 				const li = btn.closest('li');
@@ -103,6 +116,8 @@
 
 		// 5. Mobile Off-Canvas Hamburger Drawer
 		document.querySelectorAll('.ahf-mobile-toggle').forEach(function (toggleBtn) {
+			if (toggleBtn.dataset.ahfBound) return;
+			toggleBtn.dataset.ahfBound = '1';
 			const drawerId = toggleBtn.getAttribute('aria-controls');
 			const drawer   = drawerId ? document.getElementById(drawerId) : null;
 			const overlay  = drawerId ? document.querySelector('.ahf-drawer-overlay[data-drawer="' + drawerId + '"]') : null;
@@ -135,6 +150,8 @@
 			});
 
 			drawer.querySelectorAll('.ahf-submenu-toggle').forEach(function (subBtn) {
+				if (subBtn.dataset.ahfBound) return;
+				subBtn.dataset.ahfBound = '1';
 				subBtn.addEventListener('click', function (e) {
 					e.preventDefault();
 					const li = subBtn.closest('li');
@@ -144,5 +161,8 @@
 				});
 			});
 		});
-	});
+	}
+
+	window.AuraHFInitHeader = initHeader;
+	document.addEventListener('DOMContentLoaded', initHeader);
 })();

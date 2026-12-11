@@ -16,6 +16,7 @@ class AuraHF_Header_Builder_Admin {
 		add_action( 'admin_menu', [ $this, 'hide_builder_submenu' ], 99 );
 		add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_admin_assets' ] );
 		add_action( 'wp_ajax_ahf_save_header_builder', [ $this, 'ajax_save_header_builder' ] );
+		add_action( 'wp_ajax_ahf_preview_header', [ $this, 'ajax_preview_header' ] );
 		add_action( 'wp_ajax_ahf_header_action', [ $this, 'ajax_header_action' ] );
 		add_action( 'wp_ajax_ahf_footer_action', [ $this, 'ajax_footer_action' ] );
 		add_action( 'admin_post_ahf_export_header', [ $this, 'handle_export_header' ] );
@@ -72,6 +73,17 @@ class AuraHF_Header_Builder_Admin {
 			'manage_options',
 			'ahf-header-builder',
 			[ $this, 'render_builder_dashboard' ]
+		);
+		// Frontend editor (0.0.32): the same builder beside a live
+		// preview of the real site. Hidden from the menu like the
+		// builder; reached from the builder toolbar or the manager.
+		add_submenu_page(
+			null,
+			__( 'Frontend Header Editor', 'aura-hf' ),
+			__( 'Frontend Editor', 'aura-hf' ),
+			'manage_options',
+			'ahf-frontend-editor',
+			[ $this, 'render_frontend_editor' ]
 		);
 	}
 
@@ -721,7 +733,9 @@ class AuraHF_Header_Builder_Admin {
 			return;
 		}
 
-		if ( false === strpos( $hook, 'ahf-header-builder' ) ) {
+		$is_builder  = false !== strpos( $hook, 'ahf-header-builder' );
+		$is_frontend = false !== strpos( $hook, 'ahf-frontend-editor' );
+		if ( ! $is_builder && ! $is_frontend ) {
 			return;
 		}
 
@@ -767,6 +781,9 @@ class AuraHF_Header_Builder_Admin {
 				'headerName' => self::get_header_name( $header_id ),
 				'isDefault'  => $header_id === $registry['default_id'],
 				'managerUrl' => admin_url( 'admin.php?page=ahf-headers' ),
+				'builderUrl' => admin_url( 'admin.php?page=ahf-header-builder&header=' . $header_id ),
+				'frontendEditorUrl' => admin_url( 'admin.php?page=ahf-frontend-editor&header=' . $header_id ),
+				'frontendEditor'    => $is_frontend,
 				'menus'      => $menus_data,
 				'templates'  => $templates_data,
 				'siteTitle'  => get_bloginfo( 'name' ),
@@ -775,6 +792,98 @@ class AuraHF_Header_Builder_Admin {
 				'version'    => AHF_VERSION,
 			]
 		);
+
+		if ( $is_frontend ) {
+			wp_enqueue_script( 'ahf-frontend-editor', AHF_URL . 'assets/js/frontend-editor.js', [ 'ahf-admin-builder' ], AHF_VERSION, true );
+			wp_localize_script(
+				'ahf-frontend-editor',
+				'AuraHFFrontendEditorData',
+				[
+					'ajaxUrl'      => admin_url( 'admin-ajax.php' ),
+					'nonce'        => wp_create_nonce( 'ahf_save_builder_nonce' ),
+					'headerId'     => $header_id,
+					'homeUrl'      => home_url( '/' ),
+					'previewPages' => self::preview_page_options(),
+				]
+			);
+		}
+	}
+
+	/**
+	 * Pages the frontend editor can preview the header on: the
+	 * homepage first, then published pages, recent posts and
+	 * products. Plain permalinks only; the preview iframe loads the
+	 * real page and the unsaved header is injected into it by the
+	 * editor script, so nothing here leaks to visitors.
+	 *
+	 * @return array[] List of [label, url].
+	 */
+	private static function preview_page_options() {
+		$options   = [
+			[ 'label' => __( 'Homepage', 'aura-hf' ), 'url' => home_url( '/' ) ],
+		];
+		$front_id  = (int) get_option( 'page_on_front', 0 );
+		$seen_urls = [ home_url( '/' ) => true ];
+
+		$add = function ( $post, $suffix = '' ) use ( &$options, &$seen_urls ) {
+			$url = get_permalink( $post );
+			if ( ! $url || isset( $seen_urls[ $url ] ) ) {
+				return;
+			}
+			$seen_urls[ $url ] = true;
+			$options[]         = [
+				'label' => $post->post_title . $suffix,
+				'url'   => $url,
+			];
+		};
+
+		foreach ( get_pages( [ 'number' => 100, 'sort_column' => 'post_title' ] ) as $page ) {
+			if ( (int) $page->ID !== $front_id ) {
+				$add( $page );
+			}
+		}
+		foreach ( get_posts( [ 'post_type' => 'post', 'posts_per_page' => 20, 'post_status' => 'publish' ] ) as $post ) {
+			/* translators: suffix marking a blog post in the preview page picker. */
+			$add( $post, ' ' . __( '(post)', 'aura-hf' ) );
+		}
+		if ( post_type_exists( 'product' ) ) {
+			foreach ( get_posts( [ 'post_type' => 'product', 'posts_per_page' => 20, 'post_status' => 'publish' ] ) as $product ) {
+				/* translators: suffix marking a product in the preview page picker. */
+				$add( $product, ' ' . __( '(product)', 'aura-hf' ) );
+			}
+		}
+
+		return $options;
+	}
+
+	/**
+	 * Render an unsaved builder config for the frontend editor live
+	 * preview. The header HTML and its dynamic CSS go back only to
+	 * the authorized editor request; nothing is saved and visitors
+	 * keep seeing the published header.
+	 */
+	public function ajax_preview_header() {
+		if ( ! AuraHF_Security::verify_ajax_request( 'ahf_save_builder_nonce', 'nonce', 'manage_options' ) ) {
+			wp_send_json_error( [ 'message' => __( 'Security verification failed. Please reload and try again.', 'aura-hf' ) ], 403 );
+		}
+
+		$raw_json = isset( $_POST['config'] ) ? wp_unslash( $_POST['config'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$decoded  = json_decode( $raw_json, true );
+
+		if ( JSON_ERROR_NONE !== json_last_error() || ! is_array( $decoded ) ) {
+			wp_send_json_error( [ 'message' => __( 'Invalid configuration payload.', 'aura-hf' ) ], 400 );
+		}
+
+		$clean_config = AuraHF_Security::sanitize_builder_config( $decoded );
+
+		ob_start();
+		AuraHF_Header_Renderer::render_visual_header( $clean_config );
+		$html = ob_get_clean();
+
+		wp_send_json_success( [
+			'html' => $html,
+			'css'  => AuraHF_Dynamic_CSS::generate( $clean_config ),
+		] );
 	}
 
 	public function ajax_save_header_builder() {
@@ -1040,6 +1149,7 @@ class AuraHF_Header_Builder_Admin {
 								<span class="ahf-header-name"><?php if ( $is_default ) : ?><span class="ahf-default-star" title="<?php esc_attr_e( 'Default header', 'aura-hf' ); ?>">&#9733;</span> <?php endif; ?><?php echo esc_html( $header['name'] ); ?></span>
 								<span class="ahf-header-actions">
 									<a class="ahf-action-btn ahf-edit-btn" href="<?php echo esc_url( $builder_url . '&header=' . $header['id'] ); ?>"><?php esc_html_e( 'Edit', 'aura-hf' ); ?></a>
+									<a class="ahf-action-btn" href="<?php echo esc_url( admin_url( 'admin.php?page=ahf-frontend-editor&header=' . $header['id'] ) ); ?>"><?php esc_html_e( 'Edit on frontend', 'aura-hf' ); ?></a>
 									<button type="button" class="ahf-action-btn" data-act="duplicate" data-id="<?php echo esc_attr( $header['id'] ); ?>"><?php esc_html_e( 'Duplicate', 'aura-hf' ); ?></button>
 									<?php if ( ! $is_default ) : ?>
 										<button type="button" class="ahf-action-btn" data-act="set_default" data-id="<?php echo esc_attr( $header['id'] ); ?>"><?php esc_html_e( 'Set as default', 'aura-hf' ); ?></button>
@@ -1094,6 +1204,52 @@ class AuraHF_Header_Builder_Admin {
 		<div class="wrap ahf-builder-wrap">
 			<div id="ahf-builder-app">
 				<div class="ahf-loading-state"><?php esc_html_e( 'Loading AuraHF Visual Header Builder...', 'aura-hf' ); ?></div>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Frontend editor (0.0.32): the regular builder in a side panel
+	 * next to a live preview of the real site. The preview iframe
+	 * loads an ordinary page; the editor script swaps the unsaved
+	 * header into it after every change, so visitors never see
+	 * work in progress. Saving uses the same publish path as the
+	 * builder, and leaving without saving discards the changes.
+	 */
+	public function render_frontend_editor() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$registry  = self::get_registry();
+		$header_id = isset( $_GET['header'] ) ? sanitize_key( wp_unslash( $_GET['header'] ) ) : $registry['default_id']; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( ! self::header_exists( $header_id ) ) {
+			$header_id = $registry['default_id'];
+		}
+		?>
+		<div class="wrap ahf-frontend-editor-wrap">
+			<div class="ahf-fe-topbar">
+				<img class="ahf-fe-logo" src="<?php echo esc_url( AHF_URL . 'assets/images/aurahf-lockup.svg' ); ?>" alt="AuraHF">
+				<strong class="ahf-fe-title"><?php esc_html_e( 'Frontend editor', 'aura-hf' ); ?></strong>
+				<label class="ahf-fe-page-picker">
+					<span><?php esc_html_e( 'Preview page', 'aura-hf' ); ?></span>
+					<select id="ahf-fe-page"></select>
+				</label>
+				<span class="ahf-fe-status" id="ahf-fe-status"><?php esc_html_e( 'Live preview: changes show on the real page before you save.', 'aura-hf' ); ?></span>
+				<span class="ahf-fe-spacer"></span>
+				<a class="ahf-action-btn" id="ahf-fe-exit" href="<?php echo esc_url( admin_url( 'admin.php?page=ahf-header-builder&header=' . $header_id ) ); ?>"><?php esc_html_e( 'Exit to builder', 'aura-hf' ); ?></a>
+			</div>
+			<div class="ahf-fe-layout">
+				<aside class="ahf-fe-panel">
+					<div id="ahf-builder-app">
+						<div class="ahf-loading-state"><?php esc_html_e( 'Loading AuraHF Visual Header Builder...', 'aura-hf' ); ?></div>
+					</div>
+				</aside>
+				<section class="ahf-fe-preview" aria-label="<?php esc_attr_e( 'Live site preview', 'aura-hf' ); ?>">
+					<div class="ahf-fe-frame-wrap" id="ahf-fe-frame-wrap" data-device="desktop">
+						<iframe id="ahf-fe-frame" title="<?php esc_attr_e( 'Live site preview', 'aura-hf' ); ?>" src="<?php echo esc_url( home_url( '/' ) ); ?>"></iframe>
+					</div>
+				</section>
 			</div>
 		</div>
 		<?php

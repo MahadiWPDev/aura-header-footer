@@ -8,7 +8,7 @@
 
 Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePress, and Kadence**) complete, update-safe header and footer customization without layout breakage.
 
-**Current version:** 0.0.31 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
+**Current version:** 0.0.32 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
 
 ## Why AuraHF Exists
 
@@ -33,6 +33,7 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
   - **Row Settings Popup:** Per row height and colors for the device being edited, a Dark/Light text color scheme, background color and background image. A row is shown or hidden per device with its checkbox on that device.
   - **Header Settings Popup:** Make it overlap, Make it boxed, Full width header and Header dropdowns dark toggles, plus the sticky options under their own tab.
   - **Sticky Header Engine:** Enable sticky behavior on the Main Header with custom background, blur, and height.
+  - **Frontend Editor with Live Preview:** "Edit on frontend" (in the builder toolbar and beside every header in the manager) opens the same builder in a side panel next to the real site. A Preview page picker chooses which page to look at (homepage, any page, recent posts and products), the device switcher previews at true desktop, tablet and mobile widths, and every change shows on the real page immediately, before saving. Unsaved work is preview-only: visitors keep seeing the published header until Save, and leaving with unsaved changes asks before discarding them.
 - **Multiple Headers, One Manager:**
   - Build as many headers as the site needs. The **Header** screen lists them all with search by name, Add new header, Edit, Duplicate, Set as default (gold star) and Delete (the default header cannot be deleted).
   - **Export and Import:** Any header can be exported to a JSON file and imported again, handy for moving a design between sites.
@@ -89,6 +90,12 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 6. Optional: open **AuraHF > Custom CSS & AI Prompt** to copy a ready made prompt describing your header or footer, and paste CSS from any AI assistant into the matching editor.
 
 ## Changelog
+
+### 0.0.32
+- Frontend editor: edit the header while looking at the real site. "Edit on frontend" in the builder toolbar (and beside every header in the Header manager) opens the same builder in a side panel with a live preview of your actual pages beside it.
+- Preview page picker: switch the preview between the homepage, any published page, recent posts and products without leaving the editor or losing unsaved changes.
+- True device previews: the Desktop, Tablet and Mobile switcher edits that device layout and previews it at its real width (1280, 900 and 390 pixels, scaled to fit), so breakpoints behave exactly like the live site.
+- Every change (elements, settings, rows) appears in the preview immediately, rendered by the server from your unsaved layout. Nothing is published until Save, visitors never see work in progress, and leaving with unsaved changes asks before discarding them. The regular builder also warns before closing with unsaved changes now.
 
 ### 0.0.31
 - Mega menu design modes in Appearance > Menus. Every top-level menu item now picks how its panel works: None (standard dropdown), Built-in columns, or Elementor template. Existing Elementor template mega menus keep working exactly as before.

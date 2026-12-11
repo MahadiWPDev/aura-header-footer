@@ -49,6 +49,44 @@
 			return state.devices[activeDevice].rows;
 		}
 
+		// Unsaved-change tracking (0.0.32). The snapshot is the last
+		// saved state; anything different is work in progress. The
+		// frontend editor listens for these events to refresh its
+		// live preview, and leaving with unsaved changes asks first
+		// so edits are never lost or published by accident.
+		let savedSnapshot = JSON.stringify(state);
+		let savedName = AuraHFBuilderData.headerName || '';
+		let leaveAllowed = false;
+
+		function isDirty() {
+			return JSON.stringify(state) !== savedSnapshot
+				|| (AuraHFBuilderData.headerName || '') !== savedName;
+		}
+
+		function notifyChange() {
+			document.dispatchEvent(new CustomEvent('ahf-builder-change', {
+				detail: { device: activeDevice, dirty: isDirty() }
+			}));
+		}
+
+		window.AuraHFBuilder = {
+			getState: function () {
+				const copy = JSON.parse(JSON.stringify(state));
+				copy.rows = copy.devices.desktop.rows;
+				return copy;
+			},
+			getDevice: function () { return activeDevice; },
+			isDirty: isDirty,
+			allowLeave: function () { leaveAllowed = true; }
+		};
+
+		window.addEventListener('beforeunload', function (e) {
+			if (!leaveAllowed && isDirty()) {
+				e.preventDefault();
+				e.returnValue = '';
+			}
+		});
+
 		const DEVICE_LABELS = { desktop: 'Desktop', tablet: 'Tablet', mobile: 'Mobile' };
 		let dragSrc = null;
 		let lastDragEnd = 0;
@@ -458,7 +496,11 @@
 
 			// Top Bar Shell
 			html += '<div class="ahf-header-strip">';
-			html += '  <a class="ahf-back-link" href="' + escHtml(AuraHFBuilderData.managerUrl || '#') + '" title="Back to headers">&#8592;</a>';
+			if (AuraHFBuilderData.frontendEditor) {
+				html += '  <a class="ahf-back-link" href="' + escHtml(AuraHFBuilderData.builderUrl || AuraHFBuilderData.managerUrl || '#') + '" title="Back to builder">&#8592;</a>';
+			} else {
+				html += '  <a class="ahf-back-link" href="' + escHtml(AuraHFBuilderData.managerUrl || '#') + '" title="Back to headers">&#8592;</a>';
+			}
 			html += '  <input type="text" id="ahf-header-name" class="ahf-header-name-input" value="' + escHtml(AuraHFBuilderData.headerName || 'Header') + '" aria-label="Header name">';
 			if (AuraHFBuilderData.isDefault) {
 				html += '  <span class="ahf-default-badge">&#9733; Default header</span>';
@@ -481,6 +523,9 @@
 			html += '      <button type="button" class="ahf-device-btn ' + (activeDevice === 'mobile' ? 'is-active' : '') + '" data-device="mobile">' + ICON_MOBILE + '<span>Mobile</span></button>';
 			html += '    </div>';
 			html += '    <button type="button" id="ahf-header-settings-btn" class="ahf-action-btn">&#9881; Settings</button>';
+			if (!AuraHFBuilderData.frontendEditor && AuraHFBuilderData.frontendEditorUrl) {
+				html += '    <a href="' + escHtml(AuraHFBuilderData.frontendEditorUrl) + '" class="ahf-action-btn ahf-frontend-edit-btn">Edit on frontend</a>';
+			}
 			html += '    <a href="' + escHtml(AuraHFBuilderData.cssPageUrl) + '" class="ahf-action-btn">AI Prompt & Custom CSS</a>';
 			html += '  </div>';
 			html += '</div>';
@@ -555,6 +600,7 @@
 
 			app.innerHTML = html;
 			bindEvents();
+			notifyChange();
 		}
 
 		function segHtml(id, options, current) {
@@ -979,6 +1025,14 @@
 		}
 
 		function bindEvents() {
+			const nameInput = app.querySelector('#ahf-header-name');
+			if (nameInput) {
+				nameInput.addEventListener('input', function () {
+					AuraHFBuilderData.headerName = nameInput.value;
+					notifyChange();
+				});
+			}
+
 			const copyDesktopBtn = app.querySelector('#ahf-copy-desktop-btn');
 			if (copyDesktopBtn) {
 				copyDesktopBtn.addEventListener('click', function () {
@@ -1039,6 +1093,7 @@
 					const r = inp.getAttribute('data-row');
 					const p = inp.getAttribute('data-prop');
 					deviceRows()[r][p] = inp.type === 'number' ? Number(inp.value) : inp.value;
+					notifyChange();
 				});
 			});
 
@@ -1199,7 +1254,12 @@
 					saveBtn.disabled = false;
 					if (data.success) {
 						state = data.data.config;
+						savedSnapshot = JSON.stringify(state);
+						savedName = AuraHFBuilderData.headerName || '';
 						showSaveOverlay('success', 'Header saved and published');
+						document.dispatchEvent(new CustomEvent('ahf-builder-saved', {
+							detail: { device: activeDevice, dirty: false }
+						}));
 					} else {
 						showSaveOverlay('error', (data.data && data.data.message) || 'Error saving header layout.');
 					}
