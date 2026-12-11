@@ -15,6 +15,7 @@ class AuraHF_Header_Builder_Admin {
 		add_action( 'admin_menu', [ $this, 'register_builder_page' ], 5 );
 		add_action( 'admin_menu', [ $this, 'hide_builder_submenu' ], 99 );
 		add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_admin_assets' ] );
+		add_filter( 'admin_body_class', [ $this, 'frontend_editor_body_class' ] );
 		add_action( 'wp_ajax_ahf_save_header_builder', [ $this, 'ajax_save_header_builder' ] );
 		add_action( 'wp_ajax_ahf_preview_header', [ $this, 'ajax_preview_header' ] );
 		add_action( 'wp_ajax_ahf_header_action', [ $this, 'ajax_header_action' ] );
@@ -1210,12 +1211,33 @@ class AuraHF_Header_Builder_Admin {
 	}
 
 	/**
-	 * Frontend editor (0.0.32): the regular builder in a side panel
-	 * next to a live preview of the real site. The preview iframe
-	 * loads an ordinary page; the editor script swaps the unsaved
-	 * header into it after every change, so visitors never see
-	 * work in progress. Saving uses the same publish path as the
-	 * builder, and leaving without saving discards the changes.
+	 * Mark the frontend editor screen so its CSS can take over the
+	 * full display: the WordPress dashboard sidebar and admin bar
+	 * step aside while editing, and come back on every other
+	 * screen. Scoped to this screen only.
+	 *
+	 * @param string $classes Space separated admin body classes.
+	 * @return string
+	 */
+	public function frontend_editor_body_class( $classes ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( isset( $_GET['page'] ) && 'ahf-frontend-editor' === sanitize_key( wp_unslash( $_GET['page'] ) ) ) {
+			$classes .= ' ahf-fe-fullscreen';
+		}
+		return $classes;
+	}
+
+	/**
+	 * Frontend editor (0.0.32, full screen since 0.0.34): clicking
+	 * Edit on frontend takes over the whole display. The real page
+	 * shows at its exact size with the header in place, the regular
+	 * builder slides in as a bottom off-canvas drawer, and every
+	 * change is visible live on the page before saving. The preview
+	 * iframe loads an ordinary page; the editor script swaps the
+	 * unsaved header into it after every change, so visitors never
+	 * see work in progress. Save publishes to the whole site, and
+	 * the Back button returns to the AuraHF builder, discarding
+	 * unsaved changes only after an explicit confirm.
 	 */
 	public function render_frontend_editor() {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -1229,6 +1251,7 @@ class AuraHF_Header_Builder_Admin {
 		?>
 		<div class="wrap ahf-frontend-editor-wrap">
 			<div class="ahf-fe-topbar">
+				<a class="ahf-fe-back" id="ahf-fe-exit" href="<?php echo esc_url( admin_url( 'admin.php?page=ahf-header-builder&header=' . $header_id ) ); ?>" title="<?php esc_attr_e( 'Back to the AuraHF builder', 'aura-hf' ); ?>">&#8592; <?php esc_html_e( 'Back', 'aura-hf' ); ?></a>
 				<img class="ahf-fe-logo" src="<?php echo esc_url( AHF_URL . 'assets/images/aurahf-lockup.svg' ); ?>" alt="AuraHF">
 				<strong class="ahf-fe-title"><?php esc_html_e( 'Frontend editor', 'aura-hf' ); ?></strong>
 				<label class="ahf-fe-page-picker">
@@ -1237,20 +1260,28 @@ class AuraHF_Header_Builder_Admin {
 				</label>
 				<span class="ahf-fe-status" id="ahf-fe-status"><?php esc_html_e( 'Live preview: changes show on the real page before you save.', 'aura-hf' ); ?></span>
 				<span class="ahf-fe-spacer"></span>
-				<a class="ahf-action-btn" id="ahf-fe-exit" href="<?php echo esc_url( admin_url( 'admin.php?page=ahf-header-builder&header=' . $header_id ) ); ?>"><?php esc_html_e( 'Exit to builder', 'aura-hf' ); ?></a>
 			</div>
-			<div class="ahf-fe-layout">
-				<aside class="ahf-fe-panel">
-					<div id="ahf-builder-app">
-						<div class="ahf-loading-state"><?php esc_html_e( 'Loading AuraHF Visual Header Builder...', 'aura-hf' ); ?></div>
+			<section class="ahf-fe-preview" aria-label="<?php esc_attr_e( 'Live site preview', 'aura-hf' ); ?>">
+				<div class="ahf-fe-frame-wrap" id="ahf-fe-frame-wrap" data-device="desktop">
+					<iframe id="ahf-fe-frame" title="<?php esc_attr_e( 'Live site preview', 'aura-hf' ); ?>" src="<?php echo esc_url( home_url( '/' ) ); ?>"></iframe>
+				</div>
+			</section>
+			<aside class="ahf-fe-drawer" id="ahf-fe-drawer" aria-label="<?php esc_attr_e( 'Header editor panel', 'aura-hf' ); ?>">
+				<div class="ahf-fe-drawer-bar">
+					<span class="ahf-fe-drawer-handle" aria-hidden="true"></span>
+					<strong><?php esc_html_e( 'Header editor', 'aura-hf' ); ?></strong>
+					<span class="ahf-fe-drawer-hint"><?php esc_html_e( 'Every change shows live on the page above. Save header publishes it for all visitors.', 'aura-hf' ); ?></span>
+					<span class="ahf-fe-spacer"></span>
+					<button type="button" class="ahf-fe-drawer-toggle" id="ahf-fe-drawer-toggle" aria-expanded="true" aria-controls="ahf-fe-drawer-body"><?php esc_html_e( 'Collapse editor', 'aura-hf' ); ?></button>
+				</div>
+				<div class="ahf-fe-drawer-body" id="ahf-fe-drawer-body">
+					<div class="ahf-fe-panel">
+						<div id="ahf-builder-app">
+							<div class="ahf-loading-state"><?php esc_html_e( 'Loading AuraHF Visual Header Builder...', 'aura-hf' ); ?></div>
+						</div>
 					</div>
-				</aside>
-				<section class="ahf-fe-preview" aria-label="<?php esc_attr_e( 'Live site preview', 'aura-hf' ); ?>">
-					<div class="ahf-fe-frame-wrap" id="ahf-fe-frame-wrap" data-device="desktop">
-						<iframe id="ahf-fe-frame" title="<?php esc_attr_e( 'Live site preview', 'aura-hf' ); ?>" src="<?php echo esc_url( home_url( '/' ) ); ?>"></iframe>
-					</div>
-				</section>
-			</div>
+				</div>
+			</aside>
 		</div>
 		<?php
 	}

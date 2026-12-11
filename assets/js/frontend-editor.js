@@ -1,12 +1,15 @@
 (function () {
 	'use strict';
 
-	// Frontend editor (0.0.32): the regular builder runs in the side
-	// panel; this script owns the live preview beside it. The iframe
-	// loads a real page of the site, and after every builder change
-	// the unsaved header is rendered by the server (authorized AJAX,
-	// nothing saved) and swapped into the preview. Visitors keep
-	// seeing the published header until Save is pressed in the panel.
+	// Frontend editor (0.0.32, full screen since 0.0.34): the screen
+	// takes over the whole display, the real page shows at its exact
+	// size, and the regular builder runs in a bottom off-canvas
+	// drawer. This script owns the live preview above the drawer.
+	// The iframe loads a real page of the site, and after every
+	// builder change the unsaved header is rendered by the server
+	// (authorized AJAX, nothing saved) and swapped into the preview,
+	// so every move is visible live on the page. Visitors keep
+	// seeing the published header until Save is pressed.
 	document.addEventListener('DOMContentLoaded', function () {
 		const frame = document.getElementById('ahf-fe-frame');
 		const wrap = document.getElementById('ahf-fe-frame-wrap');
@@ -15,7 +18,9 @@
 		const exitLink = document.getElementById('ahf-fe-exit');
 		if (!frame || !wrap || typeof AuraHFFrontendEditorData === 'undefined') return;
 
-		const DEVICE_WIDTHS = { desktop: 1280, tablet: 900, mobile: 390 };
+		// Desktop uses the exact available width, never scaled.
+		// Tablet and mobile keep their true widths, centered.
+		const DEVICE_WIDTHS = { tablet: 900, mobile: 390 };
 		let device = 'desktop';
 		let frameLoaded = false;
 		let refreshTimer = null;
@@ -43,24 +48,41 @@
 			if (status) status.textContent = text;
 		}
 
-		// The preview keeps the real device width (1280 / 900 / 390)
-		// so the correct device variant and breakpoints apply, and
-		// scales down to fit the space beside the panel.
+		// Desktop preview is the exact full width above the drawer,
+		// so the page and header render at true size. Tablet (900)
+		// and mobile (390) keep their true widths centered, scaling
+		// down only if the display itself is narrower than that.
 		function fitFrame() {
 			const preview = wrap.parentElement;
 			if (!preview) return;
-			const availW = Math.max(280, preview.clientWidth - 32);
-			const availH = Math.max(320, preview.clientHeight - 32);
-			const width = DEVICE_WIDTHS[device] || 1280;
+			const availW = Math.max(280, preview.clientWidth);
+			const availH = Math.max(200, preview.clientHeight);
+			const width = DEVICE_WIDTHS[device] || availW;
 			const scale = Math.min(1, availW / width);
 			frame.style.width = width + 'px';
 			frame.style.height = Math.round(availH / scale) + 'px';
-			frame.style.transform = 'scale(' + scale + ')';
+			frame.style.transform = scale === 1 ? 'none' : 'scale(' + scale + ')';
 			wrap.style.width = Math.round(width * scale) + 'px';
 			wrap.style.height = availH + 'px';
 			wrap.setAttribute('data-device', device);
 		}
 		window.addEventListener('resize', fitFrame);
+		if (typeof ResizeObserver !== 'undefined' && wrap.parentElement) {
+			new ResizeObserver(fitFrame).observe(wrap.parentElement);
+		}
+
+		// Bottom drawer collapse/expand: collapsing reveals the
+		// full page, expanding brings the editor back up.
+		const drawer = document.getElementById('ahf-fe-drawer');
+		const drawerToggle = document.getElementById('ahf-fe-drawer-toggle');
+		if (drawer && drawerToggle) {
+			drawerToggle.addEventListener('click', function () {
+				const collapsed = drawer.classList.toggle('is-collapsed');
+				drawerToggle.textContent = collapsed ? 'Expand editor' : 'Collapse editor';
+				drawerToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+				window.setTimeout(fitFrame, 380);
+			});
+		}
 
 		// Show the page as a visitor sees it, without the admin bar.
 		function hideAdminBar() {

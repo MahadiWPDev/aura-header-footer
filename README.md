@@ -8,7 +8,7 @@
 
 Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePress, and Kadence**) complete, update-safe header and footer customization without layout breakage.
 
-**Current version:** 0.0.33 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
+**Current version:** 0.0.34 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
 
 ## Why AuraHF Exists
 
@@ -33,7 +33,7 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
   - **Row Settings Popup:** Per row height and colors for the device being edited, a Dark/Light text color scheme, background color and background image. A row is shown or hidden per device with its checkbox on that device.
   - **Header Settings Popup:** Make it overlap, Make it boxed, Full width header and Header dropdowns dark toggles, plus the sticky options under their own tab.
   - **Sticky Header Engine:** Enable sticky behavior on the Main Header with custom background, blur, and height.
-  - **Frontend Editor with Live Preview:** "Edit on frontend" (in the builder toolbar and beside every header in the manager) opens the same builder in a side panel next to the real site. A Preview page picker chooses which page to look at (homepage, any page, recent posts and products), the device switcher previews at true desktop, tablet and mobile widths, and every change shows on the real page immediately, before saving. Unsaved work is preview-only: visitors keep seeing the published header until Save, and leaving with unsaved changes asks before discarding them.
+  - **Frontend Editor with Live Preview:** "Edit on frontend" (in the builder toolbar and beside every header in the manager) takes over the full display: the WordPress dashboard steps aside, the real page shows at its exact size with the header in place, and the same builder slides in as a bottom off-canvas drawer that can collapse to reveal the full page. A Preview page picker chooses which page to look at (homepage, any page, recent posts and products), the device switcher previews desktop at exact width and tablet and mobile at their true widths, and every change shows live on the real page before saving. Unsaved work is preview-only: visitors keep seeing the published header until Save publishes it for everyone, and the Back button returns to the AuraHF builder, asking before discarding unsaved changes.
 - **Multiple Headers, One Manager:**
   - Build as many headers as the site needs. The **Header** screen lists them all with search by name, Add new header, Edit, Duplicate, Set as default (gold star) and Delete (the default header cannot be deleted).
   - **Export and Import:** Any header can be exported to a JSON file and imported again, handy for moving a design between sites.
@@ -90,6 +90,11 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 6. Optional: open **AuraHF > Custom CSS & AI Prompt** to copy a ready made prompt describing your header or footer, and paste CSS from any AI assistant into the matching editor.
 
 ## Changelog
+
+### 0.0.34
+- Frontend editor is now full screen, WoodMart style: clicking "Edit on frontend" takes over the whole display. The WordPress dashboard sidebar and admin bar disappear for that moment, the page and header show at their exact full size (desktop is no longer scaled down), and the builder slides in as a bottom off-canvas drawer.
+- The drawer collapses to a slim bar to reveal the full page and expands back up when you want to edit. Tablet and mobile previews keep their true 900 and 390 pixel widths, centered.
+- A clear Back button in the top bar returns to the AuraHF builder and the WordPress dashboard. Leaving with unsaved changes still asks before discarding them, and Save still publishes to the whole website for all visitors. Live preview, preview page picker and the no-leak guarantee for unsaved work are unchanged.
 
 ### 0.0.33
 - Mega menu image design refined: new "Image with Mega Menu" switch on the top-level item in Appearance > Menus (Built-in columns mode). Off is the normal mega menu, clean columns only. On adds a slim, tall image area on the right side of the panel.
