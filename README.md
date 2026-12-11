@@ -8,7 +8,7 @@
 
 Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePress, and Kadence**) complete, update-safe header and footer customization without layout breakage.
 
-**Current version:** 0.0.34 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
+**Current version:** 0.0.35 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
 
 ## Why AuraHF Exists
 
@@ -90,6 +90,10 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 6. Optional: open **AuraHF > Custom CSS & AI Prompt** to copy a ready made prompt describing your header or footer, and paste CSS from any AI assistant into the matching editor.
 
 ## Changelog
+
+### 0.0.35
+- Builder rows are now thin and compact, like single form lines. The row name, on/off toggle and settings gear sit on the same line as the three zones, zone padding and the gaps between rows are minimal, and the hover duplicate/settings/delete trio floats over the row above instead of reserving empty space inside every zone.
+- Element chips stay square and icon-only, slightly smaller at 44px (40px on the mobile canvas). The same compact rows apply in the frontend editor drawer, which reuses the builder. Frontend header rendering is unchanged; this is builder UI only.
 
 ### 0.0.34
 - Frontend editor is now full screen, WoodMart style: clicking "Edit on frontend" takes over the whole display. The WordPress dashboard sidebar and admin bar disappear for that moment, the page and header show at their exact full size (desktop is no longer scaled down), and the builder slides in as a bottom off-canvas drawer.

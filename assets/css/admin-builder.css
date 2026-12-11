@@ -2304,3 +2304,104 @@ body.ahf-fe-fullscreen .updated,
 body.ahf-fe-fullscreen .error {
 	display: none !important;
 }
+
+/* ===== 0.0.35: thin compact builder rows =====
+   The square icon-only chips stay, but the sections they sit in
+   shrink to thin form lines: the row name, toggle and gear sit
+   on the same line as the zones, zone padding and gaps are
+   minimal, and the hover action trio floats over the row above
+   instead of reserving 38px of empty space in every zone. */
+.ahf-canvas-body {
+	padding: 8px 0 0;
+	gap: 6px;
+}
+.ahf-canvas-body.ahf-canvas-tablet {
+	margin-top: 8px;
+}
+.ahf-row-card {
+	padding: 5px 8px;
+	border-radius: 8px;
+}
+.ahf-canvas-body:not(.ahf-canvas-narrow) .ahf-row-card {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.ahf-row-label-line {
+	gap: 6px;
+	margin-bottom: 3px;
+	min-height: 22px;
+}
+.ahf-canvas-body:not(.ahf-canvas-narrow) .ahf-row-label-line {
+	flex: 0 0 152px;
+	flex-wrap: wrap;
+	margin-bottom: 0;
+}
+.ahf-row-name {
+	font-size: 12.5px;
+	line-height: 1.25;
+}
+.ahf-row-gear {
+	width: 22px;
+	height: 22px;
+	font-size: 12px;
+}
+.ahf-zones-grid {
+	gap: 6px;
+}
+.ahf-canvas-body:not(.ahf-canvas-narrow) .ahf-zones-grid {
+	flex: 1;
+	min-width: 0;
+}
+.ahf-zone-box {
+	min-height: 0;
+	padding: 3px;
+	border-radius: 6px;
+	gap: 0;
+}
+.ahf-elements-list {
+	padding: 0;
+	gap: 6px;
+	align-items: center;
+}
+.ahf-elements-list:has(.ahf-zone-empty-add) {
+	min-height: 46px;
+}
+.ahf-zone-empty-add {
+	font-size: 20px;
+	padding: 2px 8px;
+}
+.ahf-el-chip {
+	width: 44px;
+	height: 44px;
+}
+.ahf-el-chip-icon {
+	font-size: 18px;
+}
+.ahf-el-chip-icon svg {
+	width: 19px;
+	height: 19px;
+}
+.ahf-canvas-narrow .ahf-el-chip {
+	width: 40px;
+	height: 40px;
+}
+.ahf-chip-actions {
+	bottom: calc(100% + 4px);
+	z-index: 30;
+}
+.ahf-add-el-btn.ahf-zone-plus {
+	top: -9px;
+	right: -9px;
+	width: 22px;
+	height: 22px;
+	z-index: 5;
+}
+.ahf-bottom-bar {
+	margin-top: 10px;
+}
+/* Mobile canvas: give the right zone a little more room so three
+   40px chips stay on one line instead of wrapping the row taller. */
+.ahf-canvas-narrow .ahf-zones-grid {
+	grid-template-columns: 0.9fr 1fr 1.25fr;
+}
