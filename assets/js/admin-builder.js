@@ -27,7 +27,7 @@
 
 		// Defaults for settings added in 0.0.08, so layouts saved by
 		// older versions open cleanly.
-		state.general = Object.assign({ overlap: false, boxed: false, full_width: false, dropdowns_dark: false }, state.general || {});
+		state.general = Object.assign({ overlap: false, boxed: false, full_width: false, dropdowns_dark: false, mobile_menu_style: 'right' }, state.general || {});
 		['desktop', 'tablet', 'mobile'].forEach(function (device) {
 			['top_bar', 'main_header', 'bottom_header'].forEach(function (rk) {
 				const row = state.devices[device].rows[rk];
@@ -150,7 +150,7 @@
 			wishlist: { name: 'Wishlist', desc: 'Wishlist link with optional count' },
 			compare: { name: 'Compare', desc: 'Product compare link with optional count' },
 			account: { name: 'My Account', desc: 'WooCommerce account or login link' },
-			call_button: { name: 'Smart Call Button', desc: 'Full number, shrinks to an icon at small widths' },
+			call_button: { name: 'Smart Call Button', desc: 'Only icon, or icon with the number, your choice per device' },
 			cta_button: { name: 'CTA Button', desc: 'Custom label and link button' },
 			socials: { name: 'Social Icons', desc: 'Facebook, Instagram, YouTube, LinkedIn' },
 			spacer: { name: 'Spacer', desc: 'Adjustable empty gap in pixels' },
@@ -781,6 +781,9 @@
 				+ switchHtml('hs-boxed', g.boxed, 'Make it boxed', 'The header will be boxed instead of full width.')
 				+ switchHtml('hs-fullwidth', g.full_width, 'Full width header', 'Full width layout for the header container.')
 				+ switchHtml('hs-dark', g.dropdowns_dark, 'Header dropdowns dark', 'Make all menu, shopping cart, search, mobile menu dropdowns in dark color scheme.')
+				+ '<div class="ahf-setting-block"><span class="ahf-setting-label">Mobile Menu Style</span>'
+				+ segHtml('hs-mobile-menu-style', [['right', 'From Right'], ['left', 'From Left'], ['bottom', 'From Bottom'], ['dropdown', 'Slide Down'], ['popup', 'Popup']], g.mobile_menu_style || 'right')
+				+ '<span class="ahf-setting-desc">How the mobile burger menu opens: off-canvas from the right or left, a drawer sliding up from the bottom, a panel sliding down from under the header, or a popup panel below the header with the page still visible underneath.</span></div>'
 				+ '</div>';
 			const stickyAnim = state.sticky.animation || 'slide';
 			const sticky = '<div class="ahf-section-card">'
@@ -791,6 +794,9 @@
 				+ '<option value="shrink"' + (stickyAnim === 'shrink' ? ' selected' : '') + '>Shrink smoothly</option>'
 				+ '<option value="fade"' + (stickyAnim === 'fade' ? ' selected' : '') + '>Fade in</option>'
 				+ '</select></div>'
+				+ '<div class="ahf-setting-block"><span class="ahf-setting-label">Animation Speed</span>'
+				+ segHtml('hs-sticky-speed', [['smooth', 'Smooth'], ['normal', 'Normal'], ['fast', 'Fast']], state.sticky.animation_speed || 'smooth')
+				+ '<span class="ahf-setting-desc">Smooth drops in slowly and gently. Normal is a little quicker, Fast is snappy.</span></div>'
 				+ '<p class="ahf-form-hint">How the header behaves when it becomes sticky. Slide down is the classic drop-in, the hide and show option keeps the header out of the way while reading, shrink keeps it visible and slims it down, fade in appears softly.</p>'
 				+ '<div class="ahf-form-row"><label>Sticky height (px)</label><input type="number" id="hs-sticky-height" min="48" max="160" value="' + escHtml(state.sticky.height) + '"></div>'
 				+ colorFieldHtml('hs-sticky-bg', 'Sticky background', state.sticky.bg_color || '#ffffff', false)
@@ -805,8 +811,10 @@
 				state.general.boxed = c('hs-boxed');
 				state.general.full_width = c('hs-fullwidth');
 				state.general.dropdowns_dark = c('hs-dark');
+				state.general.mobile_menu_style = v('hs-mobile-menu-style') || 'right';
 				state.sticky.enabled = c('hs-sticky-enabled');
 				state.sticky.animation = v('hs-sticky-animation') || 'slide';
+				state.sticky.animation_speed = v('hs-sticky-speed') || 'smooth';
 				state.sticky.height = Math.max(48, Math.min(160, Number(v('hs-sticky-height')) || 68));
 				state.sticky.bg_color = v('hs-sticky-bg');
 			});
@@ -918,8 +926,9 @@
 				});
 				fields += '</select></div>';
 			} else if (el.type === 'call_button') {
-				fields += '<div class="ahf-form-row"><label>Phone Number (Auto-morphs to Call Icon on Tablet/Mobile)</label><input type="text" id="f-phone" value="' + escHtml(s.phone || '+1 (800) 555-0199') + '"></div>';
+				fields += '<div class="ahf-form-row"><label>Phone Number</label><input type="text" id="f-phone" value="' + escHtml(s.phone || '+1 (800) 555-0199') + '"></div>';
 				fields += '<div class="ahf-setting-block"><span class="ahf-setting-label">Button Style</span>' + segHtml('f-btn-style', [['solid', 'Solid'], ['outline', 'Outline'], ['soft', 'Soft']], s.button_style || 'solid') + '</div>';
+				fields += '<div class="ahf-setting-block"><span class="ahf-setting-label">Display</span>' + segHtml('f-call-display', [['icon', 'Only Icon'], ['icon_number', 'Icon with Number']], s.call_display || (activeDevice === 'desktop' ? 'icon_number' : 'icon')) + '<span class="ahf-setting-desc">Your choice for the ' + DEVICE_LABELS[activeDevice] + ' layout. Switch device above to set Tablet or Mobile differently.</span></div>';
 			} else if (el.type === 'cta_button') {
 				fields += '<div class="ahf-form-row"><label>Button Text</label><input type="text" id="f-label" value="' + escHtml(s.label || 'Get Started') + '"></div>';
 				fields += '<div class="ahf-form-row"><label>Button Link URL</label><input type="url" id="f-url" value="' + escHtml(s.url || '#') + '"></div>';
@@ -1028,6 +1037,7 @@
 				if (val('#f-hover-style') !== null) s.hover_style = val('#f-hover-style');
 				if (val('#f-phone') !== null) s.phone = val('#f-phone');
 				if (val('#f-btn-style') !== null) s.button_style = val('#f-btn-style');
+				if (val('#f-call-display') !== null) s.call_display = val('#f-call-display');
 				if (val('#f-url') !== null) s.url = val('#f-url');
 				if (val('#f-fb') !== null) s.facebook_url = val('#f-fb');
 				if (val('#f-ig') !== null) s.instagram_url = val('#f-ig');

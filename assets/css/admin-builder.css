@@ -2452,3 +2452,39 @@ body.ahf-fe-fullscreen .error {
 	outline: 2px solid #2563eb;
 	outline-offset: 2px;
 }
+
+/* Frontend editor top bar contrast (0.0.37): WordPress admin form
+   styles paint select text dark, which was unreadable on the dark
+   editor bar. Force white text on the closed field and readable
+   options in browsers that honor option styling. */
+.ahf-fe-topbar {
+	color-scheme: dark;
+}
+
+.ahf-fe-topbar .ahf-fe-page-picker select,
+body.wp-admin .ahf-fe-topbar select {
+	background-color: #1e293b;
+	color: #ffffff;
+	border-color: #475569;
+}
+
+.ahf-fe-topbar .ahf-fe-page-picker select option {
+	background-color: #1e293b;
+	color: #ffffff;
+}
+
+.ahf-fe-topbar .ahf-fe-page-picker select option:checked {
+	background-color: #2563eb;
+	color: #ffffff;
+}
+
+.ahf-fe-topbar input,
+.ahf-fe-topbar button,
+.ahf-fe-drawer-bar button {
+	color: #f8fafc;
+}
+
+.ahf-fe-topbar input {
+	background-color: #1e293b;
+	border-color: #475569;
+}

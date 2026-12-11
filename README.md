@@ -8,7 +8,7 @@
 
 Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePress, and Kadence**) complete, update-safe header and footer customization without layout breakage.
 
-**Current version:** 0.0.36 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
+**Current version:** 0.0.37 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
 
 ## Why AuraHF Exists
 
@@ -51,7 +51,7 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
   - Primary Navigation with Hover Effects and Mega Menu design modes, set per top-level item in Appearance > Menus: standard dropdown, Built-in columns built from the menu itself (each child with sub-items becomes a column, no Elementor needed), or an Elementor template panel. Panel width is Contained or Full width of header.
   - Image with Mega Menu: a switch on the top-level item in Appearance > Menus. Off is the normal mega menu with clean columns only. On adds a slim, tall image area on the right of the panel; each category can carry its own image and hovering that category crossfades the right image to it (caption and link included), while the menu columns stay clean with no images inside the items. Above/beside item images still work in standard dropdowns and the mobile drawer. On mobile the panel folds into the drawer accordion with stacked columns.
   - Vertical Categories Dropdown Menu (`Browse Categories`)
-  - Smart Responsive Call Button (displays full phone number on desktop, morphs into a clickable call icon on tablet/mobile)
+  - Smart Call Button with a Display choice per device layout: Only Icon (round call icon) or Icon with Number, set separately for desktop, tablet and mobile
   - Search Bar / Search Trigger
   - Social Icons Bar
   - Custom CTA Button
@@ -90,6 +90,15 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 6. Optional: open **AuraHF > Custom CSS & AI Prompt** to copy a ready made prompt describing your header or footer, and paste CSS from any AI assistant into the matching editor.
 
 ## Changelog
+
+### 0.0.37
+- Smart Call Button display is now your choice, not forced. Below Button Style in the element settings there is a new Display section with two options in the same style: Only Icon and Icon with Number. Because each device has its own layout, you set it per device: show the number on tablet, keep only the icon on desktop, or show the number on mobile too, exactly as you like.
+- Dropdown arrows stay on the item line. A submenu item that itself has a submenu (for example Interprovincial Moving under Services) used to show its arrow broken onto the next line at the left. The arrow now sits at the right end of the same line, vertically aligned with the text, the dropdown panel is wider so long names plus the arrow fit without wrapping, and grandchildren fly out beside their parent item. The same one-line rule applies on tablet, in the categories dropdown, and in the mobile drawer accordion; mega menu columns keep their clean heading and link layout.
+- Mobile menu drawer rows are fully tappable. The whole row now navigates, including the empty space on the right side, not only the item name text. Tapping anywhere on a row with a submenu expands that submenu in place, nested levels included; tapping the row again once it is open follows the parent page link, and the arrow toggles it open and closed. Rows are bordered rounded boxes with gaps, the panel takes only the space the menu needs and grows as dropdowns expand, up to the full available height with internal scrolling for long menus, matching the full-row clickability desktop dropdowns already had.
+- Mobile Menu Style setting in header Settings: choose how the mobile burger menu opens, off-canvas from the right (the previous behavior and the default), off-canvas from the left, a drawer sliding up from the bottom, a panel sliding down from under the header, or a popup panel below the header sized to its content with the page still visible underneath (long menus scroll inside the panel, same for slide-down). Every style keeps the close button, backdrop tap to close, submenu accordion, fully tappable rows, and body scroll lock while open.
+- Sticky header animation is smoother and a bit slower by default, with a new Animation Speed choice in Settings, Sticky header: Smooth (gentle drop-in), Normal, or Fast. Existing headers keep their chosen animation type and get the smoother timing automatically. Menu panels and dropdown expansion animate smoothly in every style, with no instant jumps.
+- Frontend editor Preview page dropdown is readable again: white text on the dark editor bar for the closed field and its options, with the same contrast fix for other top bar controls.
+- Nothing changes until you choose: existing and new call buttons keep the old default, icon with number on desktop and round icon only on tablet and mobile. Once you pick an option for a device, your choice sticks for that device. Solid, Outline and Soft styles apply to both display modes, and the icon-only button stays a clickable call link with the number as its accessible label.
 
 ### 0.0.36
 - Fixed the element chip hover buttons (duplicate / settings / delete) disappearing before they could be clicked. The floating bar sat a few pixels above its chip, so moving the cursor up to the buttons crossed a dead gap and the bar vanished. An invisible bridge now fills that gap, the bar stays open while the cursor is on the chip or the bar with a short hide delay for brief slips, and the three buttons have bigger click targets. Works the same in the builder and the frontend editor drawer; frontend header rendering is unchanged.
@@ -252,7 +261,7 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 - Initial public release.
 - Visual header builder: 3 rows (Top Bar, Main Header, Bottom Header), each with left, center and right zones, a Desktop / Mobile device toggle with a narrowed phone width canvas in mobile mode, and a round plus button in every zone corner that opens the element catalog as a popup grid.
 - **Generate Mobile Layout** button builds the mobile zones automatically from the desktop layout.
-- 16 elements: logo, main menu with mega menu support, categories dropdown, smart call button (full number on desktop, round call icon on smaller screens), search, socials, CTA button, mobile burger, Elementor block, **Spacer** (pixel width), **Divider**, **WooCommerce Cart** (live count badge and subtotal via cart fragments), **Wishlist**, **Compare**, **My Account**, and **Custom Text**.
+- 16 elements: logo, main menu with mega menu support, categories dropdown, smart call button (Only Icon or Icon with Number, your choice per device), search, socials, CTA button, mobile burger, Elementor block, **Spacer** (pixel width), **Divider**, **WooCommerce Cart** (live count badge and subtotal via cart fragments), **Wishlist**, **Compare**, **My Account**, and **Custom Text**.
 - Per-element style settings: text color, hover color, font size, icon size and spacing, stored per element instance.
 - Dynamic CSS generator emits per-instance rules from the saved layout, with mobile rules inside `@media (max-width: 1024px)`, attached to the frontend header stylesheet.
 - Header AI prompt includes the actual layout structure, the fixed class map, the breakpoints, the real generated dynamic CSS and the current custom CSS.

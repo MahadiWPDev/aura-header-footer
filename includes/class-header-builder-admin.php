@@ -389,6 +389,7 @@ class AuraHF_Header_Builder_Admin {
 				'boxed'          => false,
 				'full_width'     => false,
 				'dropdowns_dark' => false,
+				'mobile_menu_style' => 'right',
 			],
 			'rows'   => [
 				'top_bar'       => [

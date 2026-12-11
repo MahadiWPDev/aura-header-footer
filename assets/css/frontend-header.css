@@ -15,20 +15,22 @@
 }
 
 /* Sticky animation choices (Settings > Sticky header > Sticky animation). */
+/* Duration is the owner's Animation Speed choice (0.0.37); the
+   default Smooth timing is slower and gentler than the old drop-in. */
 .ahf-site-header.ahf-sticky-anim-slide.is-stuck {
-	animation: ahfSlideDown 0.25s ease;
+	animation: ahfSlideDown var(--ahf-sticky-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ahf-site-header.ahf-sticky-anim-fade.is-stuck {
-	animation: ahfFadeIn 0.35s ease;
+	animation: ahfFadeIn var(--ahf-sticky-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ahf-site-header.ahf-sticky-anim-shrink .ahf-main-header {
-	transition: min-height 0.3s ease, background-color 0.3s ease;
+	transition: min-height var(--ahf-sticky-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1), background-color var(--ahf-sticky-duration, 0.55s) ease;
 }
 
 .ahf-site-header.ahf-sticky-anim-smart.is-stuck {
-	transition: transform 0.3s ease;
+	transition: transform var(--ahf-sticky-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ahf-site-header.ahf-sticky-anim-smart.is-stuck.is-hidden {
@@ -396,7 +398,10 @@
 	color: var(--ahf-row-accent, #2563eb);
 }
 
-/* Smart Responsive Call Button (Desktop Full Number -> Tablet/Mobile Icon-Only) */
+/* Smart Call Button. Display is the owner's choice per device layout
+   (0.0.37): .ahf-call-icon-only is the round icon button,
+   .ahf-call-with-number shows icon plus number. Unset keeps the old
+   default, number on desktop and icon only on tablet/mobile. */
 .ahf-call-btn {
 	display: inline-flex;
 	align-items: center;
@@ -419,6 +424,19 @@
 	color: var(--ahf-row-accent, #2563eb);
 }
 
+.ahf-call-btn.ahf-btn-soft {
+	background-color: rgba(56, 189, 248, 0.16);
+	border-color: transparent;
+	color: var(--ahf-row-accent, #38bdf8);
+}
+
+.ahf-call-btn.ahf-call-icon-only {
+	width: 38px;
+	height: 38px;
+	padding: 0;
+	border-radius: 50%;
+}
+
 .ahf-call-btn:hover {
 	opacity: 0.92;
 	transform: translateY(-1px);
@@ -430,11 +448,14 @@
 	justify-content: center;
 }
 
+/* The standalone Elementor Smart Call Button widget has no display
+   setting, so it keeps the old auto-morph at small widths. Header call
+   buttons always carry an explicit display class and are unaffected. */
 @media (max-width: 1024px) {
-	.ahf-call-text {
+	.ahf-call-btn:not(.ahf-call-with-number):not(.ahf-call-icon-only) .ahf-call-text {
 		display: none !important;
 	}
-	.ahf-call-btn {
+	.ahf-call-btn:not(.ahf-call-with-number):not(.ahf-call-icon-only) {
 		width: 38px;
 		height: 38px;
 		padding: 0;
@@ -786,7 +807,7 @@
 	overflow-y: auto;
 	box-shadow: -12px 0 32px rgba(15, 23, 42, 0.16);
 	transform: translateX(100%);
-	transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+	transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ahf-mobile-drawer.is-open {
@@ -1454,5 +1475,348 @@
 @media (min-width: 768px) and (max-width: 1024px) {
 	.ahf-device-tablet .ahf-nav-menu > li.ahf-has-mega-menu > ul.sub-menu {
 		display: none;
+	}
+}
+
+/* Dropdown arrow stays on the item line (0.0.37). A submenu item
+   that itself has a submenu used to show its caret broken onto the
+   next line at the left, because the dropdown link was a full-width
+   block and the toggle button flowed after it. The row is now a
+   flex line: the link takes the free space and the arrow sits at
+   the right end of the same line, vertically centered. Panels also
+   get more width so long names plus the arrow fit on one line. */
+@media (min-width: 1025px) {
+	.ahf-nav-menu ul.sub-menu {
+		width: max-content;
+		min-width: 280px;
+		max-width: min(360px, 92vw);
+	}
+
+	.ahf-nav-menu ul.sub-menu li {
+		position: relative;
+	}
+
+	.ahf-nav-menu ul.sub-menu li .ahf-link-row {
+		display: flex;
+		align-items: center;
+	}
+
+	.ahf-nav-menu ul.sub-menu li .ahf-link-row > a {
+		flex: 1 1 auto;
+		width: auto;
+		min-width: 0;
+	}
+
+	#ahf-site-header .ahf-nav-menu ul.sub-menu .ahf-submenu-toggle {
+		flex: 0 0 auto;
+		margin-right: 8px;
+	}
+
+	/* The nested panel flies out to the side, so its caret points
+	   right instead of down. */
+	#ahf-site-header .ahf-nav-menu ul.sub-menu .ahf-submenu-toggle svg {
+		transform: rotate(-90deg);
+	}
+
+	.ahf-nav-menu ul.sub-menu li:hover > .ahf-link-row,
+	.ahf-nav-menu ul.sub-menu li:focus-within > .ahf-link-row {
+		background: #eef4ff;
+	}
+
+	.ahf-nav-menu ul.sub-menu li:hover > .ahf-link-row > a {
+		color: var(--ahf-row-accent, #2563eb);
+	}
+
+	/* Grandchildren fly out beside their parent item. */
+	.ahf-nav-menu ul.sub-menu ul.sub-menu {
+		top: -7px;
+		left: 100%;
+	}
+
+	.ahf-nav-menu ul.sub-menu li:hover > ul.sub-menu,
+	.ahf-nav-menu ul.sub-menu li:focus-within > ul.sub-menu,
+	.ahf-nav-menu ul.sub-menu li.is-submenu-open > ul.sub-menu {
+		opacity: 1;
+		visibility: visible;
+		transform: translateY(0);
+	}
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+	.ahf-device-tablet .ahf-nav-menu ul.sub-menu {
+		width: max-content;
+		min-width: 270px;
+		max-width: min(340px, 92vw);
+	}
+
+	.ahf-device-tablet .ahf-nav-menu ul.sub-menu li {
+		position: relative;
+	}
+
+	.ahf-device-tablet .ahf-nav-menu ul.sub-menu li .ahf-link-row {
+		display: flex;
+		align-items: center;
+	}
+
+	.ahf-device-tablet .ahf-nav-menu ul.sub-menu li .ahf-link-row > a {
+		flex: 1 1 auto;
+		width: auto;
+		min-width: 0;
+	}
+
+	#ahf-site-header .ahf-device-tablet .ahf-nav-menu ul.sub-menu .ahf-submenu-toggle {
+		flex: 0 0 auto;
+		margin-right: 8px;
+	}
+
+	#ahf-site-header .ahf-device-tablet .ahf-nav-menu ul.sub-menu .ahf-submenu-toggle svg {
+		transform: rotate(-90deg);
+	}
+
+	.ahf-device-tablet .ahf-nav-menu ul.sub-menu li:hover > .ahf-link-row,
+	.ahf-device-tablet .ahf-nav-menu ul.sub-menu li:focus-within > .ahf-link-row {
+		background: #eef4ff;
+	}
+
+	.ahf-device-tablet .ahf-nav-menu ul.sub-menu li:hover > .ahf-link-row > a {
+		color: var(--ahf-row-accent, #2563eb);
+	}
+
+	.ahf-device-tablet .ahf-nav-menu ul.sub-menu ul.sub-menu {
+		top: -7px;
+		left: 100%;
+	}
+
+	.ahf-device-tablet .ahf-nav-menu ul.sub-menu li:hover > ul.sub-menu,
+	.ahf-device-tablet .ahf-nav-menu ul.sub-menu li:focus-within > ul.sub-menu,
+	.ahf-device-tablet .ahf-nav-menu ul.sub-menu li.is-submenu-open > ul.sub-menu {
+		opacity: 1;
+		visibility: visible;
+		transform: translateY(0);
+	}
+}
+
+/* Categories dropdown rows follow the same one-line rule. */
+.ahf-categories-dropdown {
+	width: max-content;
+	min-width: 280px;
+	max-width: min(360px, 92vw);
+}
+
+.ahf-cat-list > li > .ahf-link-row {
+	display: flex;
+	align-items: center;
+}
+
+.ahf-cat-list > li > .ahf-link-row > a {
+	flex: 1 1 auto;
+	width: auto;
+	min-width: 0;
+}
+
+#ahf-site-header .ahf-cat-list .ahf-submenu-toggle {
+	flex: 0 0 auto;
+	margin-right: 8px;
+}
+
+.ahf-cat-list > li:hover > .ahf-link-row {
+	background: #eef4ff;
+}
+
+/* Mobile drawer rows are fully tappable (0.0.37): the link fills
+   the whole row, so tapping the empty space on the right navigates
+   too, not only tapping the item name. Items with a submenu keep
+   the arrow as the expand toggle at the right of the same line. */
+.ahf-mobile-nav-list .ahf-link-row {
+	align-items: stretch;
+}
+
+.ahf-mobile-nav-list .ahf-link-row > a {
+	flex: 1 1 auto;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+}
+
+.ahf-mobile-nav-list ul.sub-menu li a {
+	width: auto;
+}
+
+#ahf-site-header .ahf-mobile-nav-list .ahf-submenu-toggle {
+	flex: 0 0 auto;
+	align-self: center;
+	min-width: 40px;
+	min-height: 40px;
+}
+
+/* Mega menu columns carry no carets; long names wrap inside their
+   column instead of stretching the panel. */
+.ahf-mega-column {
+	min-width: 0;
+}
+
+.ahf-mega-column-heading,
+.ahf-mega-column-link {
+	overflow-wrap: break-word;
+}
+
+/* Mobile Menu Style (0.0.37): how the burger menu opens. The base
+   .ahf-mobile-drawer rule is the historical off-canvas from the
+   right; these variants only move the resting position and the
+   slide direction. Open state, close button, backdrop, accordion
+   and scroll lock are shared by every style. */
+.ahf-mobile-drawer.ahf-drawer-left {
+	right: auto;
+	left: 0;
+	transform: translateX(-100%);
+	box-shadow: 12px 0 32px rgba(15, 23, 42, 0.16);
+}
+
+.ahf-mobile-drawer.ahf-drawer-bottom {
+	top: auto;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	width: auto;
+	max-width: none;
+	height: auto;
+	max-height: 85vh;
+	border-radius: 16px 16px 0 0;
+	transform: translateY(100%);
+	box-shadow: 0 -12px 32px rgba(15, 23, 42, 0.16);
+}
+
+/* Popup style: a contained panel below the header, sized to its
+   content like MTS. The header stays visible above it and the page
+   remains visible below it; long menus scroll inside the panel.
+   The script sets its top to just under the header when opening. */
+.ahf-mobile-drawer.ahf-drawer-popup {
+	top: 0;
+	left: 12px;
+	right: 12px;
+	width: auto;
+	max-width: none;
+	height: auto;
+	max-height: 80vh;
+	max-height: 80dvh;
+	border-radius: 16px;
+	transform: translateY(10px) scale(0.98);
+	opacity: 0;
+	visibility: hidden;
+	transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
+	box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22);
+}
+
+.ahf-mobile-drawer.ahf-drawer-left.is-open,
+.ahf-mobile-drawer.ahf-drawer-bottom.is-open {
+	transform: translate(0, 0);
+}
+
+.ahf-mobile-drawer.ahf-drawer-popup.is-open {
+	transform: translateY(0) scale(1);
+	opacity: 1;
+	visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ahf-mobile-drawer {
+		transition: none;
+	}
+}
+
+/* Slide-down style: panel drops from under the header. The script
+   sets its top to the header's bottom edge when opening. */
+.ahf-mobile-drawer.ahf-drawer-dropdown {
+	top: 0;
+	left: 0;
+	right: 0;
+	width: auto;
+	max-width: none;
+	height: auto;
+	max-height: 80vh;
+	max-height: 80dvh;
+	border-radius: 0 0 16px 16px;
+	transform: translateY(-110%);
+	visibility: hidden;
+	transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.3s;
+	box-shadow: 0 18px 32px rgba(15, 23, 42, 0.16);
+}
+
+.ahf-mobile-drawer.ahf-drawer-dropdown.is-open {
+	transform: translateY(0);
+	visibility: visible;
+}
+
+/* Mobile menu rows as bordered rounded boxes with gaps (0.0.37,
+   MTS style). Colors stay theme friendly: light borders on the
+   white panel, soft light borders on the dark scheme. */
+.ahf-mobile-nav-list > li {
+	border: 1px solid #e2e8f0;
+	border-radius: 10px;
+	margin-bottom: 8px;
+	padding: 0 6px 0 14px;
+}
+
+.ahf-mobile-nav-list ul.sub-menu {
+	padding: 2px 2px 10px 10px;
+}
+
+.ahf-mobile-nav-list ul.sub-menu li {
+	border: 1px solid rgba(15, 23, 42, 0.08);
+	border-radius: 8px;
+	margin-bottom: 6px;
+	padding: 0 4px 0 10px;
+}
+
+.ahf-mobile-nav-list ul.sub-menu li:last-child {
+	margin-bottom: 2px;
+}
+
+.ahf-mobile-nav-list ul.sub-menu li a {
+	padding-left: 2px;
+}
+
+.ahf-dropdowns-dark .ahf-mobile-nav-list > li {
+	border-color: rgba(248, 250, 252, 0.18);
+}
+
+.ahf-dropdowns-dark .ahf-mobile-nav-list ul.sub-menu li {
+	border-color: rgba(248, 250, 252, 0.12);
+}
+
+/* Drawer submenu expansion animates open and closed instead of
+   jumping (0.0.37). Scoped to drawer widths so the desktop Smart
+   Menu widget list keeps its normal dropdown behavior. */
+@media (max-width: 1024px) {
+	.ahf-mobile-drawer .ahf-mobile-nav-list ul.sub-menu,
+	.ahf-mobile-drawer .ahf-mobile-nav-list .ahf-mega-menu-panel {
+		display: block;
+		max-height: 0;
+		overflow: hidden;
+		opacity: 0;
+		visibility: hidden;
+		padding-top: 0;
+		padding-bottom: 0;
+		transition: max-height 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, padding 0.38s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.38s;
+	}
+
+	.ahf-mobile-drawer .ahf-mobile-nav-list li.is-submenu-open > ul.sub-menu,
+	.ahf-mobile-drawer .ahf-mobile-nav-list li.is-submenu-open > .ahf-mega-menu-panel {
+		max-height: 1200px;
+		opacity: 1;
+		visibility: visible;
+		padding-top: 6px;
+		padding-bottom: 12px;
+	}
+
+	.ahf-mobile-drawer .ahf-mobile-nav-list > li > .ahf-mega-panel-columns {
+		display: block;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ahf-mobile-drawer .ahf-mobile-nav-list ul.sub-menu,
+		.ahf-mobile-drawer .ahf-mobile-nav-list .ahf-mega-menu-panel {
+			transition: none;
+		}
 	}
 }

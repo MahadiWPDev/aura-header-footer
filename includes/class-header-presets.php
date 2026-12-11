@@ -296,11 +296,12 @@ class AuraHF_Header_Presets {
 				break;
 
 			case 'double_menu':
-				$call = function ( $suffix ) {
+				$call = function ( $suffix, $display = 'icon' ) {
 					return self::el( 'el_preset_call_' . $suffix, 'call_button', [
 						'label'        => 'Call Us',
 						'phone'        => '+1 (800) 555-0199',
 						'button_style' => 'outline',
+						'call_display' => $display,
 					] );
 				};
 				$devices = [
@@ -310,7 +311,7 @@ class AuraHF_Header_Presets {
 							[],
 							[ $socials( 'd' ) ] ),
 						'main_header'   => $white_main( 84, [ $logo( 'd', 170 ) ], [], [
-							$call( 'd' ),
+							$call( 'd', 'icon_number' ),
 							self::el( 'el_preset_cta_d', 'cta_button', [ 'label' => 'Get Started', 'url' => '#contact', 'button_style' => 'solid' ] ),
 						] ),
 						'bottom_header' => self::row( true, 52, '#0f172a', '#f8fafc', '#38bdf8', '#1e293b', [], [ $main_menu( 'd' ) ], [] ),

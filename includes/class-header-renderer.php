@@ -93,11 +93,20 @@ class AuraHF_Header_Renderer {
 		if ( ! empty( $general['dropdowns_dark'] ) ) {
 			$general_class .= ' ahf-dropdowns-dark';
 		}
+		$menu_style = in_array( $general['mobile_menu_style'] ?? '', [ 'right', 'left', 'bottom', 'dropdown', 'popup' ], true )
+			? $general['mobile_menu_style']
+			: 'right';
+		$general_class .= ' ahf-menu-style-' . $menu_style;
 
+		$sticky_durations = [ 'smooth' => '0.55s', 'normal' => '0.38s', 'fast' => '0.22s' ];
+		$sticky_speed     = in_array( $sticky['animation_speed'] ?? '', [ 'smooth', 'normal', 'fast' ], true )
+			? $sticky['animation_speed']
+			: 'smooth';
 		$sticky_vars = sprintf(
-			'--ahf-sticky-bg:%s;--ahf-sticky-height:%dpx;',
+			'--ahf-sticky-bg:%s;--ahf-sticky-height:%dpx;--ahf-sticky-duration:%s;',
 			esc_attr( $sticky['bg_color'] ?? '#ffffff' ),
-			absint( $sticky['height'] ?? 68 )
+			absint( $sticky['height'] ?? 68 ),
+			$sticky_durations[ $sticky_speed ]
 		);
 		?>
 		<header id="ahf-site-header" class="ahf-site-header ahf-visual-header<?php echo esc_attr( $sticky_class . $blur_class . $general_class ); ?>" style="<?php echo esc_attr( $sticky_vars ); ?>" role="banner">
@@ -143,7 +152,7 @@ class AuraHF_Header_Renderer {
 									<?php
 									$elements = $row['layout'][ $zone ] ?? [];
 									foreach ( $elements as $element ) {
-										self::render_element( $element, $device );
+										self::render_element( $element, $device, $menu_style );
 									}
 									?>
 								</div>
@@ -186,7 +195,7 @@ class AuraHF_Header_Renderer {
 		return [ $classes, $vars ];
 	}
 
-	private static function render_element( $element, $device = 'desktop' ) {
+	private static function render_element( $element, $device = 'desktop', $menu_style = 'right' ) {
 		$type     = $element['type'] ?? '';
 		$settings = $element['settings'] ?? [];
 
@@ -264,12 +273,20 @@ class AuraHF_Header_Renderer {
 				$phone     = ! empty( $settings['phone'] ) ? $settings['phone'] : '+1 (800) 555-0199';
 				$tel_href  = 'tel:' . preg_replace( '/[^0-9+]/', '', $phone );
 				$btn_style = $settings['button_style'] ?? 'solid';
+				// Owner's display choice for this device layout (0.0.37).
+				// Unset keeps the old auto behaviour: number on desktop,
+				// round icon only on tablet and mobile.
+				$call_display = $settings['call_display'] ?? '';
+				if ( ! in_array( $call_display, [ 'icon', 'icon_number' ], true ) ) {
+					$call_display = ( 'desktop' === $device ) ? 'icon_number' : 'icon';
+				}
+				$icon_only = ( 'icon' === $call_display );
 				?>
-				<a href="<?php echo esc_attr( $tel_href ); ?>" class="ahf-element ahf-call-btn ahf-btn-<?php echo esc_attr( $btn_style . $instance_class ); ?>" aria-label="<?php echo esc_attr( sprintf( 'Call %s', $phone ) ); ?>">
+				<a href="<?php echo esc_attr( $tel_href ); ?>" class="ahf-element ahf-call-btn ahf-btn-<?php echo esc_attr( $btn_style ); ?> <?php echo $icon_only ? 'ahf-call-icon-only' : 'ahf-call-with-number'; ?><?php echo esc_attr( $instance_class ); ?>" aria-label="<?php echo esc_attr( sprintf( 'Call %s', $phone ) ); ?>">
 					<span class="ahf-call-icon" aria-hidden="true">
 						<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
 					</span>
-					<span class="ahf-call-text"><?php echo esc_html( $phone ); ?></span>
+					<?php if ( ! $icon_only ) : ?><span class="ahf-call-text"><?php echo esc_html( $phone ); ?></span><?php endif; ?>
 				</a>
 				<?php
 				break;
@@ -356,7 +373,7 @@ class AuraHF_Header_Renderer {
 						<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
 					</button>
 					<div class="ahf-drawer-overlay" data-drawer="<?php echo esc_attr( $drawer_id ); ?>"></div>
-					<div id="<?php echo esc_attr( $drawer_id ); ?>" class="ahf-mobile-drawer">
+					<div id="<?php echo esc_attr( $drawer_id ); ?>" class="ahf-mobile-drawer ahf-drawer-<?php echo esc_attr( $menu_style ); ?>">
 						<div class="ahf-drawer-header">
 							<span class="ahf-drawer-title"><?php esc_html_e( 'Menu', 'aura-hf' ); ?></span>
 							<button type="button" class="ahf-drawer-close" aria-label="<?php esc_attr_e( 'Close Menu', 'aura-hf' ); ?>">

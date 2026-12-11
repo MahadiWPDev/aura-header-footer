@@ -107,12 +107,22 @@ class AuraHF_Security {
 				'animation' => in_array( $raw_config['sticky']['animation'] ?? '', [ 'slide', 'smart', 'shrink', 'fade' ], true )
 					? $raw_config['sticky']['animation']
 					: 'slide',
+				// Sticky animation speed (0.0.37). Smooth is the slower,
+				// gentler default existing headers get automatically.
+				'animation_speed' => in_array( $raw_config['sticky']['animation_speed'] ?? '', [ 'smooth', 'normal', 'fast' ], true )
+					? $raw_config['sticky']['animation_speed']
+					: 'smooth',
 			],
 			'general' => [
 				'overlap'        => ! empty( $raw_config['general']['overlap'] ),
 				'boxed'          => ! empty( $raw_config['general']['boxed'] ),
 				'full_width'     => ! empty( $raw_config['general']['full_width'] ),
 				'dropdowns_dark' => ! empty( $raw_config['general']['dropdowns_dark'] ),
+				// Mobile burger menu open style (0.0.37). Default keeps
+				// the historical off-canvas drawer from the right.
+				'mobile_menu_style' => in_array( $raw_config['general']['mobile_menu_style'] ?? '', [ 'right', 'left', 'bottom', 'dropdown', 'popup' ], true )
+					? $raw_config['general']['mobile_menu_style']
+					: 'right',
 			],
 			'rows'   => [],
 		];
@@ -242,6 +252,10 @@ class AuraHF_Security {
 				'template_id'   => absint( $settings['template_id'] ?? 0 ),
 				'hover_style'   => in_array( $settings['hover_style'] ?? 'underline', [ 'underline', 'pill', 'none' ], true ) ? ( $settings['hover_style'] ?? 'underline' ) : 'underline',
 				'button_style'  => in_array( $settings['button_style'] ?? 'solid', [ 'solid', 'outline', 'soft' ], true ) ? ( $settings['button_style'] ?? 'solid' ) : 'solid',
+				// Smart Call Button display. Empty means the owner has not
+				// chosen yet, so the renderer keeps the old default:
+				// icon with number on desktop, only icon on tablet/mobile.
+				'call_display'  => in_array( $settings['call_display'] ?? '', [ 'icon', 'icon_number' ], true ) ? $settings['call_display'] : '',
 				'facebook_url'  => esc_url_raw( $settings['facebook_url'] ?? '' ),
 				'instagram_url' => esc_url_raw( $settings['instagram_url'] ?? '' ),
 				'youtube_url'   => esc_url_raw( $settings['youtube_url'] ?? '' ),
