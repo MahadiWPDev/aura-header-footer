@@ -1986,3 +1986,33 @@
 	background: #dc2626;
 	color: #ffffff;
 }
+
+/* ===== 0.0.29: per-device layouts =====
+   Desktop, tablet and mobile each edit their own real layout, so
+   the center zone is a normal editable zone on every device. The
+   tablet and mobile canvases stay narrowed to device width, with
+   all three zones side by side. */
+.ahf-canvas-tablet .ahf-zones-grid {
+	grid-template-columns: 1fr 1.2fr 1fr;
+}
+
+.ahf-canvas-tablet .ahf-zone-center-box,
+.ahf-canvas-narrow .ahf-zone-center-box {
+	display: block;
+}
+
+.ahf-canvas-narrow .ahf-zones-grid {
+	grid-template-columns: 1fr 1.2fr 1fr;
+}
+
+.ahf-device-note .ahf-action-btn {
+	margin-left: 8px;
+	vertical-align: middle;
+}
+
+/* Three zones share the narrow mobile canvas, so chips shrink a
+   little there to keep sitting side by side instead of stacking. */
+.ahf-canvas-narrow .ahf-el-chip {
+	width: 40px;
+	height: 40px;
+}

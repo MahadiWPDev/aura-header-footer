@@ -5,9 +5,11 @@
  * Method: the builder stores a tree of rows, zones and element instances.
  * Every rendered element carries a unique instance class (.ahf-el-{id}), so
  * this generator can emit precise rules for each instance from its saved
- * settings. There is one single layout for all devices; the only rules
- * that need the @media (max-width: 1024px) block are the per-logo mobile
- * widths, because the same logo instance serves both breakpoints.
+ * settings. Since 0.0.29 every device has its own layout, and the
+ * same element id can exist in all three, so every rule is scoped to
+ * its device variant (.ahf-device-desktop, .ahf-device-tablet,
+ * .ahf-device-mobile). That keeps a mobile-only style change from
+ * leaking into the desktop header.
  *
  * @package AuraHF
  */
@@ -29,98 +31,70 @@ class AuraHF_Dynamic_CSS {
 			$config = AuraHF_Header_Builder_Admin::get_config();
 		}
 
-		$rows = $config['rows'] ?? [];
-		if ( empty( $rows ) || ! is_array( $rows ) ) {
+		$config = AuraHF_Header_Builder_Admin::migrate_config( $config );
+		$devices = $config['devices'] ?? [];
+		if ( empty( $devices ) || ! is_array( $devices ) ) {
 			return '';
 		}
 
-		$rules        = [];
-		$mobile_rules = [];
+		$rules = [];
 
-		foreach ( [ 'top_bar', 'main_header', 'bottom_header' ] as $row_key ) {
-			$row = $rows[ $row_key ] ?? null;
-			if ( empty( $row ) || empty( $row['enabled'] ) || empty( $row['layout'] ) ) {
-				continue;
-			}
-
-			foreach ( [ 'left', 'center', 'right' ] as $zone ) {
-				$elements = $row['layout'][ $zone ] ?? [];
-				if ( ! is_array( $elements ) ) {
+		foreach ( AuraHF_Header_Builder_Admin::device_keys() as $device ) {
+			$rows = $devices[ $device ]['rows'] ?? [];
+			foreach ( [ 'top_bar', 'main_header', 'bottom_header' ] as $row_key ) {
+				$row = $rows[ $row_key ] ?? null;
+				if ( empty( $row ) || empty( $row['enabled'] ) || empty( $row['layout'] ) ) {
 					continue;
 				}
-				foreach ( $elements as $element ) {
-					$rule = self::element_rule( $element );
-					if ( '' !== $rule ) {
-						$rules[] = $rule;
+
+				foreach ( [ 'left', 'center', 'right' ] as $zone ) {
+					$elements = $row['layout'][ $zone ] ?? [];
+					if ( ! is_array( $elements ) ) {
+						continue;
 					}
-					$mobile_rule = self::logo_mobile_rule( $element );
-					if ( '' !== $mobile_rule ) {
-						$mobile_rules[] = $mobile_rule;
+					foreach ( $elements as $element ) {
+						$rule = self::element_rule( $element, $device );
+						if ( '' !== $rule ) {
+							$rules[] = $rule;
+						}
 					}
 				}
 			}
 		}
 
-		if ( empty( $rules ) && empty( $mobile_rules ) ) {
+		if ( empty( $rules ) ) {
 			return '';
 		}
 
 		$css = "/* AuraHF dynamic CSS: generated from the saved Header Builder layout. */\n";
 		$css .= implode( "\n", $rules );
 
-		if ( ! empty( $mobile_rules ) ) {
-			$css .= "\n@media (max-width: 1024px) {\n" . implode( "\n", $mobile_rules ) . "\n}";
-		}
-
 		return $css;
-	}
-
-	/**
-	 * Mobile width rule for a logo instance, or empty string.
-	 *
-	 * The same logo element is rendered at every breakpoint, so its
-	 * smaller mobile width can only be applied inside the media block.
-	 *
-	 * @param array $element Element array with id, type and settings.
-	 * @return string CSS rule or empty string.
-	 */
-	private static function logo_mobile_rule( $element ) {
-		if ( ! is_array( $element ) || empty( $element['id'] ) || ( $element['type'] ?? '' ) !== 'logo' ) {
-			return '';
-		}
-
-		$settings     = is_array( $element['settings'] ?? null ) ? $element['settings'] : [];
-		$mobile_width = absint( $settings['mobile_width'] ?? 0 );
-		if ( $mobile_width <= 0 ) {
-			return '';
-		}
-		$mobile_width = max( 36, min( 260, $mobile_width ) );
-
-		return '.ahf-el-' . sanitize_key( $element['id'] ) . ' img { max-width: ' . $mobile_width . 'px; }';
 	}
 
 	/**
 	 * Build the CSS rule(s) for one element instance.
 	 *
-	 * @param array $element Element array with id, type and settings.
+	 * @param array  $element Element array with id, type and settings.
+	 * @param string $device  Device variant the element belongs to.
 	 * @return string One combined rule block, or empty string.
 	 */
-	private static function element_rule( $element ) {
+	private static function element_rule( $element, $device = 'desktop' ) {
 		if ( ! is_array( $element ) || empty( $element['id'] ) || empty( $element['type'] ) ) {
 			return '';
 		}
 
 		$settings = is_array( $element['settings'] ?? null ) ? $element['settings'] : [];
 		$type     = sanitize_key( $element['type'] );
-		$selector = '.ahf-el-' . sanitize_key( $element['id'] );
+		$selector = '.ahf-device-' . sanitize_key( $device ) . ' .ahf-el-' . sanitize_key( $element['id'] );
 
 		$declarations = [];
 		$link_color   = '';
 		$hover_color  = '';
 
-		// Spacer: fixed pixel width from the instance settings. The
-		// single layout serves every device, so one width applies at
-		// all breakpoints and no per-device width field exists.
+		// Spacer: fixed pixel width from the instance settings. Each
+		// device has its own spacer element, so the width is set per
+		// device in that device's layout.
 		if ( 'spacer' === $type ) {
 			$width = absint( $settings['width'] ?? 24 );
 			$width = max( 0, min( 200, $width ) );

@@ -76,26 +76,34 @@ class AuraHF_AI_Prompt {
 		$lines[] = '- Builder mode: ' . ( $config['mode'] ?? 'visual' );
 		$lines[] = '- Sticky main header: ' . ( ! empty( $config['sticky']['enabled'] ) ? 'enabled' : 'disabled' );
 
-		foreach ( $row_names as $row_key => $row_label ) {
-			$row = $config['rows'][ $row_key ] ?? null;
-			if ( empty( $row ) || empty( $row['enabled'] ) ) {
-				$lines[] = '- Row "' . $row_label . '": disabled';
-				continue;
-			}
-
-			$lines[] = '- Row "' . $row_label . '": height ' . absint( $row['height'] ?? 70 ) . 'px, background ' . ( $row['bg_color'] ?? '#ffffff' ) . ', text ' . ( $row['text_color'] ?? '#0f172a' ) . ', accent ' . ( $row['accent_color'] ?? '#2563eb' );
-
-			foreach ( [ 'left', 'center', 'right' ] as $zone ) {
-				$items = $row['layout'][ $zone ] ?? [];
-				if ( empty( $items ) || ! is_array( $items ) ) {
+		$device_names = [
+			'desktop' => 'Desktop (1025px and above)',
+			'tablet'  => 'Tablet (768px to 1024px)',
+			'mobile'  => 'Mobile (767px and below)',
+		];
+		foreach ( $device_names as $device => $device_label ) {
+			$lines[] = '- Device layout: ' . $device_label . ' (wrapper class .ahf-device-' . $device . ')';
+			foreach ( $row_names as $row_key => $row_label ) {
+				$row = $config['devices'][ $device ]['rows'][ $row_key ] ?? null;
+				if ( empty( $row ) || empty( $row['enabled'] ) ) {
+					$lines[] = '  - Row "' . $row_label . '": disabled on this device';
 					continue;
 				}
-				$placed = [];
-				foreach ( $items as $item ) {
-					$type     = $item['type'] ?? '';
-					$placed[] = ( $names[ $type ] ?? $type ) . ' (instance class .ahf-el-' . sanitize_key( $item['id'] ?? '' ) . ')';
+
+				$lines[] = '  - Row "' . $row_label . '": height ' . absint( $row['height'] ?? 70 ) . 'px, background ' . ( $row['bg_color'] ?? '#ffffff' ) . ', text ' . ( $row['text_color'] ?? '#0f172a' ) . ', accent ' . ( $row['accent_color'] ?? '#2563eb' );
+
+				foreach ( [ 'left', 'center', 'right' ] as $zone ) {
+					$items = $row['layout'][ $zone ] ?? [];
+					if ( empty( $items ) || ! is_array( $items ) ) {
+						continue;
+					}
+					$placed = [];
+					foreach ( $items as $item ) {
+						$type     = $item['type'] ?? '';
+						$placed[] = ( $names[ $type ] ?? $type ) . ' (instance class .ahf-el-' . sanitize_key( $item['id'] ?? '' ) . ')';
+					}
+					$lines[] = '    - ' . ucfirst( $zone ) . ' zone: ' . implode( ', ', $placed );
 				}
-				$lines[] = '  - ' . ucfirst( $zone ) . ' zone: ' . implode( ', ', $placed );
 			}
 		}
 
@@ -137,9 +145,8 @@ class AuraHF_AI_Prompt {
 			. "- Mobile Hamburger Button: `.ahf-mobile-toggle`\n"
 			. "- Mobile Off-Canvas Drawer: `.ahf-mobile-drawer`\n\n"
 			. "### Responsive Breakpoints:\n"
-			. "- One single layout serves every device. Above 1024px all three zones of each row are shown side by side.\n"
-			. "- At or below 1024px (`@media (max-width: 1024px)`) the center zone (`.ahf-zone-center`) is hidden, the mobile hamburger (`.ahf-mobile-toggle`) appears, the logo switches to its mobile width, and the smart call button shrinks to a round icon. The left and right zones stay visible.\n"
-			. "- Small mobile adjustments may use `@media (max-width: 767px)`.\n\n"
+			. "- Desktop, tablet and mobile each have their own separate layout and settings. All three are in the page, wrapped in `.ahf-device-desktop`, `.ahf-device-tablet` and `.ahf-device-mobile`, and CSS shows exactly one per breakpoint: desktop at 1025px and above, tablet between 768px and 1024px, mobile at 767px and below. Scope a rule with the device wrapper class when it must affect only one device, because the same instance class can exist in all three.\n"
+			. "- At or below 1024px (`@media (max-width: 1024px)`) the mobile hamburger (`.ahf-mobile-toggle`) appears and the smart call button shrinks to a round icon.\n\n"
 			. "### The Actual CSS This Plugin Generates For My Current Header (edit this real code, do not invent selectors):\n"
 			. "```css\n" . ( '' !== trim( $dynamic_css ) ? $dynamic_css : '/* No per-element dynamic CSS is generated for the current layout. */' ) . "\n```\n\n"
 			. "### My Current Custom CSS (already active on the site):\n"

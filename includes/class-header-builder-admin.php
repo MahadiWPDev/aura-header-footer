@@ -366,7 +366,7 @@ class AuraHF_Header_Builder_Admin {
 			$custom_logo = wp_get_attachment_image_url( $logo_id, 'full' ) ?: '';
 		}
 
-		return [
+		$config = [
 			'mode'   => 'visual',
 			'sticky' => [
 				'enabled'   => true,
@@ -443,9 +443,10 @@ class AuraHF_Header_Builder_Admin {
 								],
 							],
 							[
-								// The hamburger only appears on mobile (frontend
-								// CSS hides it above 1024px), so it safely lives
-								// in the same single layout as everything else.
+								// The hamburger only appears at tablet and
+								// mobile widths (frontend CSS hides it above
+								// 1024px), so it can sit in the desktop layout
+								// too and still only show where it belongs.
 								'id'       => 'el_main_burger',
 								'type'     => 'mobile_burger',
 								'settings' => [
@@ -511,6 +512,13 @@ class AuraHF_Header_Builder_Admin {
 				],
 			],
 		];
+
+		// A new header starts fully populated on all three devices
+		// (0.0.29): the layout above becomes the desktop layout, and
+		// tablet and mobile start from it exactly the way a migrated
+		// header does. From then on each device is edited separately.
+		$config['devices'] = self::build_devices_from_rows( $config['rows'] );
+		return $config;
 	}
 
 	public static function get_config() {
@@ -518,21 +526,131 @@ class AuraHF_Header_Builder_Admin {
 	}
 
 	/**
-	 * Convert a pre-0.0.02 config (separate desktop and mobile layouts)
-	 * to the single-layout shape. The desktop layout becomes the one
-	 * layout. A hamburger that only existed in the old mobile layout is
-	 * carried into the same row and zone of the single layout, because
-	 * the hamburger is device aware by itself (hidden above 1024px,
-	 * shown at and below it), so no mobile menu is lost in the move.
+	 * The three device layouts every header carries since 0.0.29.
+	 * Desktop applies at 1025px and above, tablet between 768px and
+	 * 1024px, mobile at 767px and below.
 	 *
-	 * @param array $config Saved configuration in either shape.
-	 * @return array Configuration in the single-layout shape.
+	 * @return string[]
 	 */
-	private static function migrate_config( $config ) {
+	public static function device_keys() {
+		return [ 'desktop', 'tablet', 'mobile' ];
+	}
+
+	/**
+	 * Build the three device layouts from one single-layout row set.
+	 *
+	 * This is both the migration path for headers saved before 0.0.29
+	 * and the starting point of a brand new header, so building once
+	 * populates all three devices. Desktop keeps the layout exactly as
+	 * it was. Tablet and mobile start from the left and right zones
+	 * only, because that is what the single layout rendered at 1024px
+	 * and below (the center zone was hidden there), so an existing
+	 * site looks the same after the update as before it. The old
+	 * per-row switches fold into the device copies: "hide on desktop"
+	 * disables the desktop copy of the row, "hide on mobile" disables
+	 * the tablet and mobile copies, the mobile row height becomes the
+	 * tablet and mobile row height, and a logo's mobile width becomes
+	 * the logo width of its tablet and mobile copies.
+	 *
+	 * @param array $rows Single-layout rows (left/center/right zones).
+	 * @return array Devices array keyed by desktop, tablet, mobile.
+	 */
+	public static function build_devices_from_rows( $rows ) {
+		$desktop = [];
+		$small   = [];
+
+		foreach ( (array) $rows as $row_key => $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+
+			$desktop_row = $row;
+			if ( ! empty( $row['hide_desktop'] ) ) {
+				$desktop_row['enabled'] = false;
+			}
+			$desktop[ $row_key ] = $desktop_row;
+
+			$small_row = $row;
+			if ( ! empty( $row['hide_mobile'] ) ) {
+				$small_row['enabled'] = false;
+			}
+			if ( ! empty( $row['height_mobile'] ) ) {
+				$small_row['height'] = $row['height_mobile'];
+			}
+			$small_row['height_mobile'] = 0;
+			$small_row['hide_desktop']  = false;
+			$small_row['hide_mobile']   = false;
+
+			$layout = [ 'left' => [], 'center' => [], 'right' => [] ];
+			foreach ( [ 'left', 'right' ] as $zone ) {
+				$items = ( isset( $row['layout'][ $zone ] ) && is_array( $row['layout'][ $zone ] ) ) ? $row['layout'][ $zone ] : [];
+				foreach ( $items as $element ) {
+					if ( is_array( $element ) && 'logo' === ( $element['type'] ?? '' ) && ! empty( $element['settings']['mobile_width'] ) ) {
+						$element['settings']['logo_width'] = $element['settings']['mobile_width'];
+					}
+					$layout[ $zone ][] = $element;
+				}
+			}
+			$small_row['layout'] = $layout;
+			$small[ $row_key ]   = $small_row;
+		}
+
+		return [
+			'desktop' => [ 'rows' => $desktop ],
+			'tablet'  => [ 'rows' => $small ],
+			'mobile'  => [ 'rows' => $small ],
+		];
+	}
+
+	/**
+	 * Bring a saved configuration to the current shape.
+	 *
+	 * Three generations exist. Pre-0.0.02 configs hold separate
+	 * desktop and mobile layouts per row; 0.0.02 to 0.0.28 hold one
+	 * single layout; 0.0.29 holds a fully separate layout and row
+	 * settings per device under the "devices" key. Older shapes are
+	 * converted step by step so the rendered header does not change:
+	 * first the old two-layout shape collapses to the single layout
+	 * (carrying a mobile-only hamburger into it, since the hamburger
+	 * shows itself only at small widths), then the single layout
+	 * expands into the three device layouts. The top level "rows"
+	 * key always mirrors the desktop rows, so exports and anything
+	 * reading the old shape keep working.
+	 *
+	 * @param array $config Saved configuration in any shape.
+	 * @return array Configuration in the per-device shape.
+	 */
+	public static function migrate_config( $config ) {
+		if ( ! is_array( $config ) ) {
+			return $config;
+		}
+
+		// Already per-device: only fill gaps and refresh the mirror.
+		if ( ! empty( $config['devices'] ) && is_array( $config['devices'] ) ) {
+			$fallback = null;
+			foreach ( self::device_keys() as $device ) {
+				if ( ! empty( $config['devices'][ $device ]['rows'] ) && is_array( $config['devices'][ $device ]['rows'] ) ) {
+					if ( null === $fallback ) {
+						$fallback = $config['devices'][ $device ]['rows'];
+					}
+				}
+			}
+			if ( null !== $fallback ) {
+				foreach ( self::device_keys() as $device ) {
+					if ( empty( $config['devices'][ $device ]['rows'] ) || ! is_array( $config['devices'][ $device ]['rows'] ) ) {
+						$config['devices'][ $device ] = [ 'rows' => $fallback ];
+					}
+				}
+				$config['rows'] = $config['devices']['desktop']['rows'];
+				return $config;
+			}
+		}
+
 		if ( empty( $config['rows'] ) || ! is_array( $config['rows'] ) ) {
 			return $config;
 		}
 
+		// Step 1: pre-0.0.02 two-layout rows collapse to one layout.
 		foreach ( $config['rows'] as $row_key => $row ) {
 			if ( ! isset( $row['layout']['desktop'] ) || ! is_array( $row['layout']['desktop'] ) ) {
 				continue;
@@ -566,9 +684,12 @@ class AuraHF_Header_Builder_Admin {
 			$config['rows'][ $row_key ]['layout'] = $layout;
 		}
 
+		// Step 2: the single layout expands into three device layouts.
+		$config['devices'] = self::build_devices_from_rows( $config['rows'] );
+		$config['rows']    = $config['devices']['desktop']['rows'];
+
 		return $config;
 	}
-
 	public function enqueue_admin_assets( $hook ) {
 		// The menu icon is a raster image and core does not size raster
 		// menu icons, so pin it to the standard 20px box on every screen.

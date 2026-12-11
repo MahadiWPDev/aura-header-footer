@@ -91,58 +91,57 @@ class AuraHF_Header_Renderer {
 		?>
 		<header id="ahf-site-header" class="ahf-site-header ahf-visual-header<?php echo esc_attr( $sticky_class . $blur_class . $general_class ); ?>" style="<?php echo esc_attr( $sticky_vars ); ?>" role="banner">
 			<?php
+			// One header, three device variants (0.0.29). Each device
+			// has its own rows, zones, elements and row settings; the
+			// frontend CSS shows exactly one variant per breakpoint
+			// (desktop 1025px and up, tablet 768 to 1024px, mobile
+			// 767px and below).
 			$row_definitions = [
 				'top_bar'       => 'ahf-top-bar',
 				'main_header'   => 'ahf-main-header',
 				'bottom_header' => 'ahf-bottom-header',
 			];
 
-			foreach ( $row_definitions as $row_key => $row_css_class ) {
-				$row = $config['rows'][ $row_key ] ?? null;
-				if ( empty( $row ) || empty( $row['enabled'] ) ) {
-					continue;
-				}
+			foreach ( AuraHF_Header_Builder_Admin::device_keys() as $device ) {
+				$device_rows = $config['devices'][ $device ]['rows'] ?? [];
+				?>
+				<div class="ahf-device-variant ahf-device-<?php echo esc_attr( $device ); ?>">
+				<?php
+				foreach ( $row_definitions as $row_key => $row_css_class ) {
+					$row = $device_rows[ $row_key ] ?? null;
+					if ( empty( $row ) || empty( $row['enabled'] ) ) {
+						continue;
+					}
 
-				$row_style = sprintf(
-					'--ahf-row-height:%dpx;--ahf-row-bg:%s;--ahf-row-text:%s;--ahf-row-accent:%s;--ahf-row-border:%s;',
-					absint( $row['height'] ?? 70 ),
-					esc_attr( $row['bg_color'] ?? '#ffffff' ),
-					esc_attr( $row['text_color'] ?? '#0f172a' ),
-					esc_attr( $row['accent_color'] ?? '#2563eb' ),
-					esc_attr( $row['border_color'] ?? '#e2e8f0' )
-				);
-				if ( ! empty( $row['height_mobile'] ) ) {
-					$row_style .= sprintf( '--ahf-row-height-mobile:%dpx;', absint( $row['height_mobile'] ) );
-				}
-				if ( ! empty( $row['bg_image'] ) ) {
-					$row_style .= sprintf( '--ahf-row-bg-image:url(%s);', esc_url( $row['bg_image'] ) );
-				}
-
-				$row_visibility_class = '';
-				if ( ! empty( $row['hide_desktop'] ) ) {
-					$row_visibility_class .= ' ahf-row-hide-desktop';
-				}
-				if ( ! empty( $row['hide_mobile'] ) ) {
-					$row_visibility_class .= ' ahf-row-hide-mobile';
+					$row_style = sprintf(
+						'--ahf-row-height:%dpx;--ahf-row-bg:%s;--ahf-row-text:%s;--ahf-row-accent:%s;--ahf-row-border:%s;',
+						absint( $row['height'] ?? 70 ),
+						esc_attr( $row['bg_color'] ?? '#ffffff' ),
+						esc_attr( $row['text_color'] ?? '#0f172a' ),
+						esc_attr( $row['accent_color'] ?? '#2563eb' ),
+						esc_attr( $row['border_color'] ?? '#e2e8f0' )
+					);
+					if ( ! empty( $row['bg_image'] ) ) {
+						$row_style .= sprintf( '--ahf-row-bg-image:url(%s);', esc_url( $row['bg_image'] ) );
+					}
+					?>
+					<div class="ahf-header-row <?php echo esc_attr( $row_css_class ); ?>" style="<?php echo esc_attr( $row_style ); ?>">
+						<div class="ahf-container">
+							<?php foreach ( [ 'left', 'center', 'right' ] as $zone ) : ?>
+								<div class="ahf-zone ahf-zone-<?php echo esc_attr( $zone ); ?>">
+									<?php
+									$elements = $row['layout'][ $zone ] ?? [];
+									foreach ( $elements as $element ) {
+										self::render_element( $element, $device );
+									}
+									?>
+								</div>
+							<?php endforeach; ?>
+						</div>
+					</div>
+					<?php
 				}
 				?>
-				<div class="ahf-header-row <?php echo esc_attr( $row_css_class . $row_visibility_class ); ?>" style="<?php echo esc_attr( $row_style ); ?>">
-					<!-- Single 3-zone layout for every device. At 1024px and
-					     below the frontend CSS hides the center zone, shows
-					     the hamburger and shrinks the call button, so one
-					     arrangement serves desktop and mobile alike. -->
-					<div class="ahf-container">
-						<?php foreach ( [ 'left', 'center', 'right' ] as $zone ) : ?>
-							<div class="ahf-zone ahf-zone-<?php echo esc_attr( $zone ); ?>">
-								<?php
-								$elements = $row['layout'][ $zone ] ?? [];
-								foreach ( $elements as $element ) {
-									self::render_element( $element );
-								}
-								?>
-							</div>
-						<?php endforeach; ?>
-					</div>
 				</div>
 				<?php
 			}
@@ -150,7 +149,6 @@ class AuraHF_Header_Renderer {
 		</header>
 		<?php
 	}
-
 	/**
 	 * Icon shape, color and hover animation classes plus color variables
 	 * for the icon widgets. Returns [classes, inline style]. The default
@@ -177,7 +175,7 @@ class AuraHF_Header_Renderer {
 		return [ $classes, $vars ];
 	}
 
-	private static function render_element( $element ) {
+	private static function render_element( $element, $device = 'desktop' ) {
 		$type     = $element['type'] ?? '';
 		$settings = $element['settings'] ?? [];
 
@@ -187,8 +185,8 @@ class AuraHF_Header_Renderer {
 		switch ( $type ) {
 			case 'logo':
 				$logo_url = ! empty( $settings['logo_url'] ) ? $settings['logo_url'] : '';
-				// The mobile logo width is applied by a dynamic CSS rule
-				// inside the 1024px media block (see AuraHF_Dynamic_CSS).
+				// Each device has its own logo element, so this width
+				// is simply the width on the device being rendered.
 				$width    = absint( $settings['logo_width'] ?? 150 );
 				?>
 				<div class="ahf-element ahf-brand-logo<?php echo esc_attr( $instance_class ); ?>">
@@ -337,7 +335,10 @@ class AuraHF_Header_Renderer {
 
 			case 'mobile_burger':
 				$menu_slug = $settings['menu_slug'] ?? '';
-				$drawer_id = 'ahf-mobile-drawer-' . esc_attr( $element['id'] ?? 'main' );
+				// The same element can exist in all three device
+				// variants, so the drawer id carries the device to
+				// stay unique in the page.
+				$drawer_id = 'ahf-mobile-drawer-' . esc_attr( $device ) . '-' . esc_attr( $element['id'] ?? 'main' );
 				?>
 				<div class="ahf-element ahf-burger-wrap<?php echo esc_attr( $instance_class ); ?>">
 					<button type="button" class="ahf-mobile-toggle" aria-controls="<?php echo esc_attr( $drawer_id ); ?>" aria-expanded="false" aria-label="<?php esc_attr_e( 'Open Navigation Menu', 'aura-hf' ); ?>">

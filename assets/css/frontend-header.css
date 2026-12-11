@@ -99,12 +99,33 @@
 	justify-content: flex-end;
 }
 
-@media (max-width: 1024px) {
-	/* Single layout for all devices: the center zone drops out on
-	   mobile, the left and right zones stay side by side. */
-	.ahf-zone-center {
-		display: none !important;
+/* Per-device header variants (0.0.29): desktop, tablet and mobile
+   each render their own rows and elements, and exactly one variant
+   is visible per breakpoint. */
+.ahf-device-tablet,
+.ahf-device-mobile {
+	display: none;
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+	.ahf-device-desktop {
+		display: none;
 	}
+	.ahf-device-tablet {
+		display: block;
+	}
+}
+
+@media (max-width: 767px) {
+	.ahf-device-desktop {
+		display: none;
+	}
+	.ahf-device-mobile {
+		display: block;
+	}
+}
+
+@media (max-width: 1024px) {
 	#ahf-site-header .ahf-search-input {
 		width: 110px;
 	}
@@ -703,8 +724,8 @@
 	}
 }
 
-/* Builder hamburger element: it lives in the single layout, so it is
-   hidden on desktop and only appears at mobile widths. */
+/* Builder hamburger element: hidden on desktop, shown at tablet and
+   mobile widths, whichever device layout it was placed in. */
 .ahf-burger-wrap {
 	display: none;
 }

@@ -8,7 +8,7 @@
 
 Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePress, and Kadence**) complete, update-safe header and footer customization without layout breakage.
 
-**Current version:** 0.0.28 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
+**Current version:** 0.0.29 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
 
 ## Why AuraHF Exists
 
@@ -26,11 +26,11 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 
 - **Visual Header Builder Dashboard:**
   - **3-Row Architecture:** Top Bar, Main Header, and Bottom Header, each with independent Left, Center, and Right zones.
-  - **One Layout for Every Device:** There is a single arrangement of rows and zones. On mobile the center zone is hidden automatically, the hamburger appears, the logo uses its mobile width and the call button shrinks to an icon, so the header never has to be designed twice.
-  - **Desktop / Mobile Preview Toggle:** Small device icons in the toolbar switch the builder between the full width desktop canvas and a narrowed phone width canvas (about 420px). The mobile preview hides the center zones, exactly like the real site.
+  - **Separate Layout for Every Device:** Desktop, tablet and mobile each have their own fully separate layout and settings: different elements, a different logo, different row heights and colors per device. Building once populates all three; after that, edits made with a device selected apply only to that device. A "Copy Desktop layout" button on tablet and mobile gives a one-click starting point. Headers saved by older versions migrate automatically and keep rendering exactly as before.
+  - **Desktop / Tablet / Mobile Switcher:** Small device icons in the toolbar switch the builder between the three device layouts. The tablet canvas narrows to about 880px and the mobile canvas to about 420px, with all three zones editable on every device.
   - **Drag and Drop, Plus a Click Picker:** Elements are small square tiles. Drag a tile beside another one to reorder it, within its zone or into a different zone or row, with a blue edge showing where it will land. Or click the plus in any zone to open the element catalog, a searchable popup grid of icon cards, and place elements with one click.
   - **Settings Popups in One Consistent Style:** Clicking a tile opens its settings in a tabbed popup with segmented controls, toggle switches and sliders. The main menu gains item style, alignment and gap controls; the cart gains display modes (Text, Text with subtotal, Icon, Icon with subtotal, Icon with text).
-  - **Row Settings Popup:** Per row heights, including a separate mobile height, Hide on desktop and Hide on mobile toggles, a Dark/Light text color scheme, background color and background image.
+  - **Row Settings Popup:** Per row height and colors for the device being edited, a Dark/Light text color scheme, background color and background image. A row is shown or hidden per device with its checkbox on that device.
   - **Header Settings Popup:** Make it overlap, Make it boxed, Full width header and Header dropdowns dark toggles, plus the sticky options under their own tab.
   - **Sticky Header Engine:** Enable sticky behavior on the Main Header with custom background, blur, and height.
 - **Multiple Headers, One Manager:**
@@ -46,7 +46,7 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 - **Full Theme Header Takeover, One Header Only:**
   - While the plugin is active and a header is published, the theme's own header steps aside completely. Hello Elementor, Astra, GeneratePress and Kadence are replaced through their own header hooks, block themes have their header template part swapped out, and other classic themes have their header hidden while the AuraHF header takes the top of the page. Deactivate the plugin and the theme header returns.
 - **16 Built-in Header Elements:**
-  - Site Logo (independent desktop & mobile widths)
+  - Site Logo (a separate logo element, image and width per device)
   - Primary Navigation with Hover Effects & Full-Width Elementor Mega Menu support
   - Vertical Categories Dropdown Menu (`Browse Categories`)
   - Smart Responsive Call Button (displays full phone number on desktop, morphs into a clickable call icon on tablet/mobile)
@@ -88,6 +88,12 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 6. Optional: open **AuraHF > Custom CSS & AI Prompt** to copy a ready made prompt describing your header or footer, and paste CSS from any AI assistant into the matching editor.
 
 ## Changelog
+
+### 0.0.29
+- Desktop, tablet and mobile now have fully separate header layouts and settings. The device switcher in the builder selects which layout you are editing: elements, logo, row heights and row colors can all differ per device, and a change made with one device selected never touches the other two. The frontend renders the matching variant per breakpoint (desktop 1025px and above, tablet 768 to 1024px, mobile 767px and below).
+- Building once still populates all three devices: a new header starts with the same design on desktop, tablet and mobile, and the Tablet and Mobile screens have a "Copy Desktop layout" button to restart from the desktop design at any time.
+- Existing headers migrate automatically with no visual change: desktop keeps the saved layout exactly, tablet and mobile start from the left and right zones (what smaller screens showed before), the old mobile row height and logo mobile width become the tablet and mobile values, and Hide on desktop / Hide on mobile become that row being off on those devices. The row checkbox per device replaces the old hide switches, and each device sets its own row height and logo width, so the separate mobile height and mobile logo width fields are gone.
+- The AI CSS prompt now describes all three device layouts and their wrapper classes.
 
 ### 0.0.28
 - Tablet device mode in the builder: a Tablet button between Desktop and Mobile narrows the canvas to tablet width with the center zones hidden, like the real site between 768px and 1024px.

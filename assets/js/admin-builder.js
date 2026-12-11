@@ -8,26 +8,59 @@
 		let state = JSON.parse(JSON.stringify(AuraHFBuilderData.config));
 		let activeDevice = 'desktop';
 
+		// Per-device layouts (0.0.29): desktop, tablet and mobile each
+		// hold their own rows, elements and settings. The server
+		// migrates older configs before they reach the builder; this
+		// fallback only guards against a payload without devices.
+		if (!state.devices) {
+			const baseRows = state.rows || {};
+			const smallRows = JSON.parse(JSON.stringify(baseRows));
+			Object.keys(smallRows).forEach(function (rk) {
+				if (smallRows[rk].layout) smallRows[rk].layout.center = [];
+			});
+			state.devices = {
+				desktop: { rows: baseRows },
+				tablet: { rows: JSON.parse(JSON.stringify(smallRows)) },
+				mobile: { rows: smallRows }
+			};
+		}
+
 		// Defaults for settings added in 0.0.08, so layouts saved by
 		// older versions open cleanly.
 		state.general = Object.assign({ overlap: false, boxed: false, full_width: false, dropdowns_dark: false }, state.general || {});
-		['top_bar', 'main_header', 'bottom_header'].forEach(function (rk) {
-			if (!state.rows[rk]) return;
-			if (typeof state.rows[rk].height_mobile === 'undefined') state.rows[rk].height_mobile = 0;
-			if (typeof state.rows[rk].hide_desktop === 'undefined') state.rows[rk].hide_desktop = false;
-			if (typeof state.rows[rk].hide_mobile === 'undefined') state.rows[rk].hide_mobile = false;
+		['desktop', 'tablet', 'mobile'].forEach(function (device) {
+			['top_bar', 'main_header', 'bottom_header'].forEach(function (rk) {
+				const row = state.devices[device].rows[rk];
+				if (!row) return;
+				if (typeof row.height_mobile === 'undefined') row.height_mobile = 0;
+				if (typeof row.hide_desktop === 'undefined') row.hide_desktop = false;
+				if (typeof row.hide_mobile === 'undefined') row.hide_mobile = false;
+				if (!row.layout) row.layout = { left: [], center: [], right: [] };
+				['left', 'center', 'right'].forEach(function (zone) {
+					if (!Array.isArray(row.layout[zone])) row.layout[zone] = [];
+				});
+			});
 		});
+
+		// The rows of the device currently being edited. Every edit in
+		// the builder goes through here, so a change made with Tablet
+		// or Mobile selected can never touch the desktop layout.
+		function deviceRows() {
+			return state.devices[activeDevice].rows;
+		}
+
+		const DEVICE_LABELS = { desktop: 'Desktop', tablet: 'Tablet', mobile: 'Mobile' };
 		let dragSrc = null;
 		let lastDragEnd = 0;
 
 		function moveElement(src, dst) {
 			if (!src || !dst) return;
-			const srcArr = state.rows[src.row].layout[src.zone];
+			const srcArr = deviceRows()[src.row].layout[src.zone];
 			if (!srcArr || src.idx < 0 || src.idx >= srcArr.length) return;
 			const item = srcArr.splice(src.idx, 1)[0];
 			let insertIdx = dst.idx;
 			if (src.row === dst.row && src.zone === dst.zone && src.idx < dst.idx) insertIdx -= 1;
-			const dstArr = state.rows[dst.row].layout[dst.zone];
+			const dstArr = deviceRows()[dst.row].layout[dst.zone];
 			insertIdx = Math.max(0, Math.min(insertIdx, dstArr.length));
 			dstArr.splice(insertIdx, 0, item);
 			dragSrc = null;
@@ -43,7 +76,7 @@
 			wishlist: { name: 'Wishlist', desc: 'Wishlist link with optional count' },
 			compare: { name: 'Compare', desc: 'Product compare link with optional count' },
 			account: { name: 'My Account', desc: 'WooCommerce account or login link' },
-			call_button: { name: 'Smart Call Button', desc: 'Full number on desktop, icon on mobile' },
+			call_button: { name: 'Smart Call Button', desc: 'Full number, shrinks to an icon at small widths' },
 			cta_button: { name: 'CTA Button', desc: 'Custom label and link button' },
 			socials: { name: 'Social Icons', desc: 'Facebook, Instagram, YouTube, LinkedIn' },
 			spacer: { name: 'Spacer', desc: 'Adjustable empty gap in pixels' },
@@ -442,7 +475,7 @@
 			html += '    <span class="ahf-brand-pill">v' + escHtml(AuraHFBuilderData.version || '') + '</span>';
 			html += '  </div>';
 			html += '  <div class="ahf-toolbar-controls">';
-			html += '    <div class="ahf-device-switcher" role="group" aria-label="Device preview">';
+			html += '    <div class="ahf-device-switcher" role="group" aria-label="Device layout">';
 			html += '      <button type="button" class="ahf-device-btn ' + (activeDevice === 'desktop' ? 'is-active' : '') + '" data-device="desktop">' + ICON_DESKTOP + '<span>Desktop</span></button>';
 			html += '      <button type="button" class="ahf-device-btn ' + (activeDevice === 'tablet' ? 'is-active' : '') + '" data-device="tablet">' + ICON_TABLET + '<span>Tablet</span></button>';
 			html += '      <button type="button" class="ahf-device-btn ' + (activeDevice === 'mobile' ? 'is-active' : '') + '" data-device="mobile">' + ICON_MOBILE + '<span>Mobile</span></button>';
@@ -459,17 +492,27 @@
 			html += '  </div>';
 			html += '</div>';
 
-			if (activeDevice === 'tablet') {
-				html += '<div class="ahf-device-note"><strong>Tablet preview:</strong> the canvas is narrowed to tablet width and the center zones are hidden, exactly like the real site between 768px and 1024px.</div>';
+			// Each device edits its own real layout now, so the note
+			// says plainly which layout is on screen and that edits
+			// stay on this device. Tablet and mobile also get a
+			// one-click copy of the desktop layout as a starting point.
+			html += '<div class="ahf-device-note"><strong>Editing the ' + DEVICE_LABELS[activeDevice] + ' layout.</strong> ';
+			if (activeDevice === 'desktop') {
+				html += 'Shown on screens 1025px and wider. Tablet and mobile have their own separate layouts, switch above to edit them.';
+			} else if (activeDevice === 'tablet') {
+				html += 'Shown on screens between 768px and 1024px. Changes here apply to tablet only, desktop and mobile stay untouched.';
+			} else {
+				html += 'Shown on screens 767px and narrower. Changes here apply to mobile only, desktop and tablet stay untouched.';
 			}
-			if (activeDevice === 'mobile') {
-				html += '<div class="ahf-device-note"><strong>Mobile preview:</strong> the canvas is narrowed to phone width and the center zones are hidden, exactly like the real site at 767px and below.</div>';
+			if (activeDevice !== 'desktop') {
+				html += ' <button type="button" id="ahf-copy-desktop-btn" class="ahf-action-btn">Copy Desktop layout to ' + DEVICE_LABELS[activeDevice] + '</button>';
 			}
+			html += '</div>';
 
 			// 3 Rows Canvas
 			html += '<div class="ahf-canvas-body' + (activeDevice === 'mobile' ? ' ahf-canvas-narrow' : (activeDevice === 'tablet' ? ' ahf-canvas-tablet' : '')) + '">';
 			['top_bar', 'main_header', 'bottom_header'].forEach(function (rowKey) {
-				const row = state.rows[rowKey];
+				const row = deviceRows()[rowKey];
 				html += '<div class="ahf-row-card ' + (row.enabled ? '' : 'is-disabled') + '" data-row="' + rowKey + '">';
 				html += '  <div class="ahf-row-label-line">';
 				html += '    <input type="checkbox" class="ahf-row-toggle" data-row="' + rowKey + '"' + (row.enabled ? ' checked' : '') + '>';
@@ -589,16 +632,15 @@
 		}
 
 		function openRowSettingsModal(rowKey) {
-			const row = state.rows[rowKey];
-			const mobVal = row.height_mobile > 0 ? row.height_mobile : row.height;
+			const row = deviceRows()[rowKey];
+			// Row settings belong to the device being edited: its own
+			// height and colors. Showing or hiding the row on a device
+			// is the row checkbox on that device, so the old separate
+			// mobile height and hide switches are no longer needed.
 			const general = '<div class="ahf-section-card">'
-				+ rangeRowHtml('rs-height', 'Row height', 'Determine the header height value in pixels.', 32, 220, row.height)
-				+ rangeRowHtml('rs-height-mobile', 'Row height on mobile devices', 'Determine the header height for mobile devices value in pixels.', 32, 220, mobVal)
+				+ rangeRowHtml('rs-height', 'Row height on ' + DEVICE_LABELS[activeDevice], 'This height applies to the ' + DEVICE_LABELS[activeDevice] + ' layout only. Switch device above to set a different height there.', 32, 220, row.height)
 				+ '</div>'
-				+ '<h4 class="ahf-section-title">Responsive</h4><div class="ahf-section-card">'
-				+ switchHtml('rs-hide-desktop', row.hide_desktop, 'Hide on desktop', 'Disable this row for desktop devices.')
-				+ switchHtml('rs-hide-mobile', row.hide_mobile, 'Hide on mobile', 'Disable this row for mobile devices.')
-				+ '</div>';
+				+ '<p class="ahf-form-hint">To hide this row on one device, untick its checkbox while that device is selected. The other devices keep their own row.</p>';
 			const scheme = (row.text_color || '').toLowerCase() === '#f8fafc' ? 'light' : 'dark';
 			const style = '<h4 class="ahf-section-title">Colors</h4><div class="ahf-section-card">'
 				+ '<div class="ahf-setting-block"><span class="ahf-setting-label">Text color scheme</span>'
@@ -611,16 +653,13 @@
 				+ colorFieldHtml('rs-accent', 'Accent color', row.accent_color || '#2563eb', false)
 				+ colorFieldHtml('rs-border', 'Border color', row.border_color || '#e2e8f0', false)
 				+ '</div>';
-			const modal = openSettingsModal('Configure ' + ROW_LABELS[rowKey] + ' settings', [
+			const modal = openSettingsModal('Configure ' + ROW_LABELS[rowKey] + ' settings (' + DEVICE_LABELS[activeDevice] + ')', [
 				{ id: 'general', label: 'General', html: general },
 				{ id: 'style', label: 'Style', html: style }
 			], function (m) {
 				function v(id) { const n = m.querySelector('#' + id); return n ? n.value : ''; }
 				function c(id) { const n = m.querySelector('#' + id); return n ? n.checked : false; }
 				row.height = Math.max(32, Math.min(220, Number(v('rs-height')) || row.height));
-				row.height_mobile = Math.max(0, Math.min(220, Number(v('rs-height-mobile')) || 0));
-				row.hide_desktop = c('rs-hide-desktop');
-				row.hide_mobile = c('rs-hide-mobile');
 				row.bg_color = v('rs-bg');
 				row.bg_image = v('rs-bg-image');
 				row.text_color = v('rs-text');
@@ -733,7 +772,7 @@
 						type: type,
 						settings: defaultSettingsFor(type)
 					};
-					state.rows[rowKey].layout[zoneKey].push(newEl);
+					deviceRows()[rowKey].layout[zoneKey].push(newEl);
 					modal.remove();
 					render();
 				});
@@ -766,7 +805,7 @@
 		}
 
 		function openEditModal(rowKey, zoneKey, idx) {
-			const el = state.rows[rowKey].layout[zoneKey][idx];
+			const el = deviceRows()[rowKey].layout[zoneKey][idx];
 			if (!el) return;
 			const s = el.settings || {};
 
@@ -777,8 +816,8 @@
 			if (el.type === 'logo') {
 				fields += '<div class="ahf-form-row"><label>Logo Image URL</label><input type="url" id="f-logo-url" value="' + escHtml(s.logo_url || '') + '"></div>';
 				fields += '<div class="ahf-form-row"><button type="button" id="f-media-btn" class="button">Select From Media Library</button></div>';
-				fields += '<div class="ahf-form-row"><label>Desktop Logo Width (px)</label><input type="number" id="f-logo-w" value="' + escHtml(s.logo_width || 150) + '"></div>';
-				fields += '<div class="ahf-form-row"><label>Mobile Logo Width (px)</label><input type="number" id="f-mob-w" value="' + escHtml(s.mobile_width || 120) + '"></div>';
+				fields += '<div class="ahf-form-row"><label>Logo Width on ' + DEVICE_LABELS[activeDevice] + ' (px)</label><input type="number" id="f-logo-w" value="' + escHtml(s.logo_width || 150) + '"></div>';
+				fields += '<p class="ahf-form-hint">Each device has its own logo element. Switch to Tablet or Mobile above to use a different logo image or width there.</p>';
 			} else if (el.type === 'main_menu' || el.type === 'categories_menu' || el.type === 'mobile_burger') {
 				if (el.type === 'categories_menu') {
 					fields += '<div class="ahf-form-row"><label>Categories Button Label</label><input type="text" id="f-label" value="' + escHtml(s.label || 'Browse Categories') + '"></div>';
@@ -821,7 +860,7 @@
 			} else if (el.type === 'spacer') {
 				const w = Number(s.width || 24);
 				fields += '<div class="ahf-form-row"><label>Spacer Width: <strong id="f-spacer-width-val">' + w + 'px</strong> (0 to 200)</label><input type="range" id="f-spacer-width" min="0" max="200" step="1" value="' + w + '"></div>';
-				fields += '<p class="ahf-form-hint">One layout serves every device, so this width applies on desktop and mobile alike.</p>';
+				fields += '<p class="ahf-form-hint">This spacer belongs to the ' + DEVICE_LABELS[activeDevice] + ' layout. The other devices have their own spacers.</p>';
 			} else if (el.type === 'divider') {
 				fields += '<div class="ahf-form-row"><label>Divider Height (px)</label><input type="number" id="f-divider-height" min="8" max="120" value="' + escHtml(s.divider_height || 24) + '"></div>';
 				fields += colorFieldHtml('f-divider-color', 'Divider Color', s.divider_color || '', true);
@@ -940,6 +979,16 @@
 		}
 
 		function bindEvents() {
+			const copyDesktopBtn = app.querySelector('#ahf-copy-desktop-btn');
+			if (copyDesktopBtn) {
+				copyDesktopBtn.addEventListener('click', function () {
+					if (!window.confirm('Replace the ' + DEVICE_LABELS[activeDevice] + ' layout with a copy of the Desktop layout? Your current ' + DEVICE_LABELS[activeDevice] + ' elements and row settings will be overwritten.')) return;
+					state.devices[activeDevice].rows = JSON.parse(JSON.stringify(state.devices.desktop.rows));
+					render();
+					showToast(DEVICE_LABELS[activeDevice] + ' layout copied from Desktop. Remember to save.');
+				});
+			}
+
 			app.querySelectorAll('.ahf-device-btn').forEach(function (btn) {
 				btn.addEventListener('click', function () {
 					activeDevice = btn.getAttribute('data-device');
@@ -980,7 +1029,7 @@
 			app.querySelectorAll('.ahf-row-toggle').forEach(function (chk) {
 				chk.addEventListener('change', function () {
 					const r = chk.getAttribute('data-row');
-					state.rows[r].enabled = chk.checked;
+					deviceRows()[r].enabled = chk.checked;
 					render();
 				});
 			});
@@ -989,7 +1038,7 @@
 				inp.addEventListener('change', function () {
 					const r = inp.getAttribute('data-row');
 					const p = inp.getAttribute('data-prop');
-					state.rows[r][p] = inp.type === 'number' ? Number(inp.value) : inp.value;
+					deviceRows()[r][p] = inp.type === 'number' ? Number(inp.value) : inp.value;
 				});
 			});
 
@@ -1083,7 +1132,7 @@
 					const dst = {
 						row: addBtn.getAttribute('data-row'),
 						zone: addBtn.getAttribute('data-zone'),
-						idx: state.rows[addBtn.getAttribute('data-row')].layout[addBtn.getAttribute('data-zone')].length
+						idx: deviceRows()[addBtn.getAttribute('data-row')].layout[addBtn.getAttribute('data-zone')].length
 					};
 					moveElement(dragSrc, dst);
 				});
@@ -1094,9 +1143,9 @@
 					const r = btn.getAttribute('data-row');
 					const z = btn.getAttribute('data-zone');
 					const i = Number(btn.getAttribute('data-idx'));
-					const copy = JSON.parse(JSON.stringify(state.rows[r].layout[z][i]));
+					const copy = JSON.parse(JSON.stringify(deviceRows()[r].layout[z][i]));
 					copy.id = 'el_' + Math.floor(1000 + Math.random() * 9000);
-					state.rows[r].layout[z].splice(i + 1, 0, copy);
+					deviceRows()[r].layout[z].splice(i + 1, 0, copy);
 					render();
 				});
 			});
@@ -1106,7 +1155,7 @@
 					const r = btn.getAttribute('data-row');
 					const z = btn.getAttribute('data-zone');
 					const i = Number(btn.getAttribute('data-idx'));
-					state.rows[r].layout[z].splice(i, 1);
+					deviceRows()[r].layout[z].splice(i, 1);
 					render();
 				});
 			});
@@ -1117,7 +1166,7 @@
 					const z = btn.getAttribute('data-zone');
 					const i = Number(btn.getAttribute('data-idx'));
 					const j = i + Number(btn.getAttribute('data-dir'));
-					const arr = state.rows[r].layout[z];
+					const arr = deviceRows()[r].layout[z];
 					if (j < 0 || j >= arr.length) return;
 					const tmp = arr[i];
 					arr[i] = arr[j];
@@ -1131,6 +1180,8 @@
 				const formData = new FormData();
 				formData.append('action', 'ahf_save_header_builder');
 				formData.append('nonce', AuraHFBuilderData.nonce);
+				// Keep the legacy top level rows mirroring desktop.
+				state.rows = state.devices.desktop.rows;
 				formData.append('config', JSON.stringify(state));
 				formData.append('header_id', AuraHFBuilderData.headerId || '');
 				const nameInput = app.querySelector('#ahf-header-name');

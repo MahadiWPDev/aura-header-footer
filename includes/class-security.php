@@ -117,38 +117,75 @@ class AuraHF_Security {
 			'rows'   => [],
 		];
 
+		// Per-device layouts (0.0.29). A payload with a "devices" key
+		// is sanitized device by device; an older single-layout
+		// payload (or an old export being imported) is sanitized once
+		// and then expanded into the three device layouts the same
+		// way migration does, so it renders exactly as it used to.
+		$defaults_rows = $defaults['devices']['desktop']['rows'];
+
+		if ( ! empty( $raw_config['devices'] ) && is_array( $raw_config['devices'] ) ) {
+			$clean['devices'] = [];
+			foreach ( AuraHF_Header_Builder_Admin::device_keys() as $device ) {
+				$device_rows = $raw_config['devices'][ $device ]['rows'] ?? null;
+				if ( ! is_array( $device_rows ) ) {
+					// A missing device inherits the desktop rows of
+					// this same payload, never an empty header.
+					$device_rows = $raw_config['devices']['desktop']['rows'] ?? [];
+				}
+				$clean['devices'][ $device ] = [ 'rows' => self::sanitize_rows( $device_rows, $defaults_rows ) ];
+			}
+		} else {
+			$single_rows       = self::sanitize_rows( is_array( $raw_config['rows'] ?? null ) ? $raw_config['rows'] : [], $defaults_rows );
+			$clean['devices']  = AuraHF_Header_Builder_Admin::build_devices_from_rows( $single_rows );
+		}
+
+		// The top level rows mirror the desktop layout for exports
+		// and anything still reading the pre-0.0.29 shape.
+		$clean['rows'] = $clean['devices']['desktop']['rows'];
+
+		return $clean;
+	}
+
+	/**
+	 * Sanitize one device's three rows with their zones and elements.
+	 *
+	 * @param array $rows_in       Raw rows keyed by row name.
+	 * @param array $defaults_rows Default rows for fallback values.
+	 * @return array
+	 */
+	private static function sanitize_rows( $rows_in, $defaults_rows ) {
 		$allowed_rows  = [ 'top_bar', 'main_header', 'bottom_header' ];
 		$allowed_zones = [ 'left', 'center', 'right' ];
+		$clean_rows    = [];
 
 		foreach ( $allowed_rows as $row_key ) {
-			$row_in = $raw_config['rows'][ $row_key ] ?? $defaults['rows'][ $row_key ];
+			$row_in = $rows_in[ $row_key ] ?? $defaults_rows[ $row_key ];
 
-			$clean['rows'][ $row_key ] = [
+			$clean_rows[ $row_key ] = [
 				'enabled'      => ! empty( $row_in['enabled'] ),
 				'height_mobile' => max( 0, min( 220, absint( $row_in['height_mobile'] ?? 0 ) ) ),
 				'hide_desktop'  => ! empty( $row_in['hide_desktop'] ),
 				'hide_mobile'   => ! empty( $row_in['hide_mobile'] ),
-				'height'       => max( 32, min( 220, absint( $row_in['height'] ?? $defaults['rows'][ $row_key ]['height'] ) ) ),
-				'bg_color'     => self::sanitize_color_value( $row_in['bg_color'] ?? $defaults['rows'][ $row_key ]['bg_color'], '#ffffff' ),
-				'text_color'   => self::sanitize_color_value( $row_in['text_color'] ?? $defaults['rows'][ $row_key ]['text_color'], '#0f172a' ),
-				'accent_color' => self::sanitize_color_value( $row_in['accent_color'] ?? $defaults['rows'][ $row_key ]['accent_color'], '#2563eb' ),
+				'height'       => max( 32, min( 220, absint( $row_in['height'] ?? $defaults_rows[ $row_key ]['height'] ) ) ),
+				'bg_color'     => self::sanitize_color_value( $row_in['bg_color'] ?? $defaults_rows[ $row_key ]['bg_color'], '#ffffff' ),
+				'text_color'   => self::sanitize_color_value( $row_in['text_color'] ?? $defaults_rows[ $row_key ]['text_color'], '#0f172a' ),
+				'accent_color' => self::sanitize_color_value( $row_in['accent_color'] ?? $defaults_rows[ $row_key ]['accent_color'], '#2563eb' ),
 				'border_color' => self::sanitize_color_value( $row_in['border_color'] ?? '#e2e8f0', '#e2e8f0' ),
 				'bg_image'     => esc_url_raw( $row_in['bg_image'] ?? '' ),
 				'layout'       => [],
 			];
 
-			// Single layout per row (since 0.0.02). Payloads in the old
-			// two-layout shape are accepted too: their desktop layout
-			// becomes the single layout.
+			// Rows in the pre-0.0.02 two-layout shape are accepted
+			// too: their desktop layout becomes the row layout.
 			foreach ( $allowed_zones as $zone ) {
 				$items = $row_in['layout'][ $zone ] ?? ( $row_in['layout']['desktop'][ $zone ] ?? [] );
-				$clean['rows'][ $row_key ]['layout'][ $zone ] = self::sanitize_zone_elements( $items );
+				$clean_rows[ $row_key ]['layout'][ $zone ] = self::sanitize_zone_elements( $items );
 			}
 		}
 
-		return $clean;
+		return $clean_rows;
 	}
-
 	/**
 	 * Sanitize list of elements inside a header zone using a strict allowlist.
 	 *
