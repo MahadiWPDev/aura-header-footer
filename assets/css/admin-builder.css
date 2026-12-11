@@ -1877,3 +1877,112 @@
 	width: auto;
 	display: block;
 }
+
+/* ===== 0.0.28: tablet mode and square icon chips =====
+   A Tablet device button sits between Desktop and Mobile; its canvas
+   narrows to tablet width with the center zones hidden. Element chips
+   are square icon-only tiles sitting side by side in every device
+   preview; hovering a chip floats three actions above it: duplicate
+   on the left, settings gear in the middle, red delete on the right. */
+.ahf-canvas-body.ahf-canvas-tablet {
+	max-width: 880px;
+	margin-left: auto;
+	margin-right: auto;
+	border-top: 1px solid #cbd5e1;
+	border-radius: 10px;
+	margin-top: 18px;
+}
+
+.ahf-canvas-tablet .ahf-zones-grid {
+	grid-template-columns: 1fr 1fr;
+}
+
+.ahf-canvas-tablet .ahf-zone-center-box {
+	display: none;
+}
+
+.ahf-elements-list {
+	padding: 38px 9px 6px 2px;
+}
+
+.ahf-el-chip {
+	width: 48px;
+	height: 48px;
+	padding: 0;
+	gap: 0;
+	justify-content: center;
+	color: #ffffff;
+}
+
+.ahf-el-chip-icon {
+	font-size: 20px;
+	line-height: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.ahf-el-chip-icon svg {
+	width: 21px;
+	height: 21px;
+}
+
+.ahf-chip-actions {
+	position: absolute;
+	bottom: calc(100% + 7px);
+	left: 50%;
+	transform: translateX(-50%) translateY(4px);
+	display: flex;
+	gap: 4px;
+	padding: 4px;
+	background: #ffffff;
+	border: 1px solid #e2e8f0;
+	border-radius: 9px;
+	box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+	transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s ease;
+	z-index: 6;
+}
+
+.ahf-el-chip:hover .ahf-chip-actions,
+.ahf-el-chip:focus-within .ahf-chip-actions {
+	opacity: 1;
+	visibility: visible;
+	pointer-events: auto;
+	transform: translateX(-50%) translateY(0);
+}
+
+.ahf-el-chip .ahf-chip-actions button {
+	position: static;
+	width: 27px;
+	height: 27px;
+	padding: 0;
+	border: none;
+	border-radius: 7px;
+	background: #f1f5f9;
+	color: #334155;
+	font-size: 14px;
+	line-height: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	box-shadow: none;
+}
+
+.ahf-el-chip .ahf-chip-actions button:hover {
+	background: #2563eb;
+	color: #ffffff;
+}
+
+.ahf-el-chip .ahf-chip-actions button.ahf-chip-del {
+	background: #fee2e2;
+	color: #dc2626;
+}
+
+.ahf-el-chip .ahf-chip-actions button.ahf-chip-del:hover {
+	background: #dc2626;
+	color: #ffffff;
+}

@@ -644,6 +644,7 @@ class AuraHF_Header_Builder_Admin {
 				'siteTitle'  => get_bloginfo( 'name' ),
 				'cssPageUrl' => admin_url( 'admin.php?page=ahf-custom-css' ),
 				'logoUrl'    => AHF_URL . 'assets/images/aurahf-lockup.svg',
+				'version'    => AHF_VERSION,
 			]
 		);
 	}

@@ -80,6 +80,9 @@
 
 		const ICON_DESKTOP = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>';
 		const ICON_MOBILE = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>';
+		const ICON_TABLET = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>';
+		const ICON_DUPLICATE = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+		const ICON_TRASH = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>';
 
 		function elName(type) {
 			return (ELEMENT_CATALOG[type] && ELEMENT_CATALOG[type].name) || type;
@@ -436,11 +439,12 @@
 			}
 			html += '  <div class="ahf-brand-badge">';
 			html += '    <h1>AuraHF Visual Header Builder</h1>';
-			html += '    <span class="ahf-brand-pill">v0.0.20</span>';
+			html += '    <span class="ahf-brand-pill">v' + escHtml(AuraHFBuilderData.version || '') + '</span>';
 			html += '  </div>';
 			html += '  <div class="ahf-toolbar-controls">';
 			html += '    <div class="ahf-device-switcher" role="group" aria-label="Device preview">';
 			html += '      <button type="button" class="ahf-device-btn ' + (activeDevice === 'desktop' ? 'is-active' : '') + '" data-device="desktop">' + ICON_DESKTOP + '<span>Desktop</span></button>';
+			html += '      <button type="button" class="ahf-device-btn ' + (activeDevice === 'tablet' ? 'is-active' : '') + '" data-device="tablet">' + ICON_TABLET + '<span>Tablet</span></button>';
 			html += '      <button type="button" class="ahf-device-btn ' + (activeDevice === 'mobile' ? 'is-active' : '') + '" data-device="mobile">' + ICON_MOBILE + '<span>Mobile</span></button>';
 			html += '    </div>';
 			html += '    <button type="button" id="ahf-header-settings-btn" class="ahf-action-btn">&#9881; Settings</button>';
@@ -455,12 +459,15 @@
 			html += '  </div>';
 			html += '</div>';
 
+			if (activeDevice === 'tablet') {
+				html += '<div class="ahf-device-note"><strong>Tablet preview:</strong> the canvas is narrowed to tablet width and the center zones are hidden, exactly like the real site between 768px and 1024px.</div>';
+			}
 			if (activeDevice === 'mobile') {
-				html += '<div class="ahf-device-note"><strong>Mobile preview:</strong> the canvas is narrowed to phone width and the center zones are hidden, exactly like the real site at 1024px and below. It is still the same single layout: the left and right zones you edit here are the ones phones will show.</div>';
+				html += '<div class="ahf-device-note"><strong>Mobile preview:</strong> the canvas is narrowed to phone width and the center zones are hidden, exactly like the real site at 767px and below.</div>';
 			}
 
 			// 3 Rows Canvas
-			html += '<div class="ahf-canvas-body' + (activeDevice === 'mobile' ? ' ahf-canvas-narrow' : '') + '">';
+			html += '<div class="ahf-canvas-body' + (activeDevice === 'mobile' ? ' ahf-canvas-narrow' : (activeDevice === 'tablet' ? ' ahf-canvas-tablet' : '')) + '">';
 			['top_bar', 'main_header', 'bottom_header'].forEach(function (rowKey) {
 				const row = state.rows[rowKey];
 				html += '<div class="ahf-row-card ' + (row.enabled ? '' : 'is-disabled') + '" data-row="' + rowKey + '">';
@@ -480,11 +487,13 @@
 						html += '        <button type="button" class="ahf-zone-empty-add" data-row="' + rowKey + '" data-zone="' + zoneKey + '" title="Add element">+</button>';
 					}
 					items.forEach(function (el, idx) {
-						html += '        <div class="ahf-el-chip" draggable="true" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" title="Drag to move, click to open settings">';
+						html += '        <div class="ahf-el-chip" draggable="true" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" title="' + escHtml(elName(el.type)) + ' - drag to move, click to open settings">';
 						html += '          <span class="ahf-el-chip-icon">' + (ELEMENT_ICONS[el.type] || '▣') + '</span>';
-						html += '          <span class="ahf-el-chip-name">' + escHtml(elName(el.type)) + '</span>';
-						html += '          <button type="button" class="ahf-edit-el ahf-chip-gear" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" title="Settings">&#9881;</button>';
-						html += '          <button type="button" class="ahf-del-el ahf-chip-cross" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" title="Remove">&times;</button>';
+						html += '          <span class="ahf-chip-actions">';
+						html += '            <button type="button" class="ahf-dup-el" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" title="Duplicate">' + ICON_DUPLICATE + '</button>';
+						html += '            <button type="button" class="ahf-edit-el" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" title="Settings">&#9881;</button>';
+						html += '            <button type="button" class="ahf-del-el ahf-chip-del" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" title="Remove">' + ICON_TRASH + '</button>';
+						html += '          </span>';
 						html += '        </div>';
 					});
 					html += '      </div>';
@@ -1077,6 +1086,18 @@
 						idx: state.rows[addBtn.getAttribute('data-row')].layout[addBtn.getAttribute('data-zone')].length
 					};
 					moveElement(dragSrc, dst);
+				});
+			});
+
+			app.querySelectorAll('.ahf-dup-el').forEach(function (btn) {
+				btn.addEventListener('click', function () {
+					const r = btn.getAttribute('data-row');
+					const z = btn.getAttribute('data-zone');
+					const i = Number(btn.getAttribute('data-idx'));
+					const copy = JSON.parse(JSON.stringify(state.rows[r].layout[z][i]));
+					copy.id = 'el_' + Math.floor(1000 + Math.random() * 9000);
+					state.rows[r].layout[z].splice(i + 1, 0, copy);
+					render();
 				});
 			});
 
