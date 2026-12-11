@@ -381,6 +381,7 @@ class AuraHF_Header_Builder_Admin {
 				'enabled'   => true,
 				'bg_color'  => '#ffffff',
 				'blur'      => true,
+				'height_mode' => 'auto',
 				'height'    => 68,
 				'animation' => 'slide',
 			],
@@ -389,6 +390,8 @@ class AuraHF_Header_Builder_Admin {
 				'boxed'          => false,
 				'full_width'     => false,
 				'dropdowns_dark' => false,
+				'transparent_header' => false,
+				'transparent_text_color' => '#ffffff',
 				'mobile_menu_style' => 'right',
 			],
 			'rows'   => [

@@ -76,7 +76,9 @@ class AuraHF_Header_Renderer {
 		}
 		$sticky       = $config['sticky'] ?? [];
 		$sticky_anim  = in_array( $sticky['animation'] ?? '', [ 'slide', 'smart', 'shrink', 'fade' ], true ) ? $sticky['animation'] : 'slide';
-		$sticky_class = ! empty( $sticky['enabled'] ) ? ' ahf-is-sticky-enabled ahf-sticky-anim-' . $sticky_anim : '';
+		$sticky_height_mode = in_array( $sticky['height_mode'] ?? '', [ 'auto', 'custom' ], true ) ? $sticky['height_mode'] : 'auto';
+		$transparent_header = ! empty( $config['general']['transparent_header'] );
+		$sticky_class = ( ! empty( $sticky['enabled'] ) || $transparent_header ) ? ' ahf-is-sticky-enabled ahf-sticky-anim-' . $sticky_anim . ' ahf-sticky-height-' . $sticky_height_mode : '';
 		$blur_class   = ! empty( $sticky['blur'] ) ? ' ahf-sticky-blur' : '';
 
 		$general       = $config['general'] ?? [];
@@ -97,16 +99,20 @@ class AuraHF_Header_Renderer {
 			? $general['mobile_menu_style']
 			: 'right';
 		$general_class .= ' ahf-menu-style-' . $menu_style;
+		if ( $transparent_header ) {
+			$general_class .= ' ahf-transparent-header';
+		}
 
 		$sticky_durations = [ 'smooth' => '0.55s', 'normal' => '0.38s', 'fast' => '0.22s' ];
 		$sticky_speed     = in_array( $sticky['animation_speed'] ?? '', [ 'smooth', 'normal', 'fast' ], true )
 			? $sticky['animation_speed']
 			: 'smooth';
 		$sticky_vars = sprintf(
-			'--ahf-sticky-bg:%s;--ahf-sticky-height:%dpx;--ahf-sticky-duration:%s;',
+			'--ahf-sticky-bg:%s;--ahf-sticky-height:%dpx;--ahf-sticky-duration:%s;--ahf-transparent-text:%s;',
 			esc_attr( $sticky['bg_color'] ?? '#ffffff' ),
 			absint( $sticky['height'] ?? 68 ),
-			$sticky_durations[ $sticky_speed ]
+			$sticky_durations[ $sticky_speed ],
+			esc_attr( $general['transparent_text_color'] ?? '#ffffff' )
 		);
 		?>
 		<header id="ahf-site-header" class="ahf-site-header ahf-visual-header<?php echo esc_attr( $sticky_class . $blur_class . $general_class ); ?>" style="<?php echo esc_attr( $sticky_vars ); ?>" role="banner">

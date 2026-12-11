@@ -8,7 +8,7 @@
 
 Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePress, and Kadence**) complete, update-safe header and footer customization without layout breakage.
 
-**Current version:** 0.0.38 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
+**Current version:** 0.0.39 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
 
 ## Why AuraHF Exists
 
@@ -32,7 +32,8 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
   - **Settings Popups in One Consistent Style:** Clicking a tile opens its settings in a tabbed popup with segmented controls, toggle switches and sliders. The main menu gains item style, alignment and gap controls; the cart gains display modes (Text, Text with subtotal, Icon, Icon with subtotal, Icon with text).
   - **Row Settings Popup:** Per row height and colors for the device being edited, a Dark/Light text color scheme, background color and background image. A row is shown or hidden per device with its checkbox on that device.
   - **Header Settings Popup:** Make it overlap, Make it boxed, Full width header and Header dropdowns dark toggles, plus the sticky options under their own tab.
-  - **Sticky Header Engine:** Enable sticky behavior on the Main Header with custom background, blur, and height.
+  - **Sticky Header Engine:** Enable sticky behavior on the Main Header with custom background and blur. Sticky Header Height is Same as header by default, so the sticky header keeps exactly the normal header size with no jump; choose Custom size to make the sticky header smaller or bigger in pixels.
+  - **Transparent Header (optional, off by default):** Turn it on in header Settings and the header blends transparently over the hero at the top of the page, with a chosen text color for readability. On scroll it smoothly becomes the solid configured background and sticks; back at the top it returns to transparent. The sticky size choice still applies in the solid state.
   - **Frontend Editor with Live Preview:** "Edit on frontend" (in the builder toolbar and beside every header in the manager) takes over the full display: the WordPress dashboard steps aside, the real page shows at its exact size with the header in place, and the same builder slides in as a bottom off-canvas drawer that can collapse to reveal the full page. A Preview page picker chooses which page to look at (homepage, any page, recent posts and products), the device switcher previews desktop at exact width and tablet and mobile at their true widths, and every change shows live on the real page before saving. Unsaved work is preview-only: visitors keep seeing the published header until Save publishes it for everyone, and the Back button returns to the AuraHF builder, asking before discarding unsaved changes.
 - **Multiple Headers, One Manager:**
   - Build as many headers as the site needs. The **Header** screen lists them all with search by name, Add new header, Edit, Duplicate, Set as default (gold star) and Delete (the default header cannot be deleted).
@@ -90,6 +91,11 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 6. Optional: open **AuraHF > Custom CSS & AI Prompt** to copy a ready made prompt describing your header or footer, and paste CSS from any AI assistant into the matching editor.
 
 ## Changelog
+
+### 0.0.39
+- Transparent Header system, ready for the future and off by default: a Transparent Header switch in header Settings (General tab) with a transparent text color choice. When on, the header blends transparently over the hero at the top of the page; on scroll it smoothly becomes the solid configured background and sticks, and scrolling back to the top returns it to transparent. Existing headers are unchanged until the switch is turned on.
+- Sticky header keeps the same size by default. The old forced 68px sticky height made the header change size when it stuck; now the Sticky header settings have a Sticky Header Height choice: Same as header (the default, sticky stays exactly the normal header size for that device, no jump) or Custom size with a pixel height to make the sticky header smaller or bigger. Existing headers move to Same as header automatically and keep their stored custom value ready if they switch. The Shrink animation shrinks smoothly to the custom height, and the Animation Speed choice still controls how gently it happens.
+
 
 ### 0.0.38
 - Dropdown nested arrows point down and open below, like a dropdown. A submenu item that itself has a submenu (for example Interprovincial Moving under Services) now shows a down arrow at the right end of its line instead of a sideways arrow. Pressing it expands the nested items downward inside the panel with a smooth animation, and pressing it again closes them back up; the arrow rotates to point up while open. Pressing the row itself also expands it, and pressing the row again once open follows the item's own page, the same behavior as the mobile drawer. The same down-arrow accordion applies on tablet and in the categories dropdown. Mega menu columns keep their clean heading and link layout, plain dropdown rows stay fully clickable, and the wider panel from 0.0.37 is kept.

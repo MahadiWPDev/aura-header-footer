@@ -103,7 +103,15 @@ class AuraHF_Security {
 				'enabled'   => ! empty( $raw_config['sticky']['enabled'] ),
 				'bg_color'  => self::sanitize_color_value( $raw_config['sticky']['bg_color'] ?? '#ffffff', '#ffffff' ),
 				'blur'      => ! empty( $raw_config['sticky']['blur'] ),
-				'height'    => max( 48, min( 160, absint( $raw_config['sticky']['height'] ?? 68 ) ) ),
+				// Sticky size (0.0.39): auto keeps the sticky main row
+				// exactly the same height as the normal header for the
+				// device being viewed. Older configs have no mode and
+				// their stored height was a forced 68px default, so
+				// they migrate to auto; the value is kept for Custom.
+				'height_mode' => in_array( $raw_config['sticky']['height_mode'] ?? '', [ 'auto', 'custom' ], true )
+					? $raw_config['sticky']['height_mode']
+					: 'auto',
+				'height'    => max( 40, min( 200, absint( $raw_config['sticky']['height'] ?? 68 ) ) ),
 				'animation' => in_array( $raw_config['sticky']['animation'] ?? '', [ 'slide', 'smart', 'shrink', 'fade' ], true )
 					? $raw_config['sticky']['animation']
 					: 'slide',
@@ -120,6 +128,10 @@ class AuraHF_Security {
 				'dropdowns_dark' => ! empty( $raw_config['general']['dropdowns_dark'] ),
 				// Mobile burger menu open style (0.0.37). Default keeps
 				// the historical off-canvas drawer from the right.
+				// Transparent header (0.0.39): off by default, so
+				// existing headers render exactly as before.
+				'transparent_header' => ! empty( $raw_config['general']['transparent_header'] ),
+				'transparent_text_color' => self::sanitize_color_value( $raw_config['general']['transparent_text_color'] ?? '#ffffff', '#ffffff' ),
 				'mobile_menu_style' => in_array( $raw_config['general']['mobile_menu_style'] ?? '', [ 'right', 'left', 'bottom', 'dropdown', 'popup' ], true )
 					? $raw_config['general']['mobile_menu_style']
 					: 'right',

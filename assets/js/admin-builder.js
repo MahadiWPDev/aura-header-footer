@@ -781,6 +781,8 @@
 				+ switchHtml('hs-boxed', g.boxed, 'Make it boxed', 'The header will be boxed instead of full width.')
 				+ switchHtml('hs-fullwidth', g.full_width, 'Full width header', 'Full width layout for the header container.')
 				+ switchHtml('hs-dark', g.dropdowns_dark, 'Header dropdowns dark', 'Make all menu, shopping cart, search, mobile menu dropdowns in dark color scheme.')
+				+ switchHtml('hs-transparent', g.transparent_header, 'Transparent Header', 'The header blends transparently over the hero at the top of the page. On scroll it becomes solid and sticky; back at the top it turns transparent again.')
+				+ colorFieldHtml('hs-transparent-text', 'Transparent header text color', g.transparent_text_color || '#ffffff', false)
 				+ '<div class="ahf-setting-block"><span class="ahf-setting-label">Mobile Menu Style</span>'
 				+ segHtml('hs-mobile-menu-style', [['right', 'From Right'], ['left', 'From Left'], ['bottom', 'From Bottom'], ['dropdown', 'Slide Down'], ['popup', 'Popup']], g.mobile_menu_style || 'right')
 				+ '<span class="ahf-setting-desc">How the mobile burger menu opens: off-canvas from the right or left, a drawer sliding up from the bottom, a panel sliding down from under the header, or a popup panel below the header with the page still visible underneath.</span></div>'
@@ -798,7 +800,10 @@
 				+ segHtml('hs-sticky-speed', [['smooth', 'Smooth'], ['normal', 'Normal'], ['fast', 'Fast']], state.sticky.animation_speed || 'smooth')
 				+ '<span class="ahf-setting-desc">Smooth drops in slowly and gently. Normal is a little quicker, Fast is snappy.</span></div>'
 				+ '<p class="ahf-form-hint">How the header behaves when it becomes sticky. Slide down is the classic drop-in, the hide and show option keeps the header out of the way while reading, shrink keeps it visible and slims it down, fade in appears softly.</p>'
-				+ '<div class="ahf-form-row"><label>Sticky height (px)</label><input type="number" id="hs-sticky-height" min="48" max="160" value="' + escHtml(state.sticky.height) + '"></div>'
+				+ '<div class="ahf-setting-block"><span class="ahf-setting-label">Sticky Header Height</span>'
+				+ segHtml('hs-sticky-height-mode', [['auto', 'Same as header'], ['custom', 'Custom size']], state.sticky.height_mode === 'custom' ? 'custom' : 'auto')
+				+ '<span class="ahf-setting-desc">Same as header keeps the sticky header exactly the same size as the normal header. Custom size lets you make the sticky header smaller or bigger with the height below. With the Shrink animation, it shrinks smoothly to the custom height.</span></div>'
+				+ '<div class="ahf-form-row"><label>Custom sticky height (px)</label><input type="number" id="hs-sticky-height" min="40" max="200" value="' + escHtml(state.sticky.height || 68) + '"></div>'
 				+ colorFieldHtml('hs-sticky-bg', 'Sticky background', state.sticky.bg_color || '#ffffff', false)
 				+ '</div>';
 			openSettingsModal('Configure Header settings', [
@@ -811,11 +816,14 @@
 				state.general.boxed = c('hs-boxed');
 				state.general.full_width = c('hs-fullwidth');
 				state.general.dropdowns_dark = c('hs-dark');
+				state.general.transparent_header = c('hs-transparent');
+				state.general.transparent_text_color = v('hs-transparent-text') || '#ffffff';
 				state.general.mobile_menu_style = v('hs-mobile-menu-style') || 'right';
 				state.sticky.enabled = c('hs-sticky-enabled');
 				state.sticky.animation = v('hs-sticky-animation') || 'slide';
 				state.sticky.animation_speed = v('hs-sticky-speed') || 'smooth';
-				state.sticky.height = Math.max(48, Math.min(160, Number(v('hs-sticky-height')) || 68));
+				state.sticky.height_mode = v('hs-sticky-height-mode') === 'custom' ? 'custom' : 'auto';
+				state.sticky.height = Math.max(40, Math.min(200, Number(v('hs-sticky-height')) || 68));
 				state.sticky.bg_color = v('hs-sticky-bg');
 			});
 		}

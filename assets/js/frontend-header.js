@@ -11,7 +11,7 @@
 		const siteHeader = document.querySelector('.ahf-site-header.ahf-is-sticky-enabled');
 		if (siteHeader && !siteHeader.dataset.ahfStickyBound) {
 			siteHeader.dataset.ahfStickyBound = '1';
-			const triggerOffset = 90;
+			const triggerOffset = siteHeader.classList.contains('ahf-transparent-header') ? 24 : 90;
 			const smart = siteHeader.classList.contains('ahf-sticky-anim-smart');
 			let lastY = window.scrollY;
 			window.addEventListener('scroll', function () {

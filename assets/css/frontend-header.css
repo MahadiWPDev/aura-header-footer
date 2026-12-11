@@ -25,8 +25,8 @@
 	animation: ahfFadeIn var(--ahf-sticky-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.ahf-site-header.ahf-sticky-anim-shrink .ahf-main-header {
-	transition: min-height var(--ahf-sticky-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1), background-color var(--ahf-sticky-duration, 0.55s) ease;
+.ahf-site-header.ahf-is-sticky-enabled .ahf-main-header {
+	transition: height var(--ahf-sticky-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1), min-height var(--ahf-sticky-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1), background-color var(--ahf-sticky-duration, 0.55s) ease;
 }
 
 .ahf-site-header.ahf-sticky-anim-smart.is-stuck {
@@ -44,12 +44,72 @@
 
 .ahf-site-header.ahf-is-sticky-enabled.is-stuck .ahf-main-header {
 	background-color: var(--ahf-sticky-bg, #ffffff);
+}
+
+/* Sticky size (0.0.39): Same as header (auto, the default) applies no
+   height override at all, so the sticky main row keeps the exact
+   height it has in the normal header for that device. Custom size
+   sets the sticky main row to the owner's chosen pixel height,
+   smaller or bigger. */
+.ahf-site-header.ahf-is-sticky-enabled.ahf-sticky-height-custom.is-stuck .ahf-main-header {
+	height: var(--ahf-sticky-height, 68px);
 	min-height: var(--ahf-sticky-height, 68px);
 }
 
 .ahf-site-header.ahf-is-sticky-enabled.ahf-sticky-blur.is-stuck .ahf-main-header {
 	backdrop-filter: blur(12px);
 	-webkit-backdrop-filter: blur(12px);
+}
+
+/* Transparent header (0.0.39, off by default): at the top of the page
+   the header floats transparently over the hero, with the owner's
+   transparent text color for readability. On scroll it becomes the
+   solid configured row background and sticks; back at the top it
+   returns to transparent. Background and text color transition
+   smoothly, and the sticky size rules above still apply. */
+.ahf-visual-header.ahf-transparent-header {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	z-index: 999;
+}
+body.admin-bar .ahf-visual-header.ahf-transparent-header {
+	top: 32px;
+}
+@media (max-width: 782px) {
+	body.admin-bar .ahf-visual-header.ahf-transparent-header {
+		top: 46px;
+	}
+}
+.ahf-transparent-header .ahf-header-row {
+	transition: background-color 0.45s ease, color 0.45s ease, border-color 0.45s ease, height var(--ahf-sticky-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1), min-height var(--ahf-sticky-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ahf-transparent-header:not(.is-stuck) .ahf-header-row {
+	background-color: transparent;
+	background-image: none;
+	border-bottom-color: transparent;
+	color: var(--ahf-transparent-text, #ffffff);
+	box-shadow: none;
+}
+.ahf-transparent-header.is-stuck {
+	animation: none;
+}
+body.admin-bar .ahf-transparent-header.is-stuck {
+	top: 32px;
+}
+@media (max-width: 782px) {
+	body.admin-bar .ahf-transparent-header.is-stuck {
+		top: 46px;
+	}
+}
+.ahf-transparent-header.is-stuck .ahf-main-header {
+	background-color: var(--ahf-row-bg, #ffffff);
+}
+@media (prefers-reduced-motion: reduce) {
+	.ahf-transparent-header .ahf-header-row {
+		transition: none;
+	}
 }
 
 @keyframes ahfSlideDown {
