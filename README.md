@@ -8,7 +8,7 @@
 
 Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePress, and Kadence**) complete, update-safe header and footer customization without layout breakage.
 
-**Current version:** 0.0.39 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
+**Current version:** 0.0.40 · **Requires:** WordPress 6.0 or later, PHP 8.1 or later · **License:** GPL-2.0-or-later
 
 ## Why AuraHF Exists
 
@@ -91,6 +91,9 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 6. Optional: open **AuraHF > Custom CSS & AI Prompt** to copy a ready made prompt describing your header or footer, and paste CSS from any AI assistant into the matching editor.
 
 ## Changelog
+
+### 0.0.40
+- Minimum PHP version raised to 8.1. AuraHF now requires PHP 8.1 or later (previously 7.4), matching the current supported PHP branches; WordPress will block activation and updates on older PHP versions until the server is upgraded. No feature changes in this version.
 
 ### 0.0.39
 - Transparent Header system, ready for the future and off by default: a Transparent Header switch in header Settings (General tab) with a transparent text color choice. When on, the header blends transparently over the hero at the top of the page; on scroll it smoothly becomes the solid configured background and sticks, and scrolling back to the top returns it to transparent. Existing headers are unchanged until the switch is turned on.
