@@ -8,7 +8,7 @@
 
 Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePress, and Kadence**) complete, update-safe header and footer customization without layout breakage.
 
-**Current version:** 0.0.37 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
+**Current version:** 0.0.38 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
 
 ## Why AuraHF Exists
 
@@ -90,6 +90,9 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 6. Optional: open **AuraHF > Custom CSS & AI Prompt** to copy a ready made prompt describing your header or footer, and paste CSS from any AI assistant into the matching editor.
 
 ## Changelog
+
+### 0.0.38
+- Dropdown nested arrows point down and open below, like a dropdown. A submenu item that itself has a submenu (for example Interprovincial Moving under Services) now shows a down arrow at the right end of its line instead of a sideways arrow. Pressing it expands the nested items downward inside the panel with a smooth animation, and pressing it again closes them back up; the arrow rotates to point up while open. Pressing the row itself also expands it, and pressing the row again once open follows the item's own page, the same behavior as the mobile drawer. The same down-arrow accordion applies on tablet and in the categories dropdown. Mega menu columns keep their clean heading and link layout, plain dropdown rows stay fully clickable, and the wider panel from 0.0.37 is kept.
 
 ### 0.0.37
 - Smart Call Button display is now your choice, not forced. Below Button Style in the element settings there is a new Display section with two options in the same style: Only Icon and Icon with Number. Because each device has its own layout, you set it per device: show the number on tablet, keep only the icon on desktop, or show the number on mobile too, exactly as you like.

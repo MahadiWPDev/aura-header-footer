@@ -132,16 +132,38 @@
 		});
 
 		// 4. Tap/click caret on the desktop and tablet menu opens the
-		// dropdown or mega panel without hover (touch tablets).
-		document.querySelectorAll('.ahf-nav-menu .ahf-submenu-toggle').forEach(function (btn) {
+		// dropdown or mega panel without hover (touch tablets). The
+		// caret points down (0.0.38): pressing it opens the nested
+		// items below inside the panel, pressing again closes them.
+		document.querySelectorAll('.ahf-nav-menu .ahf-submenu-toggle, .ahf-cat-list .ahf-submenu-toggle').forEach(function (btn) {
 			if (btn.closest('.ahf-mobile-drawer') || btn.dataset.ahfBound) return;
 			btn.dataset.ahfBound = '1';
 			btn.addEventListener('click', function (e) {
 				e.preventDefault();
+				e.stopPropagation();
 				const li = btn.closest('li');
 				if (!li) return;
 				const open = li.classList.toggle('is-submenu-open');
 				btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+			});
+		});
+
+		// 4b. Inside a dropdown, pressing a submenu item's row first
+		// expands its nested items below; pressing it again while
+		// open follows the item's own page. Same behavior as the
+		// mobile drawer. Top-level items keep navigating on click
+		// (hover already opens their panel).
+		document.querySelectorAll('.ahf-nav-menu ul.sub-menu li.ahf-has-dropdown > .ahf-link-row > a, .ahf-cat-list li.ahf-has-dropdown > .ahf-link-row > a').forEach(function (link) {
+			if (link.closest('.ahf-mobile-drawer') || link.dataset.ahfBound) return;
+			link.dataset.ahfBound = '1';
+			link.addEventListener('click', function (e) {
+				const li = link.closest('li');
+				if (!li || li.classList.contains('is-submenu-open')) return;
+				e.preventDefault();
+				e.stopPropagation();
+				li.classList.add('is-submenu-open');
+				const btn = li.querySelector(':scope > .ahf-link-row > .ahf-submenu-toggle');
+				if (btn) btn.setAttribute('aria-expanded', 'true');
 			});
 		});
 

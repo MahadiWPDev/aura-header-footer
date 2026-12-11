@@ -1512,10 +1512,15 @@
 		margin-right: 8px;
 	}
 
-	/* The nested panel flies out to the side, so its caret points
-	   right instead of down. */
+	/* The caret points down like a dropdown (0.0.38): pressing it
+	   opens the nested items below, pressing again closes them.
+	   It rotates to point up while open. */
 	#ahf-site-header .ahf-nav-menu ul.sub-menu .ahf-submenu-toggle svg {
-		transform: rotate(-90deg);
+		transition: transform 0.3s ease;
+	}
+
+	#ahf-site-header .ahf-nav-menu ul.sub-menu li.is-submenu-open > .ahf-link-row .ahf-submenu-toggle svg {
+		transform: rotate(180deg);
 	}
 
 	.ahf-nav-menu ul.sub-menu li:hover > .ahf-link-row,
@@ -1527,18 +1532,42 @@
 		color: var(--ahf-row-accent, #2563eb);
 	}
 
-	/* Grandchildren fly out beside their parent item. */
+	/* Grandchildren expand downward inside the panel, accordion
+	   style (0.0.38), instead of flying out to the side. Only the
+	   press toggles them; hover alone does not. */
 	.ahf-nav-menu ul.sub-menu ul.sub-menu {
-		top: -7px;
-		left: 100%;
+		position: static;
+		width: auto;
+		min-width: 0;
+		max-width: none;
+		background: rgba(15, 23, 42, 0.03);
+		border: 0;
+		border-radius: 0;
+		box-shadow: none;
+		transform: none;
+		max-height: 0;
+		overflow: hidden;
+		opacity: 0;
+		visibility: hidden;
+		padding-top: 0;
+		padding-bottom: 0;
+		transition: max-height 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, padding 0.38s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.38s;
 	}
 
-	.ahf-nav-menu ul.sub-menu li:hover > ul.sub-menu,
-	.ahf-nav-menu ul.sub-menu li:focus-within > ul.sub-menu,
 	.ahf-nav-menu ul.sub-menu li.is-submenu-open > ul.sub-menu {
+		max-height: 600px;
 		opacity: 1;
 		visibility: visible;
-		transform: translateY(0);
+		padding-top: 4px;
+		padding-bottom: 4px;
+	}
+
+	.ahf-nav-menu ul.sub-menu ul.sub-menu li a {
+		padding-left: 32px;
+	}
+
+	.ahf-nav-menu ul.sub-menu ul.sub-menu ul.sub-menu li a {
+		padding-left: 46px;
 	}
 }
 
@@ -1570,7 +1599,11 @@
 	}
 
 	#ahf-site-header .ahf-device-tablet .ahf-nav-menu ul.sub-menu .ahf-submenu-toggle svg {
-		transform: rotate(-90deg);
+		transition: transform 0.3s ease;
+	}
+
+	#ahf-site-header .ahf-device-tablet .ahf-nav-menu ul.sub-menu li.is-submenu-open > .ahf-link-row .ahf-submenu-toggle svg {
+		transform: rotate(180deg);
 	}
 
 	.ahf-device-tablet .ahf-nav-menu ul.sub-menu li:hover > .ahf-link-row,
@@ -1583,16 +1616,34 @@
 	}
 
 	.ahf-device-tablet .ahf-nav-menu ul.sub-menu ul.sub-menu {
-		top: -7px;
-		left: 100%;
+		position: static;
+		width: auto;
+		min-width: 0;
+		max-width: none;
+		background: rgba(15, 23, 42, 0.03);
+		border: 0;
+		border-radius: 0;
+		box-shadow: none;
+		transform: none;
+		max-height: 0;
+		overflow: hidden;
+		opacity: 0;
+		visibility: hidden;
+		padding-top: 0;
+		padding-bottom: 0;
+		transition: max-height 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, padding 0.38s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.38s;
 	}
 
-	.ahf-device-tablet .ahf-nav-menu ul.sub-menu li:hover > ul.sub-menu,
-	.ahf-device-tablet .ahf-nav-menu ul.sub-menu li:focus-within > ul.sub-menu,
 	.ahf-device-tablet .ahf-nav-menu ul.sub-menu li.is-submenu-open > ul.sub-menu {
+		max-height: 600px;
 		opacity: 1;
 		visibility: visible;
-		transform: translateY(0);
+		padding-top: 4px;
+		padding-bottom: 4px;
+	}
+
+	.ahf-device-tablet .ahf-nav-menu ul.sub-menu ul.sub-menu li a {
+		padding-left: 32px;
 	}
 }
 
@@ -1621,6 +1672,63 @@
 
 .ahf-cat-list > li:hover > .ahf-link-row {
 	background: #eef4ff;
+}
+
+#ahf-site-header .ahf-cat-list .ahf-submenu-toggle svg {
+	transition: transform 0.3s ease;
+}
+
+#ahf-site-header .ahf-cat-list li.is-submenu-open > .ahf-link-row .ahf-submenu-toggle svg {
+	transform: rotate(180deg);
+}
+
+.ahf-cat-list ul.sub-menu {
+	list-style: none;
+	margin: 0;
+	background: rgba(15, 23, 42, 0.03);
+	max-height: 0;
+	overflow: hidden;
+	opacity: 0;
+	visibility: hidden;
+	padding: 0;
+	transition: max-height 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, padding 0.38s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.38s;
+}
+
+.ahf-cat-list li.is-submenu-open > ul.sub-menu {
+	max-height: 600px;
+	opacity: 1;
+	visibility: visible;
+	padding-top: 4px;
+	padding-bottom: 4px;
+}
+
+.ahf-cat-list ul.sub-menu .ahf-link-row {
+	display: flex;
+	align-items: center;
+}
+
+.ahf-cat-list ul.sub-menu .ahf-link-row > a {
+	flex: 1 1 auto;
+	min-width: 0;
+	display: block;
+	box-sizing: border-box;
+	padding: 11px 16px 11px 32px;
+	color: #1e293b;
+	text-decoration: none;
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.ahf-cat-list ul.sub-menu li:hover > .ahf-link-row {
+	background: #eef4ff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ahf-nav-menu ul.sub-menu ul.sub-menu,
+	.ahf-cat-list ul.sub-menu,
+	#ahf-site-header .ahf-submenu-toggle svg {
+		transition: none;
+	}
 }
 
 /* Mobile drawer rows are fully tappable (0.0.37): the link fills
