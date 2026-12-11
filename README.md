@@ -8,7 +8,7 @@
 
 Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePress, and Kadence**) complete, update-safe header and footer customization without layout breakage.
 
-**Current version:** 0.0.41 · **Requires:** WordPress 6.0 or later, PHP 8.1 or later · **License:** GPL-2.0-or-later
+**Current version:** 0.0.42 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
 
 ## Why AuraHF Exists
 
@@ -91,6 +91,9 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 6. Optional: open **AuraHF > Custom CSS & AI Prompt** to copy a ready made prompt describing your header or footer, and paste CSS from any AI assistant into the matching editor.
 
 ## Changelog
+
+### 0.0.42
+- Minimum PHP version back to 7.4. AuraHF again requires PHP 7.4 or later (0.0.40 had raised it to 8.1), so the plugin installs and updates on PHP 7.4 sites. The code was checked for PHP 8.0+ only syntax and functions and none were found, so no feature changes were needed for this version.
 
 ### 0.0.41
 - Fixed the sticky header looking half-open for logged-in users. The stuck header was fixed to the very top of the viewport, so its top part stayed hidden behind the WordPress admin bar. It now sits exactly below the admin bar (32px on desktop, 46px on smaller screens, and back to the viewport top on phones where the admin bar scrolls away), fully open, for every sticky animation. Logged-out visitors are unchanged.
