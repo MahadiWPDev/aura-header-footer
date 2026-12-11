@@ -213,9 +213,13 @@ class AuraHF_Header_Presets {
 		$socials = function ( $suffix ) {
 			return self::el( 'el_preset_socials_' . $suffix, 'socials', [
 				'facebook_url'    => 'https://facebook.com',
+				'facebook_enabled' => true,
 				'instagram_url'   => 'https://instagram.com',
+				'instagram_enabled' => true,
 				'youtube_url'     => 'https://youtube.com',
+				'youtube_enabled' => true,
 				'linkedin_url'    => 'https://linkedin.com',
+				'linkedin_enabled' => true,
 				'icon_style'      => 'circle',
 				'icon_hover_anim' => 'lift',
 			] );

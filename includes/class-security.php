@@ -306,6 +306,21 @@ class AuraHF_Security {
 				$clean_settings['mobile_width'] = max( 0, min( 200, absint( $settings['mobile_width'] ?? 0 ) ) );
 			}
 
+			// Social Icons networks (0.0.44): one URL plus an
+			// enable flag per network, allowlisted by network key.
+			// The flag is only stored when the input carries it, so
+			// a pre-0.0.44 element saved without opening its
+			// settings keeps its old rendering (see
+			// AuraHF_Social_Networks::resolve()).
+			if ( 'socials' === $type ) {
+				foreach ( AuraHF_Social_Networks::keys() as $net_key ) {
+					$clean_settings[ $net_key . '_url' ] = AuraHF_Social_Networks::sanitize_value( $net_key, $settings[ $net_key . '_url' ] ?? '' );
+					if ( array_key_exists( $net_key . '_enabled', $settings ) ) {
+						$clean_settings[ $net_key . '_enabled' ] = ! empty( $settings[ $net_key . '_enabled' ] );
+					}
+				}
+			}
+
 			$sanitized_items[] = [
 				'id'       => sanitize_key( $item['id'] ?? ( 'el_' . wp_rand( 1000, 9999 ) ) ),
 				'type'     => $type,

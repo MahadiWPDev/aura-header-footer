@@ -8,7 +8,7 @@
 
 Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePress, and Kadence**) complete, update-safe header and footer customization without layout breakage.
 
-**Current version:** 0.0.43 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
+**Current version:** 0.0.44 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
 
 ## Why AuraHF Exists
 
@@ -91,6 +91,9 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 6. Optional: open **AuraHF > Custom CSS & AI Prompt** to copy a ready made prompt describing your header or footer, and paste CSS from any AI assistant into the matching editor.
 
 ## Changelog
+
+### 0.0.44
+- Social Icons settings reworked. The element now lists all kinds of social networks (Facebook, Instagram, YouTube, LinkedIn, X, TikTok, WhatsApp, Telegram, Pinterest, Threads, Snapchat, Reddit, Twitch, Discord, GitHub, Dribbble, Behance, Spotify, Vimeo, Email, Phone and Website), each with its own on/off switch and link field. The four common networks show first and a View more button reveals the rest. A turned-off icon does not show on the website at all, so showing only Facebook, or any combination, is one switch each. At most four icons are shown in the header, the first four turned on in list order, with a live note in the settings saying which icons will show; turning one of the four off lets the next turned-on network take its place. Icon shape, color, hover color, hover animation and size settings apply to every network. Existing headers keep showing exactly the icons they showed before until the settings are changed.
 
 ### 0.0.43
 - Fixed the main menu Hover Color setting doing nothing. The chosen color saved and was printed, but the built-in menu hover rules were more specific, so the accent blue (or white on the Background pill style) always won. The dynamic CSS now mirrors the menu structures under the element scope, so the chosen hover color applies to top-level items, dropdown items, mega menu links, the categories menu and the mobile drawer links, and the underline bar follows it too. Text color and the current item color are unchanged.

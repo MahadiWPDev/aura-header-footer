@@ -152,7 +152,7 @@
 			account: { name: 'My Account', desc: 'WooCommerce account or login link' },
 			call_button: { name: 'Smart Call Button', desc: 'Only icon, or icon with the number, your choice per device' },
 			cta_button: { name: 'CTA Button', desc: 'Custom label and link button' },
-			socials: { name: 'Social Icons', desc: 'Facebook, Instagram, YouTube, LinkedIn' },
+			socials: { name: 'Social Icons', desc: 'Facebook, Instagram, YouTube, LinkedIn and more, up to 4 shown' },
 			spacer: { name: 'Spacer', desc: 'Adjustable empty gap in pixels' },
 			divider: { name: 'Divider', desc: 'Thin vertical separator line' },
 			text: { name: 'Text', desc: 'Short custom text or note' },
@@ -456,6 +456,77 @@
 			return AuraHFBuilderData.menus[0] ? AuraHFBuilderData.menus[0].slug : '';
 		}
 
+
+		// Social networks (0.0.44): every network the Social Icons
+		// element can show, in display order. The owner turns each
+		// one on or off in the element settings; at most four icons
+		// show on the frontend, the first four turned on in this
+		// order. Mirrors AuraHF_Social_Networks in PHP.
+		const SOCIAL_NETWORKS = [{"key":"facebook","label":"Facebook","def":"https://facebook.com","ph":"https://facebook.com/yourpage","svg":"<svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z\"/></svg>"},{"key":"instagram","label":"Instagram","def":"https://instagram.com","ph":"https://instagram.com/yourname","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"2\" y=\"2\" width=\"20\" height=\"20\" rx=\"5\" ry=\"5\"></rect><path d=\"M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z\"></path><line x1=\"17.5\" y1=\"6.5\" x2=\"17.51\" y2=\"6.5\"></line></svg>"},{"key":"youtube","label":"YouTube","def":"https://youtube.com","ph":"https://youtube.com/@yourchannel","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z\"/></svg>"},{"key":"linkedin","label":"LinkedIn","def":"https://linkedin.com","ph":"https://linkedin.com/in/yourname","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z\"/><circle cx=\"4\" cy=\"4\" r=\"2\"/></svg>"},{"key":"x","label":"X","def":"https://x.com","ph":"https://x.com/yourname","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 4l16 16M20 4L4 20\"/></svg>"},{"key":"tiktok","label":"TikTok","def":"https://tiktok.com","ph":"https://tiktok.com/@yourname","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 18V6l11-2v12\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"17\" cy=\"16\" r=\"3\"/></svg>"},{"key":"whatsapp","label":"WhatsApp","def":"https://wa.me","ph":"https://wa.me/8801XXXXXXXXX","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z\"/><path transform=\"translate(7.2 7.2) scale(0.4)\" fill=\"currentColor\" stroke=\"none\" d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z\"/></svg>"},{"key":"telegram","label":"Telegram","def":"https://telegram.org","ph":"https://t.me/yourname","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><line x1=\"22\" y1=\"2\" x2=\"11\" y2=\"13\"></line><polygon points=\"22 2 15 22 11 13 2 9 22 2\"></polygon></svg>"},{"key":"pinterest","label":"Pinterest","def":"https://pinterest.com","ph":"https://pinterest.com/yourname","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M10.6 20.5l1.7-6.2\"/><path d=\"M10.2 11.2c-.5 1.2.1 2.4 1.3 2.4 1.5 0 2.7-1.6 2.7-3.4a3.6 3.6 0 1 0-7.2.4c0 .9.4 1.6 1 2\"/></svg>"},{"key":"threads","label":"Threads","def":"https://threads.net","ph":"https://threads.net/@yourname","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"3.5\"/><path d=\"M15.5 12v1.5a2.5 2.5 0 0 0 5 0V12a8.5 8.5 0 1 0-3.4 6.8\"/></svg>"},{"key":"snapchat","label":"Snapchat","def":"https://snapchat.com","ph":"https://snapchat.com/add/yourname","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3a5 5 0 0 1 5 5c0 2 .5 3 1.5 4l-1.8.6c.3 1 .8 1.7 1.8 2.4-1.8.8-3.5-.2-6.5-.2s-4.7 1-6.5.2c1-.7 1.5-1.4 1.8-2.4L5.5 12C6.5 11 7 10 7 8a5 5 0 0 1 5-5z\"/></svg>"},{"key":"reddit","label":"Reddit","def":"https://reddit.com","ph":"https://reddit.com/u/yourname","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><ellipse cx=\"12\" cy=\"14.5\" rx=\"8\" ry=\"5.8\"/><path d=\"M12 8.7l1.6-4.4 4.2 1\"/><circle cx=\"18.6\" cy=\"5.2\" r=\"1.3\"/><circle cx=\"9\" cy=\"13.8\" r=\"0.6\" fill=\"currentColor\"/><circle cx=\"15\" cy=\"13.8\" r=\"0.6\" fill=\"currentColor\"/><path d=\"M9.2 16.8a4.6 4.6 0 0 0 5.6 0\"/></svg>"},{"key":"twitch","label":"Twitch","def":"https://twitch.tv","ph":"https://twitch.tv/yourname","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 3h16v11l-4 4h-5l-3 3H5v-3H4z\"/><line x1=\"10\" y1=\"8\" x2=\"10\" y2=\"13\"/><line x1=\"15\" y1=\"8\" x2=\"15\" y2=\"13\"/></svg>"},{"key":"discord","label":"Discord","def":"https://discord.com","ph":"https://discord.gg/yourinvite","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"4\" y=\"6\" width=\"16\" height=\"12\" rx=\"4\"/><circle cx=\"9\" cy=\"12\" r=\"0.7\" fill=\"currentColor\"/><circle cx=\"15\" cy=\"12\" r=\"0.7\" fill=\"currentColor\"/><path d=\"M7 21l1.5-3M17 21l-1.5-3\"/></svg>"},{"key":"github","label":"GitHub","def":"https://github.com","ph":"https://github.com/yourname","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22\"/></svg>"},{"key":"dribbble","label":"Dribbble","def":"https://dribbble.com","ph":"https://dribbble.com/yourname","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M8.56 2.75c4.37 6 6 9.42 8 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.62-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32\"/></svg>"},{"key":"behance","label":"Behance","def":"https://behance.net","ph":"https://behance.net/yourname","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 6h4a2.5 2.5 0 0 1 0 5H3zM3 11h4.5a3 3 0 0 1 0 6H3z\"/><path d=\"M13.5 6.5H20\"/><path d=\"M12.5 14.5a3.8 3.8 0 1 1 7.4-1.3h-7.4\"/></svg>"},{"key":"spotify","label":"Spotify","def":"https://spotify.com","ph":"https://open.spotify.com/artist/yourid","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M8 10c2.7-.8 5.5-.6 8 .7\"/><path d=\"M8.5 13c2.2-.6 4.4-.4 6.4.6\"/><path d=\"M9 15.8c1.7-.5 3.4-.3 5 .5\"/></svg>"},{"key":"vimeo","label":"Vimeo","def":"https://vimeo.com","ph":"https://vimeo.com/yourname","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M2 6c2 6 5 11 8 13 5-3 10-9 12-14-3 1-5 1-7 0-1 3-2 5-4 7C9.5 10 8 8 7 5 5.5 6 3.8 6.3 2 6z\"/></svg>"},{"key":"email","label":"Email","def":"","ph":"you@example.com","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/><polyline points=\"22,6 12,13 2,6\"/></svg>"},{"key":"phone","label":"Phone","def":"","ph":"+8801XXXXXXXXX","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z\"/></svg>"},{"key":"website","label":"Website","def":"","ph":"https://yourwebsite.com","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"2\" y1=\"12\" x2=\"22\" y2=\"12\"/><path d=\"M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z\"/></svg>"}];
+		const SOCIAL_LEGACY = ['facebook', 'instagram', 'youtube', 'linkedin'];
+
+		// Current on/off + link per network. Elements saved before
+		// 0.0.44 have no _enabled keys; they keep showing what they
+		// showed before (legacy networks with a link, or all four
+		// homepages when every link was empty).
+		function socialState(s) {
+			const hasFlags = SOCIAL_NETWORKS.some(function (n) { return (n.key + '_enabled') in s; });
+			const legacyEmpty = SOCIAL_LEGACY.every(function (k) { return !String(s[k + '_url'] || '').trim(); });
+			const out = {};
+			SOCIAL_NETWORKS.forEach(function (n) {
+				const url = String(s[n.key + '_url'] || '');
+				let enabled;
+				if (hasFlags) {
+					enabled = !!s[n.key + '_enabled'];
+				} else {
+					enabled = SOCIAL_LEGACY.indexOf(n.key) !== -1 && (!!url.trim() || legacyEmpty);
+				}
+				out[n.key] = { enabled: enabled, url: url || (enabled && legacyEmpty && !hasFlags ? n.def : url) };
+			});
+			return out;
+		}
+
+		function socialRowHtml(n, st) {
+			return '<div class="ahf-social-row' + (st.enabled ? ' is-enabled' : ' is-disabled') + '" data-network="' + n.key + '">'
+				+ '<span class="ahf-social-row-icon">' + n.svg + '</span>'
+				+ '<div class="ahf-social-row-main"><span class="ahf-social-row-label">' + escHtml(n.label) + '</span>'
+				+ '<input type="text" class="ahf-social-url" data-network="' + n.key + '" placeholder="' + escHtml(n.ph) + '" value="' + escHtml(st.url) + '"></div>'
+				+ '<label class="ahf-switch" title="Show ' + escHtml(n.label) + '"><input type="checkbox" class="ahf-social-toggle" data-network="' + n.key + '"' + (st.enabled ? ' checked' : '') + '><span class="ahf-switch-track"></span></label>'
+				+ '</div>';
+		}
+
+		function socialFieldsHtml(s) {
+			const st = socialState(s);
+			let h = '<div class="ahf-form-section">Social networks</div>';
+			h += '<p class="ahf-form-hint">Turn on the networks you have and add your link for each one. A turned-off icon does not show on the website. <strong>Up to 4 icons are shown</strong> in the header: the first four turned on in this list.</p>';
+			h += '<div id="f-social-list">';
+			SOCIAL_NETWORKS.slice(0, 4).forEach(function (n) { h += socialRowHtml(n, st[n.key]); });
+			h += '<div id="f-social-more" hidden>';
+			SOCIAL_NETWORKS.slice(4).forEach(function (n) { h += socialRowHtml(n, st[n.key]); });
+			h += '</div></div>';
+			h += '<button type="button" id="f-social-view-more" class="button ahf-social-view-more">View more networks</button>';
+			h += '<p class="ahf-form-hint" id="f-social-count-hint"></p>';
+			return h;
+		}
+
+		function updateSocialHint(modal) {
+			const hint = modal.querySelector('#f-social-count-hint');
+			if (!hint) return;
+			const on = [];
+			modal.querySelectorAll('.ahf-social-toggle').forEach(function (chk) {
+				if (!chk.checked) return;
+				const net = SOCIAL_NETWORKS.filter(function (n) { return n.key === chk.getAttribute('data-network'); })[0];
+				if (net) on.push(net.label);
+			});
+			if (on.length === 0) {
+				hint.textContent = 'No network is turned on, so no social icons will show.';
+			} else if (on.length <= 4) {
+				hint.textContent = on.length + (on.length === 1 ? ' icon' : ' icons') + ' will show: ' + on.join(', ') + '.';
+			} else {
+				hint.textContent = on.length + ' networks are turned on. Only the first 4 will show: ' + on.slice(0, 4).join(', ') + '. Turn one of those off and the next one takes its place.';
+			}
+		}
+
 		function defaultSettingsFor(type) {
 			const base = {
 				label: '',
@@ -515,13 +586,15 @@
 					base.text = 'Free shipping on orders over $50';
 					break;
 				case 'socials':
-					// Default profile URLs so a freshly placed element shows
-					// its icons right away; the owner replaces them with
-					// their own page links in the settings.
-					base.facebook_url = 'https://facebook.com';
-					base.instagram_url = 'https://instagram.com';
-					base.youtube_url = 'https://youtube.com';
-					base.linkedin_url = 'https://linkedin.com';
+					// The four common networks start turned on with
+					// default profile URLs so a freshly placed element
+					// shows its icons right away; the owner replaces
+					// them with their own page links, and can turn any
+					// network on or off, in the settings (0.0.44).
+					SOCIAL_NETWORKS.forEach(function (n, i) {
+						base[n.key + '_enabled'] = i < 4;
+						base[n.key + '_url'] = i < 4 ? n.def : '';
+					});
 					break;
 			}
 			return base;
@@ -952,11 +1025,7 @@
 				fields += '<div class="ahf-form-row"><label>Button Link URL</label><input type="url" id="f-url" value="' + escHtml(s.url || '#') + '"></div>';
 				fields += '<div class="ahf-setting-block"><span class="ahf-setting-label">Button Style</span>' + segHtml('f-btn-style', [['solid', 'Solid'], ['outline', 'Outline'], ['soft', 'Soft']], s.button_style || 'solid') + '</div>';
 			} else if (el.type === 'socials') {
-				fields += '<div class="ahf-form-row"><label>Facebook URL</label><input type="url" id="f-fb" value="' + escHtml(s.facebook_url || 'https://facebook.com') + '"></div>';
-				fields += '<div class="ahf-form-row"><label>Instagram URL</label><input type="url" id="f-ig" value="' + escHtml(s.instagram_url || 'https://instagram.com') + '"></div>';
-				fields += '<div class="ahf-form-row"><label>YouTube URL</label><input type="url" id="f-yt" value="' + escHtml(s.youtube_url || 'https://youtube.com') + '"></div>';
-				fields += '<div class="ahf-form-row"><label>LinkedIn URL</label><input type="url" id="f-li" value="' + escHtml(s.linkedin_url || 'https://linkedin.com') + '"></div>';
-				fields += '<p class="ahf-form-hint">Replace these with your own page links. Clear a field to hide that one icon.</p>';
+				fields += socialFieldsHtml(s);
 				fields += iconStyleFields(s, 'circle');
 			} else if (el.type === 'search') {
 				fields += '<div class="ahf-form-row"><label>Search Placeholder</label><input type="text" id="f-label" value="' + escHtml(s.label || 'Search...') + '"></div>';
@@ -1042,6 +1111,27 @@
 				});
 			}
 
+			const socialMoreBtn = modal.querySelector('#f-social-view-more');
+			if (socialMoreBtn) {
+				socialMoreBtn.addEventListener('click', function () {
+					const more = modal.querySelector('#f-social-more');
+					const open = more.hidden;
+					more.hidden = !open;
+					socialMoreBtn.textContent = open ? 'View less' : 'View more networks';
+				});
+				modal.querySelectorAll('.ahf-social-toggle').forEach(function (chk) {
+					chk.addEventListener('change', function () {
+						const row = chk.closest('.ahf-social-row');
+						if (row) {
+							row.classList.toggle('is-enabled', chk.checked);
+							row.classList.toggle('is-disabled', !chk.checked);
+						}
+						updateSocialHint(modal);
+					});
+				});
+				updateSocialHint(modal);
+			}
+
 			modal.querySelector('#f-apply-btn').addEventListener('click', function () {
 				function val(id) { const n = modal.querySelector(id); return n ? n.value : null; }
 				function num(id) { const v = val(id); return v === null ? null : Number(v); }
@@ -1058,10 +1148,12 @@
 				if (val('#f-btn-style') !== null) s.button_style = val('#f-btn-style');
 				if (val('#f-call-display') !== null) s.call_display = val('#f-call-display');
 				if (val('#f-url') !== null) s.url = val('#f-url');
-				if (val('#f-fb') !== null) s.facebook_url = val('#f-fb');
-				if (val('#f-ig') !== null) s.instagram_url = val('#f-ig');
-				if (val('#f-yt') !== null) s.youtube_url = val('#f-yt');
-				if (val('#f-li') !== null) s.linkedin_url = val('#f-li');
+				modal.querySelectorAll('.ahf-social-toggle').forEach(function (chk) {
+					s[chk.getAttribute('data-network') + '_enabled'] = chk.checked;
+				});
+				modal.querySelectorAll('.ahf-social-url').forEach(function (inp) {
+					s[inp.getAttribute('data-network') + '_url'] = inp.value;
+				});
 				if (num('#f-tpl') !== null) s.template_id = num('#f-tpl');
 				if (num('#f-spacer-width') !== null) s.width = num('#f-spacer-width');
 				if (num('#f-divider-height') !== null) s.divider_height = num('#f-divider-height');

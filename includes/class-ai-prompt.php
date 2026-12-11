@@ -132,7 +132,7 @@ class AuraHF_AI_Prompt {
 			. "- Categories Menu: `.ahf-categories-menu`, trigger `.ahf-categories-trigger`, panel `.ahf-categories-dropdown`\n"
 			. "- Smart Call Button: `.ahf-call-btn`, phone text `.ahf-call-text`, icon `.ahf-call-icon`. Display is the owner choice per device layout: `.ahf-call-icon-only` is the round icon button, `.ahf-call-with-number` shows icon plus number (unset defaults to number on desktop, icon only on tablet/mobile)\n"
 			. "- Search Form: `.ahf-search-form`, input `.ahf-search-input`\n"
-			. "- Social Icons Bar: `.ahf-social-bar`, links `.ahf-social-link`\n"
+			. "- Social Icons Bar: `.ahf-social-bar`, links `.ahf-social-link` plus a per-network class `.ahf-social-{network}` (facebook, instagram, youtube, linkedin, x, tiktok, whatsapp, telegram, pinterest, threads, snapchat, reddit, twitch, discord, github, dribbble, behance, spotify, vimeo, email, phone, website). The owner enables each network in the element settings and at most four icons are shown, the first four enabled in that order\n"
 			. "- CTA Button: `.ahf-cta-btn`\n"
 			. "- Spacer: `.ahf-spacer` (fixed pixel width set by the dynamic CSS below)\n"
 			. "- Divider: `.ahf-divider` (vertical line, height and color set by the dynamic CSS below)\n"

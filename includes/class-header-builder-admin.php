@@ -413,9 +413,13 @@ class AuraHF_Header_Builder_Admin {
 								'type'     => 'socials',
 								'settings' => [
 									'facebook_url'  => 'https://facebook.com',
+									'facebook_enabled' => true,
 									'instagram_url' => 'https://instagram.com',
+									'instagram_enabled' => true,
 									'youtube_url'   => 'https://youtube.com',
+									'youtube_enabled' => true,
 									'linkedin_url'  => '',
+									'linkedin_enabled' => false,
 								],
 							],
 						],

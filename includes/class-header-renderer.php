@@ -310,48 +310,21 @@ class AuraHF_Header_Renderer {
 				break;
 
 			case 'socials':
-				$networks = [
-					'facebook'  => $settings['facebook_url'] ?? '',
-					'instagram' => $settings['instagram_url'] ?? '',
-					'youtube'   => $settings['youtube_url'] ?? '',
-					'linkedin'  => $settings['linkedin_url'] ?? '',
-				];
-				// An element saved before default URLs existed (or placed
-				// without opening its settings) would render an empty,
-				// invisible bar. When every URL is empty, fall back to the
-				// networks' homepages so the icons show; clearing one field
-				// still hides that single icon once any URL is set.
-				if ( '' === trim( implode( '', $networks ) ) ) {
-					$networks = [
-						'facebook'  => 'https://facebook.com',
-						'instagram' => 'https://instagram.com',
-						'youtube'   => 'https://youtube.com',
-						'linkedin'  => 'https://linkedin.com',
-					];
-				}
+				// Every network the owner enabled, in list order, at
+				// most four icons (0.0.44). Disabled networks are not
+				// rendered at all. Pre-0.0.44 elements keep showing
+				// exactly what they showed before; see
+				// AuraHF_Social_Networks::resolve().
+				$social_icons = AuraHF_Social_Networks::resolve( $settings );
 				?>
 				<?php list( $icon_classes, $icon_vars ) = self::icon_attrs( $settings, 'circle' ); ?>
 				<div class="ahf-element ahf-social-bar<?php echo esc_attr( $instance_class . $icon_classes ); ?>"<?php echo '' !== $icon_vars ? ' style="' . esc_attr( $icon_vars ) . '"' : ''; ?>>
-					<?php if ( ! empty( $networks['facebook'] ) ) : ?>
-						<a href="<?php echo esc_url( $networks['facebook'] ); ?>" target="_blank" rel="noopener noreferrer" class="ahf-social-link" aria-label="Facebook">
-							<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+					<?php foreach ( $social_icons as $social_icon ) : ?>
+						<?php list( $net_key, $net_label, $net_href, $net_svg ) = $social_icon; ?>
+						<a href="<?php echo esc_url( $net_href ); ?>"<?php echo ( 0 === strpos( $net_href, 'http' ) ) ? ' target="_blank" rel="noopener noreferrer"' : ''; ?> class="ahf-social-link ahf-social-<?php echo esc_attr( $net_key ); ?>" data-network="<?php echo esc_attr( $net_key ); ?>" aria-label="<?php echo esc_attr( $net_label ); ?>">
+							<?php echo $net_svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed plugin glyph, no user input. ?>
 						</a>
-					<?php endif; ?>
-					<?php if ( ! empty( $networks['instagram'] ) ) : ?>
-						<a href="<?php echo esc_url( $networks['instagram'] ); ?>" target="_blank" rel="noopener noreferrer" class="ahf-social-link" aria-label="Instagram">
-							<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-						</a>
-					<?php endif; ?>
-					<?php if ( ! empty( $networks['youtube'] ) ) : ?>
-						<a href="<?php echo esc_url( $networks['youtube'] ); ?>" target="_blank" rel="noopener noreferrer" class="ahf-social-link" aria-label="YouTube">
-							<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
-						</a>
-					<?php endif; ?>
-					<?php if ( ! empty( $networks['linkedin'] ) ) : ?>
-						<a href="<?php echo esc_url( $networks['linkedin'] ); ?>" target="_blank" rel="noopener noreferrer" class="ahf-social-link" aria-label="LinkedIn">
-							<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
-						</a>
-					<?php endif; ?>
+					<?php endforeach; ?>
 				</div>
 				<?php
 				break;
