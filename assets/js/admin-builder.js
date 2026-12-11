@@ -1025,6 +1025,7 @@
 			let f = '<div class="ahf-form-section">Dropdown panel</div>';
 			f += setColorHtml('dropdown_bg', 'Dropdown Background', s.dropdown_bg);
 			f += setColorHtml('dropdown_color', 'Dropdown Text Color', s.dropdown_color);
+			f += '<span class="ahf-setting-desc">Automatic (empty) = same color as the main menu text, at every submenu level. Choose a color only if dropdown items should differ.</span>';
 			f += setColorHtml('dropdown_hover_bg', 'Dropdown Hover Background', s.dropdown_hover_bg);
 			if (withWidth) f += setNumHtml('dropdown_width', 'Dropdown Width (px, 0 = inherit)', s.dropdown_width, 0, 600);
 			return f;
@@ -1114,7 +1115,7 @@
 					extraStyle += boxFields(s, { title: 'Toggle button background & border', noPad: true })
 						+ '<div class="ahf-form-section">Drawer panel</div>'
 						+ setColorHtml('drawer_bg', 'Drawer Background', s.drawer_bg)
-						+ setColorHtml('drawer_color', 'Drawer Text Color', s.drawer_color)
+						+ setColorHtml('drawer_color', 'Drawer Text Color (Automatic = menu color)', s.drawer_color)
 						+ setNumHtml('drawer_width', 'Drawer Width (px, 0 = inherit)', s.drawer_width, 0, 600);
 				}
 			} else if (el.type === 'call_button') {

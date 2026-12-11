@@ -8,7 +8,7 @@
 
 Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePress, and Kadence**) complete, update-safe header and footer customization without layout breakage.
 
-**Current version:** 0.0.45 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
+**Current version:** 0.0.46 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
 
 ## Why AuraHF Exists
 
@@ -91,6 +91,9 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 6. Optional: open **AuraHF > Custom CSS & AI Prompt** to copy a ready made prompt describing your header or footer, and paste CSS from any AI assistant into the matching editor.
 
 ## Changelog
+
+### 0.0.46
+- One menu text color at every level: submenu items no longer show a faded gray that does not match the main menu. Dropdown items, nested submenus however deep, mega menu headings and links, categories dropdown items and mobile drawer items now inherit the selected menu text color at full strength, the same color as the top-level items. The Dropdown Text Color setting is now clearly optional: leave it on Automatic (empty) for the same color as the main menu, or choose a color only when dropdown items should deliberately differ, and then it applies to every dropdown level. Hover and active item colors behave as before.
 
 ### 0.0.45
 - Complete widget settings: every one of the 16 header elements now carries the settings, animation and effects it ought to have, inside its own settings popup. Shared across widgets: typography (font weight, letter spacing, text transform), hover effect (lift, grow, shrink, fade), entrance animation (fade in, slide up, zoom in), shadow (soft, medium, strong) and transition speed, all off/inherit by default and respecting prefers-reduced-motion. Per widget: Logo gains custom link, new-tab choice, alt text, sticky and transparent-header logo variants, max height, corner radius and alignment; Main Menu gains active item color, dropdown background/text/hover colors, dropdown radius and submenu font size; Categories gains icon/chevron toggles, trigger colors, padding and radius, and dropdown width and colors; Smart Call Button gains a label before the number, icon toggle, background/hover/border/radius/padding; Search gains input width, icon position, submit button toggle, form background and border, placeholder color and button hover color; Social Icons gain icon gap, icon box size, new-tab toggle and alignment; CTA Button gains a built-in icon with position, new-tab choice, colors, border, radius, padding and a working outline style; Mobile Hamburger gains a button label, drawer title, burger icon styles (three lines, two lines, dots), toggle colors and drawer background, text color and width; Elementor Template gains alignment, max width, wrapper background, radius and padding; Spacer gains a flexible grow mode; Divider gains thickness, dashed/dotted styles and opacity; Cart, Wishlist and Compare gain badge background, text color and size plus icon-to-label gap and new-tab choice; My Account gains separate logged-in/logged-out labels; Text gains an optional link, alignment, line height, background, radius and padding. Every default matches the previous rendering, so existing headers are unchanged until a setting is chosen. Per-element dynamic CSS is now scoped under the header ID so owner settings reliably win over theme-seal rules.

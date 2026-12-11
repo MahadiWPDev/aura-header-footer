@@ -397,10 +397,18 @@ class AuraHF_Dynamic_CSS {
 			if ( ! empty( $panel_decl ) ) {
 				$rules[] = $panel . ' { ' . implode( '; ', $panel_decl ) . '; }';
 			}
+			// Dropdown text color (0.0.45/0.0.46): empty means the
+			// submenu levels use the same selected menu text color
+			// as the top level, inherited at full strength from the
+			// base CSS. Only an explicitly chosen color overrides
+			// it, and then it applies to every dropdown level,
+			// mega links, categories and drawer items alike. Hover
+			// selectors are more specific, so hover still wins.
 			$dropdown_color = AuraHF_Security::sanitize_color_value( $settings['dropdown_color'] ?? '', '' );
 			if ( '' !== $dropdown_color ) {
 				$rules[] = $selector . ' ul.sub-menu li a, ' . $selector . ' .ahf-mega-menu-panel a, '
-					. $selector . ' .ahf-cat-list li a { color: ' . $dropdown_color . '; }';
+					. $selector . ' .ahf-cat-list li a, ' . $selector . ' .ahf-mobile-nav-list li a'
+					. ' { color: ' . $dropdown_color . '; opacity: 1; }';
 			}
 			$dropdown_hover_bg = AuraHF_Security::sanitize_color_value( $settings['dropdown_hover_bg'] ?? '', '' );
 			if ( '' !== $dropdown_hover_bg ) {
@@ -483,7 +491,7 @@ class AuraHF_Dynamic_CSS {
 				$rules[] = $selector . ' .ahf-mobile-drawer { ' . implode( '; ', $drawer ) . '; }';
 			}
 			if ( '' !== $drawer_color ) {
-				$rules[] = $selector . ' .ahf-mobile-nav-list > li > .ahf-link-row > a { color: ' . $drawer_color . '; }';
+				$rules[] = $selector . ' .ahf-mobile-nav-list li a { color: ' . $drawer_color . '; opacity: 1; }';
 			}
 		}
 

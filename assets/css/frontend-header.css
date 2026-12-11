@@ -234,6 +234,11 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 }
 
 /* Primary Menu & Mega Menu */
+/* One menu text color at every level (0.0.46): top-level items,
+   dropdowns, nested submenus, mega columns, categories and the
+   mobile drawer all inherit the selected menu text color at full
+   strength. No gray/faded submenu default. An explicitly set
+   Dropdown Text Color (dynamic CSS) is the only override. */
 .ahf-nav-menu {
 	display: flex;
 	align-items: center;
@@ -335,7 +340,7 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 		left: 0;
 		min-width: 230px;
 		background: #ffffff;
-		color: #0f172a;
+		color: inherit;
 		border: 1px solid rgba(15, 23, 42, 0.08);
 		border-radius: 10px;
 		box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
@@ -391,7 +396,8 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 		width: 100%;
 		box-sizing: border-box;
 		padding: 11px 18px;
-		color: #1e293b;
+		color: inherit;
+		opacity: 1;
 		text-decoration: none;
 		font-size: 14px;
 		font-weight: 500;
@@ -440,7 +446,7 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	left: 0;
 	min-width: 260px;
 	background: #ffffff;
-	color: #0f172a;
+	color: inherit;
 	border: 1px solid #e2e8f0;
 	border-radius: 8px;
 	box-shadow: 0 15px 35px rgba(15, 23, 42, 0.12);
@@ -471,7 +477,8 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	width: 100%;
 	box-sizing: border-box;
 	padding: 11px 16px;
-	color: #1e293b;
+	color: inherit;
+	opacity: 1;
 	text-decoration: none;
 	font-size: 14px;
 	font-weight: 500;
@@ -887,7 +894,7 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	max-width: 85vw;
 	height: 100vh;
 	background: #ffffff;
-	color: #0f172a;
+	color: inherit;
 	z-index: 99999;
 	padding: 20px;
 	overflow-y: auto;
@@ -943,7 +950,8 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 .ahf-mobile-nav-list > li > .ahf-link-row > a {
 	display: block;
 	padding: 11px 0;
-	color: #0f172a;
+	color: inherit;
+	opacity: 1;
 	text-decoration: none;
 	font-weight: 600;
 	font-size: 15px;
@@ -975,7 +983,8 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	width: 100%;
 	box-sizing: border-box;
 	padding: 11px 12px;
-	color: #475569;
+	color: inherit;
+	opacity: 1;
 	text-decoration: none;
 	font-size: 14px;
 }
@@ -1242,7 +1251,7 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 		left: 0;
 		min-width: 230px;
 		background: #ffffff;
-		color: #0f172a;
+		color: inherit;
 		border: 1px solid rgba(15, 23, 42, 0.08);
 		border-radius: 10px;
 		box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
@@ -1305,7 +1314,8 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 		width: 100%;
 		box-sizing: border-box;
 		padding: 11px 18px;
-		color: #1e293b;
+		color: inherit;
+		opacity: 1;
 		text-decoration: none;
 		font-size: 14px;
 		font-weight: 500;
@@ -1342,7 +1352,8 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	padding: 2px 8px 10px;
 	margin-bottom: 8px;
 	border-bottom: 2px solid var(--ahf-row-accent, #2563eb);
-	color: #0f172a;
+	color: inherit;
+	opacity: 1;
 	font-size: 13px;
 	font-weight: 700;
 	letter-spacing: 0.06em;
@@ -1360,7 +1371,8 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	display: block;
 	padding: 7px 8px;
 	border-radius: 6px;
-	color: #334155;
+	color: inherit;
+	opacity: 1;
 	font-size: 14px;
 	font-weight: 500;
 	text-decoration: none;
@@ -1488,7 +1500,7 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 }
 
 .ahf-dropdowns-dark .ahf-mega-column-link {
-	color: #cbd5e1;
+	color: #f8fafc;
 }
 
 .ahf-dropdowns-dark .ahf-mega-column-link:hover,
@@ -1799,7 +1811,8 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	display: block;
 	box-sizing: border-box;
 	padding: 11px 16px 11px 32px;
-	color: #1e293b;
+	color: inherit;
+	opacity: 1;
 	text-decoration: none;
 	font-size: 14px;
 	font-weight: 500;
