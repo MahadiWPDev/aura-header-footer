@@ -37,7 +37,8 @@ class AuraHF_Dynamic_CSS {
 			return '';
 		}
 
-		$rules = [];
+		$rules   = [];
+		$general = is_array( $config['general'] ?? null ) ? $config['general'] : [];
 
 		foreach ( AuraHF_Header_Builder_Admin::device_keys() as $device ) {
 			$rows = $devices[ $device ]['rows'] ?? [];
@@ -53,7 +54,10 @@ class AuraHF_Dynamic_CSS {
 						continue;
 					}
 					foreach ( $elements as $element ) {
-						$rule = self::element_rule( $element, $device );
+						$rule = self::element_rule( $element, $device, [
+							'row_text'       => $row['text_color'] ?? '',
+							'dropdowns_dark' => ! empty( $general['dropdowns_dark'] ),
+						] );
 						if ( '' !== $rule ) {
 							$rules[] = $rule;
 						}
@@ -79,7 +83,7 @@ class AuraHF_Dynamic_CSS {
 	 * @param string $device  Device variant the element belongs to.
 	 * @return string One combined rule block, or empty string.
 	 */
-	private static function element_rule( $element, $device = 'desktop' ) {
+	private static function element_rule( $element, $device = 'desktop', $context = [] ) {
 		if ( ! is_array( $element ) || empty( $element['id'] ) || empty( $element['type'] ) ) {
 			return '';
 		}
@@ -397,18 +401,34 @@ class AuraHF_Dynamic_CSS {
 			if ( ! empty( $panel_decl ) ) {
 				$rules[] = $panel . ' { ' . implode( '; ', $panel_decl ) . '; }';
 			}
-			// Dropdown text color (0.0.45/0.0.46): empty means the
-			// submenu levels use the same selected menu text color
-			// as the top level, inherited at full strength from the
-			// base CSS. Only an explicitly chosen color overrides
-			// it, and then it applies to every dropdown level,
-			// mega links, categories and drawer items alike. Hover
-			// selectors are more specific, so hover still wins.
+			// Submenu Text Color (0.0.45 dropdown_color, renamed in
+			// the UI in 0.0.47). An explicitly chosen color applies
+			// to every submenu level, mega links and headings,
+			// categories and drawer items alike; hover selectors are
+			// more specific, so hover still wins. Automatic (empty)
+			// keeps the 0.0.46 rule, the same selected menu text
+			// color at every level inherited at full strength, but
+			// only when that color is actually readable on the
+			// dropdown panel background. A white menu on a blue bar
+			// used to inherit white onto the white panel and the
+			// submenu vanished (0.0.47): when contrast is too low,
+			// Automatic falls back to a strong dark color on light
+			// panels or white on dark panels.
+			$submenu_selectors = $selector . ' ul.sub-menu li a, ' . $selector . ' ul.sub-menu .ahf-submenu-toggle, '
+				. $selector . ' .ahf-mega-menu-panel a, ' . $selector . ' .ahf-mega-column-heading, '
+				. $selector . ' .ahf-cat-list li a, ' . $selector . ' .ahf-mobile-nav-list li a';
 			$dropdown_color = AuraHF_Security::sanitize_color_value( $settings['dropdown_color'] ?? '', '' );
 			if ( '' !== $dropdown_color ) {
-				$rules[] = $selector . ' ul.sub-menu li a, ' . $selector . ' .ahf-mega-menu-panel a, '
-					. $selector . ' .ahf-cat-list li a, ' . $selector . ' .ahf-mobile-nav-list li a'
-					. ' { color: ' . $dropdown_color . '; opacity: 1; }';
+				$rules[] = $submenu_selectors . ' { color: ' . $dropdown_color . '; opacity: 1; }';
+			} elseif ( 'mobile_burger' !== $type ) {
+				$inherited = '' !== $text_color ? $text_color
+					: AuraHF_Security::sanitize_color_value( $context['row_text'] ?? '', '#0f172a' );
+				$panel_bg  = '' !== $dropdown_bg ? $dropdown_bg
+					: ( ! empty( $context['dropdowns_dark'] ) ? '#111827' : '#ffffff' );
+				$readable  = self::readable_fallback( $inherited, $panel_bg );
+				if ( '' !== $readable ) {
+					$rules[] = $submenu_selectors . ' { color: ' . $readable . '; opacity: 1; }';
+				}
 			}
 			$dropdown_hover_bg = AuraHF_Security::sanitize_color_value( $settings['dropdown_hover_bg'] ?? '', '' );
 			if ( '' !== $dropdown_hover_bg ) {
@@ -492,6 +512,18 @@ class AuraHF_Dynamic_CSS {
 			}
 			if ( '' !== $drawer_color ) {
 				$rules[] = $selector . ' .ahf-mobile-nav-list li a { color: ' . $drawer_color . '; opacity: 1; }';
+			} elseif ( '' === AuraHF_Security::sanitize_color_value( $settings['dropdown_color'] ?? '', '' ) ) {
+				// Drawer Automatic (0.0.47): same readable-color guard
+				// as the dropdown, so white menu text on a colored bar
+				// never lands invisible on the white drawer.
+				$inherited = '' !== $text_color ? $text_color
+					: AuraHF_Security::sanitize_color_value( $context['row_text'] ?? '', '#0f172a' );
+				$drawer_panel_bg = '' !== $drawer_bg ? $drawer_bg
+					: ( ! empty( $context['dropdowns_dark'] ) ? '#111827' : '#ffffff' );
+				$readable = self::readable_fallback( $inherited, $drawer_panel_bg );
+				if ( '' !== $readable ) {
+					$rules[] = $selector . ' .ahf-mobile-nav-list li a, ' . $selector . ' .ahf-mobile-nav-list .ahf-submenu-toggle { color: ' . $readable . '; opacity: 1; }';
+				}
 			}
 		}
 
@@ -558,5 +590,79 @@ class AuraHF_Dynamic_CSS {
 		}
 
 		return implode( "\n", $rules );
+	}
+
+	/**
+	 * Parse a sanitized hex or rgb()/rgba() color into [r, g, b].
+	 *
+	 * @param string $color Color value.
+	 * @return array|null RGB triple 0-255, or null when unparseable.
+	 */
+	private static function parse_rgb( $color ) {
+		$color = trim( (string) $color );
+		if ( preg_match( '/^#([0-9a-fA-F]{3})$/', $color, $m ) ) {
+			return [
+				hexdec( $m[1][0] . $m[1][0] ),
+				hexdec( $m[1][1] . $m[1][1] ),
+				hexdec( $m[1][2] . $m[1][2] ),
+			];
+		}
+		if ( preg_match( '/^#([0-9a-fA-F]{6})$/', $color, $m ) ) {
+			return [
+				hexdec( substr( $m[1], 0, 2 ) ),
+				hexdec( substr( $m[1], 2, 2 ) ),
+				hexdec( substr( $m[1], 4, 2 ) ),
+			];
+		}
+		if ( preg_match( '/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/', $color, $m ) ) {
+			return [ min( 255, (int) $m[1] ), min( 255, (int) $m[2] ), min( 255, (int) $m[3] ) ];
+		}
+		return null;
+	}
+
+	/**
+	 * WCAG relative luminance of an RGB triple.
+	 *
+	 * @param array $rgb RGB triple 0-255.
+	 * @return float Luminance 0-1.
+	 */
+	private static function luminance( $rgb ) {
+		$parts = [];
+		foreach ( $rgb as $channel ) {
+			$c       = $channel / 255;
+			$parts[] = $c <= 0.03928 ? $c / 12.92 : pow( ( $c + 0.055 ) / 1.055, 2.4 );
+		}
+		return 0.2126 * $parts[0] + 0.7152 * $parts[1] + 0.0722 * $parts[2];
+	}
+
+	/**
+	 * Automatic submenu color guard (0.0.47).
+	 *
+	 * Returns '' when the inherited menu color is readable on the
+	 * panel background (contrast ratio at least 3:1), so the same
+	 * selected color carries into every submenu level. When it is
+	 * not readable, for example white menu text on the white
+	 * dropdown panel, returns whichever of strong dark or white
+	 * reads better on that panel.
+	 *
+	 * @param string $inherited Inherited menu text color.
+	 * @param string $panel_bg  Dropdown or drawer background color.
+	 * @return string Fallback color, or '' to keep inheriting.
+	 */
+	private static function readable_fallback( $inherited, $panel_bg ) {
+		$fg = self::parse_rgb( $inherited );
+		$bg = self::parse_rgb( $panel_bg );
+		if ( null === $fg || null === $bg ) {
+			return '';
+		}
+		$fg_lum   = self::luminance( $fg );
+		$bg_lum   = self::luminance( $bg );
+		$contrast = ( max( $fg_lum, $bg_lum ) + 0.05 ) / ( min( $fg_lum, $bg_lum ) + 0.05 );
+		if ( $contrast >= 3.0 ) {
+			return '';
+		}
+		$dark_contrast  = ( $bg_lum + 0.05 ) / ( self::luminance( [ 15, 23, 42 ] ) + 0.05 );
+		$white_contrast = 1.05 / ( $bg_lum + 0.05 );
+		return $dark_contrast >= $white_contrast ? '#0f172a' : '#ffffff';
 	}
 }

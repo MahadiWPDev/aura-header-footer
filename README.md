@@ -8,7 +8,7 @@
 
 Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePress, and Kadence**) complete, update-safe header and footer customization without layout breakage.
 
-**Current version:** 0.0.46 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
+**Current version:** 0.0.47 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
 
 ## Why AuraHF Exists
 
@@ -91,6 +91,9 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 6. Optional: open **AuraHF > Custom CSS & AI Prompt** to copy a ready made prompt describing your header or footer, and paste CSS from any AI assistant into the matching editor.
 
 ## Changelog
+
+### 0.0.47
+- Submenu text can no longer disappear: on a blue header bar with white menu text, the white dropdown panel inherited that white and submenu items were invisible until hovered. The menu settings now carry a clearly labeled **Submenu Text Color** option right under Text Color and Hover Color in the Main Menu and Categories settings (the Mobile Hamburger keeps its Drawer & Submenu Text Color), and its Automatic default is contrast aware. Automatic keeps the same selected menu color at every submenu level when that color reads well on the dropdown background, and falls back to a strong dark color on light panels or white on dark panels when it would not, so submenu text is always readable. Choosing a Submenu Text Color explicitly still wins at every submenu depth, in mega menu columns, categories and the mobile drawer, and hover and active colors behave as before. Saved colors from the previous Dropdown Text Color setting carry over unchanged.
 
 ### 0.0.46
 - One menu text color at every level: submenu items no longer show a faded gray that does not match the main menu. Dropdown items, nested submenus however deep, mega menu headings and links, categories dropdown items and mobile drawer items now inherit the selected menu text color at full strength, the same color as the top-level items. The Dropdown Text Color setting is now clearly optional: leave it on Automatic (empty) for the same color as the main menu, or choose a color only when dropdown items should deliberately differ, and then it applies to every dropdown level. Hover and active item colors behave as before.

@@ -1024,8 +1024,6 @@
 		function dropdownFields(s, withWidth) {
 			let f = '<div class="ahf-form-section">Dropdown panel</div>';
 			f += setColorHtml('dropdown_bg', 'Dropdown Background', s.dropdown_bg);
-			f += setColorHtml('dropdown_color', 'Dropdown Text Color', s.dropdown_color);
-			f += '<span class="ahf-setting-desc">Automatic (empty) = same color as the main menu text, at every submenu level. Choose a color only if dropdown items should differ.</span>';
 			f += setColorHtml('dropdown_hover_bg', 'Dropdown Hover Background', s.dropdown_hover_bg);
 			if (withWidth) f += setNumHtml('dropdown_width', 'Dropdown Width (px, 0 = inherit)', s.dropdown_width, 0, 600);
 			return f;
@@ -1043,6 +1041,10 @@
 			let f = '<div class="ahf-form-section">Colors and sizes (optional, Automatic = inherit)</div>';
 			f += colorFieldHtml('f-text-color', 'Text Color', s.text_color || '', true);
 			f += colorFieldHtml('f-hover-color', 'Hover Color', s.hover_color || '', true);
+			if (type === 'main_menu' || type === 'categories_menu') {
+				f += setColorHtml('dropdown_color', 'Submenu Text Color', s.dropdown_color);
+				f += '<span class="ahf-setting-desc">Color of the submenu and dropdown items, at every level. Automatic (empty) picks a readable color for the dropdown background: the same color as the main menu when it reads well there, otherwise a strong dark or white so submenu text never disappears, for example white menu text on a blue bar over the white dropdown.</span>';
+			}
 			f += '<div class="ahf-form-row"><label>Font Size (px, 0 = inherit)</label><input type="number" id="f-font-size" min="0" max="60" value="' + escHtml(s.font_size || 0) + '"></div>';
 			f += '<div class="ahf-form-row"><label>Icon Size (px, 0 = inherit)</label><input type="number" id="f-icon-size" min="0" max="64" value="' + escHtml(s.icon_size || 0) + '"></div>';
 			f += '<div class="ahf-form-row"><label>Side Spacing (px, margin on both sides)</label><input type="number" id="f-spacing" min="0" max="80" value="' + escHtml(s.spacing || 0) + '"></div>';
@@ -1115,7 +1117,8 @@
 					extraStyle += boxFields(s, { title: 'Toggle button background & border', noPad: true })
 						+ '<div class="ahf-form-section">Drawer panel</div>'
 						+ setColorHtml('drawer_bg', 'Drawer Background', s.drawer_bg)
-						+ setColorHtml('drawer_color', 'Drawer Text Color (Automatic = menu color)', s.drawer_color)
+						+ setColorHtml('drawer_color', 'Drawer & Submenu Text Color', s.drawer_color)
+						+ '<span class="ahf-setting-desc">Color of the drawer menu and submenu items. Automatic (empty) picks a readable color for the drawer background, so white menu text never disappears on the white drawer.</span>'
 						+ setNumHtml('drawer_width', 'Drawer Width (px, 0 = inherit)', s.drawer_width, 0, 600);
 				}
 			} else if (el.type === 'call_button') {
