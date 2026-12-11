@@ -160,7 +160,7 @@ class AuraHF_Header_Renderer {
 	private static function icon_attrs( $settings, $default_style ) {
 		$style = in_array( $settings['icon_style'] ?? '', [ 'plain', 'circle', 'ring', 'rounded' ], true )
 			? $settings['icon_style'] : $default_style;
-		$anim  = in_array( $settings['icon_hover_anim'] ?? '', [ 'lift', 'zoom', 'fill' ], true )
+		$anim  = in_array( $settings['icon_hover_anim'] ?? '', [ 'lift', 'sink', 'zoom', 'shrink', 'pulse', 'bounce', 'wobble', 'rotate', 'fill' ], true )
 			? $settings['icon_hover_anim'] : 'none';
 		$classes = ' ahf-icon-style-' . $style . ' ahf-icon-anim-' . $anim;
 		$vars    = '';
@@ -302,7 +302,7 @@ class AuraHF_Header_Renderer {
 				<div class="ahf-element ahf-social-bar<?php echo esc_attr( $instance_class . $icon_classes ); ?>"<?php echo '' !== $icon_vars ? ' style="' . esc_attr( $icon_vars ) . '"' : ''; ?>>
 					<?php if ( ! empty( $networks['facebook'] ) ) : ?>
 						<a href="<?php echo esc_url( $networks['facebook'] ); ?>" target="_blank" rel="noopener noreferrer" class="ahf-social-link" aria-label="Facebook">
-							<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+							<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
 						</a>
 					<?php endif; ?>
 					<?php if ( ! empty( $networks['instagram'] ) ) : ?>

@@ -741,8 +741,8 @@
 			f += colorFieldHtml('f-icon-color', 'Icon Color', s.icon_color || '', true);
 			f += colorFieldHtml('f-icon-hover-color', 'Icon Hover Color', s.icon_hover_color || '', true);
 			f += '<div class="ahf-setting-block"><span class="ahf-setting-label">Hover animation</span>'
-				+ segHtml('f-icon-hover-anim', [['none', 'None'], ['lift', 'Lift up'], ['zoom', 'Zoom'], ['fill', 'Fill background']], s.icon_hover_anim || 'none')
-				+ '</div>';
+				+ segHtml('f-icon-hover-anim', [['none', 'None'], ['lift', 'Float'], ['sink', 'Sink'], ['zoom', 'Grow'], ['shrink', 'Shrink'], ['pulse', 'Pulse'], ['bounce', 'Bounce'], ['wobble', 'Wobble'], ['rotate', 'Rotate'], ['fill', 'Fill']], s.icon_hover_anim || 'none')
+				+ '<span class="ahf-setting-desc">The popular hover effects, the same family Elementor offers. Fill paints the background with the hover color.</span></div>';
 			return f;
 		}
 

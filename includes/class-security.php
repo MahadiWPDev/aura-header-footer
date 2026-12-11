@@ -225,7 +225,7 @@ class AuraHF_Security {
 				'icon_style'       => in_array( $settings['icon_style'] ?? '', [ 'plain', 'circle', 'ring', 'rounded' ], true ) ? $settings['icon_style'] : '',
 				'icon_color'       => self::sanitize_color_value( $settings['icon_color'] ?? '', '' ),
 				'icon_hover_color' => self::sanitize_color_value( $settings['icon_hover_color'] ?? '', '' ),
-				'icon_hover_anim'  => in_array( $settings['icon_hover_anim'] ?? '', [ 'none', 'lift', 'zoom', 'fill' ], true ) ? $settings['icon_hover_anim'] : 'none',
+				'icon_hover_anim'  => in_array( $settings['icon_hover_anim'] ?? '', [ 'none', 'lift', 'sink', 'zoom', 'shrink', 'pulse', 'bounce', 'wobble', 'rotate', 'fill' ], true ) ? $settings['icon_hover_anim'] : 'none',
 				'font_size'     => max( 0, min( 60, absint( $settings['font_size'] ?? 0 ) ) ),
 				'icon_size'     => max( 0, min( 64, absint( $settings['icon_size'] ?? 0 ) ) ),
 				'spacing'       => max( 0, min( 80, absint( $settings['spacing'] ?? 0 ) ) ),
