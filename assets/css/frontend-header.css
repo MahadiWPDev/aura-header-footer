@@ -14,6 +14,26 @@
 	box-shadow: 0 8px 28px rgba(15, 23, 42, 0.09);
 }
 
+/* Logged in, the sticky header must sit exactly below the WP admin
+   bar, not under it (0.0.41: without this offset the top 32px of
+   the header stayed hidden behind the admin bar and the header
+   looked half-open). The admin bar is 32px tall, 46px at 782px and
+   below, and at 600px and below it is absolute and scrolls away,
+   so the stuck header returns to the viewport top there. */
+body.admin-bar .ahf-site-header.ahf-is-sticky-enabled.is-stuck {
+	top: 32px;
+}
+@media (max-width: 782px) {
+	body.admin-bar .ahf-site-header.ahf-is-sticky-enabled.is-stuck {
+		top: 46px;
+	}
+}
+@media (max-width: 600px) {
+	body.admin-bar .ahf-site-header.ahf-is-sticky-enabled.is-stuck {
+		top: 0;
+	}
+}
+
 /* Sticky animation choices (Settings > Sticky header > Sticky animation). */
 /* Duration is the owner's Animation Speed choice (0.0.37); the
    default Smooth timing is slower and gentler than the old drop-in. */
@@ -101,6 +121,12 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 @media (max-width: 782px) {
 	body.admin-bar .ahf-transparent-header.is-stuck {
 		top: 46px;
+	}
+}
+@media (max-width: 600px) {
+	/* Admin bar is absolute here and scrolls away. */
+	body.admin-bar .ahf-transparent-header.is-stuck {
+		top: 0;
 	}
 }
 .ahf-transparent-header.is-stuck .ahf-main-header {
