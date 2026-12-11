@@ -933,6 +933,16 @@
 					fields += '<option value="' + escHtml(m.slug) + '"' + (s.menu_slug === m.slug ? ' selected' : '') + '>' + escHtml(m.name) + '</option>';
 				});
 				fields += '</select></div>';
+				if (el.type === 'mobile_burger') {
+					// Mobile Menu Style also lives here, where owners look
+					// for it (0.0.43). It is the same single header setting
+					// as Header Settings > General (state.general
+					// .mobile_menu_style), surfaced in both places, so the
+					// two controls can never disagree.
+					fields += '<div class="ahf-setting-block"><span class="ahf-setting-label">Mobile Menu Style</span>'
+						+ segHtml('f-mobile-menu-style', [['right', 'From Right'], ['left', 'From Left'], ['bottom', 'From Bottom'], ['dropdown', 'Slide Down'], ['popup', 'Popup']], state.general.mobile_menu_style || 'right')
+						+ '<span class="ahf-setting-desc">How this burger menu opens: off-canvas from the right or left, a drawer sliding up from the bottom, a panel sliding down from under the header, or a popup panel below the header with the page still visible underneath. Same setting as in Header Settings.</span></div>';
+				}
 			} else if (el.type === 'call_button') {
 				fields += '<div class="ahf-form-row"><label>Phone Number</label><input type="text" id="f-phone" value="' + escHtml(s.phone || '+1 (800) 555-0199') + '"></div>';
 				fields += '<div class="ahf-setting-block"><span class="ahf-setting-label">Button Style</span>' + segHtml('f-btn-style', [['solid', 'Solid'], ['outline', 'Outline'], ['soft', 'Soft']], s.button_style || 'solid') + '</div>';
@@ -1042,6 +1052,7 @@
 				if (num('#f-mob-w') !== null) s.mobile_width = num('#f-mob-w');
 				if (val('#f-label') !== null) s.label = val('#f-label');
 				if (val('#f-menu') !== null) s.menu_slug = val('#f-menu');
+				if (val('#f-mobile-menu-style') !== null) state.general.mobile_menu_style = val('#f-mobile-menu-style') || 'right';
 				if (val('#f-hover-style') !== null) s.hover_style = val('#f-hover-style');
 				if (val('#f-phone') !== null) s.phone = val('#f-phone');
 				if (val('#f-btn-style') !== null) s.button_style = val('#f-btn-style');

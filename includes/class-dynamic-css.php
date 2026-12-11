@@ -151,7 +151,37 @@ class AuraHF_Dynamic_CSS {
 			if ( 'text' === $type ) {
 				$hover_selectors = $selector . ':hover, ' . $hover_selectors;
 			}
+			// Menu elements need selectors at least as specific as the
+			// built-in menu hover rules in frontend-header.css. The
+			// generic "a:hover" rule above (0,3,1) lost to the top-level
+			// rule ".ahf-nav-menu > li:hover > .ahf-link-row > a"
+			// (0,3,2), the dropdown and categories rules, and the pill
+			// rule (0,4,2), so the owner's hover color saved and was
+			// emitted but the accent blue (or pill white) always won
+			// (0.0.43). Mirroring those structures under the device and
+			// element scope puts the chosen color on top for top-level,
+			// dropdown, mega column, categories and drawer links alike,
+			// while the current-item color keeps the accent when the
+			// item is not hovered.
+			if ( in_array( $type, [ 'main_menu', 'categories_menu', 'mobile_burger' ], true ) ) {
+				$menu_hover = [
+					$selector . ' .ahf-nav-menu > li:hover > .ahf-link-row > a',
+					$selector . ' .ahf-nav-menu ul.sub-menu li:hover > .ahf-link-row > a',
+					$selector . ' .ahf-nav-menu ul.sub-menu li a:hover',
+					$selector . ' .ahf-mega-menu-panel a:hover',
+					$selector . ' .ahf-cat-list > li:hover > .ahf-link-row > a',
+					$selector . ' .ahf-cat-list ul.sub-menu li:hover > .ahf-link-row > a',
+					$selector . ' .ahf-mobile-nav-list li > .ahf-link-row > a:hover',
+					$selector . ' .ahf-mobile-nav-list ul.sub-menu li a:hover',
+				];
+				$hover_selectors .= ', ' . implode( ', ', $menu_hover );
+			}
 			$rules[] = $hover_selectors . ' { color: ' . $hover_color . '; }';
+			if ( 'main_menu' === $type ) {
+				// The underline bar follows the chosen hover color too,
+				// instead of staying on the row accent.
+				$rules[] = $selector . '.ahf-hover-underline .ahf-nav-menu > li:hover > .ahf-link-row > a::after { background-color: ' . $hover_color . '; }';
+			}
 		}
 
 		$icon_size = absint( $settings['icon_size'] ?? 0 );

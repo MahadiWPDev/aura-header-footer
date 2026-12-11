@@ -8,7 +8,7 @@
 
 Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePress, and Kadence**) complete, update-safe header and footer customization without layout breakage.
 
-**Current version:** 0.0.42 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
+**Current version:** 0.0.43 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
 
 ## Why AuraHF Exists
 
@@ -91,6 +91,10 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 6. Optional: open **AuraHF > Custom CSS & AI Prompt** to copy a ready made prompt describing your header or footer, and paste CSS from any AI assistant into the matching editor.
 
 ## Changelog
+
+### 0.0.43
+- Fixed the main menu Hover Color setting doing nothing. The chosen color saved and was printed, but the built-in menu hover rules were more specific, so the accent blue (or white on the Background pill style) always won. The dynamic CSS now mirrors the menu structures under the element scope, so the chosen hover color applies to top-level items, dropdown items, mega menu links, the categories menu and the mobile drawer links, and the underline bar follows it too. Text color and the current item color are unchanged.
+- Mobile Menu Style is now also in the Mobile Hamburger element settings, where owners look for it: From Right, From Left, From Bottom, Slide Down and Popup, clearly labeled under the menu picker. It is the same single header setting as Header Settings > General, shown in both places, so changing it in one place is reflected in the other and the two can never disagree. Existing headers keep their current style (From Right unless changed).
 
 ### 0.0.42
 - Minimum PHP version back to 7.4. AuraHF again requires PHP 7.4 or later (0.0.40 had raised it to 8.1), so the plugin installs and updates on PHP 7.4 sites. The code was checked for PHP 8.0+ only syntax and functions and none were found, so no feature changes were needed for this version.
