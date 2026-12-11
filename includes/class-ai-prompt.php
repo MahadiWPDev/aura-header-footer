@@ -128,7 +128,7 @@ class AuraHF_AI_Prompt {
 			. "- Brand Logo: `.ahf-brand-logo`, logo image `.ahf-brand-logo img`, text fallback `.ahf-site-title-text`\n"
 			. "- Primary Menu List: `.ahf-nav-menu`\n"
 			. "- Top-Level Menu Links: `.ahf-nav-menu > li > .ahf-link-row > a`\n"
-			. "- Mega Menu Dropdown Panel: `.ahf-mega-menu-panel`\n"
+			. "- Mega Menu Dropdown Panel: `.ahf-mega-menu-panel` (Built-in columns mode adds `.ahf-mega-panel-columns`, columns `.ahf-mega-column`, headings `.ahf-mega-column-heading`, links `.ahf-mega-column-link`, featured image `.ahf-mega-featured`; full width adds `.ahf-mega-panel-full`)\n"
 			. "- Categories Menu: `.ahf-categories-menu`, trigger `.ahf-categories-trigger`, panel `.ahf-categories-dropdown`\n"
 			. "- Smart Call Button: `.ahf-call-btn`, phone text `.ahf-call-text` (auto-hidden at 1024px and below), icon `.ahf-call-icon`\n"
 			. "- Search Form: `.ahf-search-form`, input `.ahf-search-input`\n"

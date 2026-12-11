@@ -1074,3 +1074,360 @@
 	width: auto;
 	min-width: 0;
 }
+
+/* ===== 0.0.31: mega menu design modes =====
+   Built-in columns panel, panel width options, menu item images
+   and the hover-synced featured image. The Elementor template
+   mode keeps its original panel; only the width option is new. */
+
+/* Panel widths. Contained columns get room for columns plus the
+   featured image; full width spans the header container. The
+   full-width item stops being the positioning parent so the panel
+   centers on the header instead of the menu item. */
+@media (min-width: 1025px) {
+	.ahf-nav-menu > li > .ahf-mega-panel-columns {
+		width: min(880px, 94vw);
+		min-width: 0;
+	}
+
+	.ahf-nav-menu > li.ahf-mega-full {
+		position: static;
+	}
+
+	.ahf-nav-menu > li > .ahf-mega-panel-full {
+		width: min(1280px, calc(100vw - 40px));
+		min-width: 0;
+	}
+
+	/* Caret tap/click opens the panel without hover. */
+	.ahf-nav-menu > li.is-submenu-open > ul.sub-menu {
+		opacity: 1;
+		visibility: visible;
+		transform: translateY(0);
+	}
+
+	.ahf-nav-menu > li.is-submenu-open > .ahf-mega-menu-panel {
+		opacity: 1;
+		visibility: visible;
+		transform: translate(-50%, 0);
+	}
+}
+
+/* Tablet variant menu (768-1024px): the same dropdown and mega
+   panel behavior as desktop, sized to the tablet screen. The
+   burger drawer layout is untouched. */
+@media (min-width: 768px) and (max-width: 1024px) {
+	.ahf-device-tablet .ahf-nav-menu > li {
+		position: relative;
+	}
+
+	.ahf-device-tablet .ahf-nav-menu > li.ahf-mega-full {
+		position: static;
+	}
+
+	.ahf-device-tablet .ahf-nav-menu ul.sub-menu,
+	.ahf-device-tablet .ahf-mega-menu-panel {
+		position: absolute;
+		top: 100%;
+		left: 0;
+		min-width: 230px;
+		background: #ffffff;
+		color: #0f172a;
+		border: 1px solid rgba(15, 23, 42, 0.08);
+		border-radius: 10px;
+		box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
+		opacity: 0;
+		visibility: hidden;
+		transform: translateY(10px);
+		transition: all 0.22s ease;
+		z-index: 9999;
+		list-style: none;
+		padding: 6px 0;
+	}
+
+	.ahf-device-tablet .ahf-mega-menu-panel {
+		min-width: 0;
+		width: min(720px, 94vw);
+		max-width: 94vw;
+		padding: 18px;
+		left: 50%;
+		transform: translate(-50%, 10px);
+	}
+
+	.ahf-device-tablet .ahf-nav-menu > li > .ahf-mega-panel-columns {
+		width: min(880px, 94vw);
+	}
+
+	.ahf-device-tablet .ahf-nav-menu > li > .ahf-mega-panel-full {
+		width: min(1280px, calc(100vw - 32px));
+	}
+
+	.ahf-device-tablet .ahf-nav-menu > li:hover > ul.sub-menu,
+	.ahf-device-tablet .ahf-nav-menu > li:focus-within > ul.sub-menu,
+	.ahf-device-tablet .ahf-nav-menu > li.is-submenu-open > ul.sub-menu {
+		opacity: 1;
+		visibility: visible;
+		transform: translateY(0);
+	}
+
+	.ahf-device-tablet .ahf-nav-menu > li:hover > .ahf-mega-menu-panel,
+	.ahf-device-tablet .ahf-nav-menu > li:focus-within > .ahf-mega-menu-panel,
+	.ahf-device-tablet .ahf-nav-menu > li.is-submenu-open > .ahf-mega-menu-panel {
+		opacity: 1;
+		visibility: visible;
+		transform: translate(-50%, 0);
+	}
+
+	.ahf-device-tablet .ahf-nav-menu ul.sub-menu li {
+		border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+	}
+
+	.ahf-device-tablet .ahf-nav-menu ul.sub-menu li:last-child {
+		border-bottom: 0;
+	}
+
+	.ahf-device-tablet .ahf-nav-menu ul.sub-menu li .ahf-link-row {
+		display: block;
+	}
+
+	.ahf-device-tablet .ahf-nav-menu ul.sub-menu li a {
+		display: block;
+		width: 100%;
+		box-sizing: border-box;
+		padding: 11px 18px;
+		color: #1e293b;
+		text-decoration: none;
+		font-size: 14px;
+		font-weight: 500;
+	}
+
+	.ahf-device-tablet .ahf-mega-featured {
+		width: 220px;
+	}
+}
+
+/* Built-in columns layout. */
+.ahf-mega-panel-columns {
+	padding: 24px;
+}
+
+@media (min-width: 768px) {
+	.ahf-nav-menu > li > .ahf-mega-panel-columns {
+		display: flex;
+		gap: 28px;
+		align-items: stretch;
+	}
+}
+
+.ahf-mega-columns {
+	flex: 1 1 auto;
+	min-width: 0;
+	display: grid;
+	grid-template-columns: repeat(var(--ahf-mega-cols, 3), minmax(0, 1fr));
+	gap: 8px 28px;
+}
+
+.ahf-mega-column-heading {
+	display: block;
+	padding: 2px 8px 10px;
+	margin-bottom: 8px;
+	border-bottom: 2px solid var(--ahf-row-accent, #2563eb);
+	color: #0f172a;
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	text-decoration: none;
+}
+
+.ahf-mega-column-links {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.ahf-mega-column-link {
+	display: block;
+	padding: 7px 8px;
+	border-radius: 6px;
+	color: #334155;
+	font-size: 14px;
+	font-weight: 500;
+	text-decoration: none;
+	transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ahf-mega-column-link:hover,
+.ahf-mega-column-link:focus-visible {
+	background: #eef4ff;
+	color: var(--ahf-row-accent, #2563eb);
+}
+
+.ahf-mega-deep-link {
+	padding-left: 22px;
+	font-size: 13px;
+}
+
+/* Featured / side image area. */
+.ahf-mega-featured {
+	position: relative;
+	display: block;
+	flex: 0 0 auto;
+	width: 260px;
+	border-radius: 10px;
+	overflow: hidden;
+	text-decoration: none;
+}
+
+.ahf-mega-featured-img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	min-height: 220px;
+	object-fit: cover;
+}
+
+.ahf-mega-featured-caption {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	padding: 28px 14px 12px;
+	background: linear-gradient(to bottom, rgba(15, 23, 42, 0), rgba(15, 23, 42, 0.72));
+	color: #ffffff;
+	font-size: 15px;
+	font-weight: 700;
+}
+
+/* Menu item images: above the link (card) or beside it (thumb).
+   The image sits inside the link, so it is clickable too. */
+.ahf-menu-link-with-img {
+	display: flex;
+}
+
+.ahf-img-above {
+	flex-direction: column;
+	gap: 6px;
+}
+
+.ahf-img-beside {
+	flex-direction: row;
+	align-items: center;
+	gap: 10px;
+}
+
+.ahf-menu-item-img-above {
+	display: block;
+	width: 100%;
+	height: 110px;
+	object-fit: cover;
+	border-radius: 8px;
+}
+
+.ahf-menu-item-img-beside {
+	display: block;
+	width: 42px;
+	height: 42px;
+	flex: 0 0 auto;
+	object-fit: cover;
+	border-radius: 6px;
+}
+
+.ahf-nav-menu ul.sub-menu .ahf-menu-item-img-above {
+	height: 90px;
+}
+
+/* Categories dropdown: columns stack, no featured image. */
+.ahf-cat-list .ahf-mega-panel-columns {
+	padding: 10px;
+}
+
+.ahf-cat-list .ahf-mega-columns {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.ahf-cat-list .ahf-mega-featured {
+	display: none;
+}
+
+/* Dark dropdowns keep readable column text. */
+.ahf-dropdowns-dark .ahf-mega-column-heading {
+	color: #f8fafc;
+}
+
+.ahf-dropdowns-dark .ahf-mega-column-link {
+	color: #cbd5e1;
+}
+
+.ahf-dropdowns-dark .ahf-mega-column-link:hover,
+.ahf-dropdowns-dark .ahf-mega-column-link:focus-visible {
+	background: rgba(148, 163, 184, 0.16);
+	color: #ffffff;
+}
+
+/* Mobile drawer: the panel becomes the accordion body. Columns
+   stack in one column, the featured image hides, item images
+   shrink so nothing overflows the drawer. */
+.ahf-mobile-nav-list .ahf-mega-panel-columns {
+	padding: 6px 0 12px 14px;
+}
+
+.ahf-mobile-nav-list .ahf-mega-columns {
+	grid-template-columns: minmax(0, 1fr);
+	gap: 4px;
+}
+
+.ahf-mobile-nav-list .ahf-mega-featured {
+	display: none;
+}
+
+.ahf-mobile-nav-list .ahf-mega-column-heading {
+	padding: 10px 8px 6px;
+	margin-bottom: 2px;
+	border-bottom: 0;
+}
+
+.ahf-mobile-nav-list .ahf-menu-item-img-above {
+	height: 84px;
+}
+
+.ahf-mobile-nav-list .ahf-menu-item-img-beside {
+	width: 36px;
+	height: 36px;
+}
+
+/* Drawer accordion wins over the desktop flex panel rule (the
+   Smart Menu widget list carries both menu classes). */
+.ahf-mobile-nav-list > li > .ahf-mega-panel-columns {
+	display: none;
+}
+
+.ahf-mobile-nav-list > li.is-submenu-open > .ahf-mega-panel-columns {
+	display: block;
+}
+
+@media (min-width: 1025px) {
+	.ahf-nav-wrapper .ahf-mobile-nav-list > li > .ahf-mega-panel-columns {
+		display: flex;
+	}
+}
+
+.ahf-img-beside .ahf-menu-link-text {
+	white-space: nowrap;
+}
+
+/* A mega panel replaces the standard dropdown on desktop and
+   tablet: without this, an item with both a template panel and
+   submenu children showed the plain dropdown floating over the
+   panel. The mobile drawer keeps the submenu links. */
+@media (min-width: 1025px) {
+	.ahf-nav-menu > li.ahf-has-mega-menu > ul.sub-menu {
+		display: none;
+	}
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+	.ahf-device-tablet .ahf-nav-menu > li.ahf-has-mega-menu > ul.sub-menu {
+		display: none;
+	}
+}

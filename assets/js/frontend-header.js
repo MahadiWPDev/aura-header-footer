@@ -46,7 +46,62 @@
 			});
 		});
 
-		// 3. Mobile Off-Canvas Hamburger Drawer
+		// 3. Mega menu hover-synced featured image (0.0.31).
+		// Hovering or focusing a panel link that carries an image
+		// swaps the featured image, caption and link target on the
+		// right of the Built-in columns panel. Leaving the panel
+		// restores the side image (or the first hover image).
+		document.querySelectorAll('.ahf-mega-panel-columns').forEach(function (panel) {
+			const featured = panel.querySelector('.ahf-mega-featured');
+			if (!featured) return;
+			const img = featured.querySelector('.ahf-mega-featured-img');
+			const caption = featured.querySelector('.ahf-mega-featured-caption');
+			if (!img) return;
+
+			const links = panel.querySelectorAll('[data-ahf-mega-image]');
+			links.forEach(function (link) {
+				const src = link.getAttribute('data-ahf-mega-image');
+				if (src) {
+					const preload = new Image();
+					preload.src = src;
+				}
+				function swap() {
+					if (!src) return;
+					img.src = src;
+					const title = link.getAttribute('data-ahf-mega-title') || '';
+					img.alt = title;
+					if (caption) caption.textContent = title;
+					featured.href = link.href;
+				}
+				link.addEventListener('mouseenter', swap);
+				link.addEventListener('focus', swap);
+			});
+
+			panel.addEventListener('mouseleave', function () {
+				const src = featured.getAttribute('data-ahf-default-image');
+				if (src) img.src = src;
+				const title = featured.getAttribute('data-ahf-default-title') || '';
+				img.alt = title;
+				if (caption) caption.textContent = title;
+				const url = featured.getAttribute('data-ahf-default-url');
+				if (url) featured.href = url;
+			});
+		});
+
+		// 4. Tap/click caret on the desktop and tablet menu opens the
+		// dropdown or mega panel without hover (touch tablets).
+		document.querySelectorAll('.ahf-nav-menu .ahf-submenu-toggle').forEach(function (btn) {
+			if (btn.closest('.ahf-mobile-drawer')) return;
+			btn.addEventListener('click', function (e) {
+				e.preventDefault();
+				const li = btn.closest('li');
+				if (!li) return;
+				const open = li.classList.toggle('is-submenu-open');
+				btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+			});
+		});
+
+		// 5. Mobile Off-Canvas Hamburger Drawer
 		document.querySelectorAll('.ahf-mobile-toggle').forEach(function (toggleBtn) {
 			const drawerId = toggleBtn.getAttribute('aria-controls');
 			const drawer   = drawerId ? document.getElementById(drawerId) : null;
