@@ -24,6 +24,31 @@
 			});
 		}
 
+		// Templates screen (0.0.30): a preset always creates a new
+		// header and opens it in the builder. Nothing existing is
+		// overwritten, so no confirmation is needed.
+		document.querySelectorAll('.ahf-preset-use').forEach(function (btn) {
+			btn.addEventListener('click', function () {
+				if (btn.disabled) return;
+				const original = btn.textContent;
+				btn.disabled = true;
+				btn.textContent = 'Creating header...';
+				post('create_from_preset', { preset: btn.getAttribute('data-preset') }).then(function (res) {
+					if (res && res.success && res.data && res.data.edit_url) {
+						window.location.href = res.data.edit_url;
+					} else {
+						btn.disabled = false;
+						btn.textContent = original;
+						window.alert((res && res.data && res.data.message) || 'Could not create the header. Please try again.');
+					}
+				}).catch(function () {
+					btn.disabled = false;
+					btn.textContent = original;
+					window.alert('Could not create the header. Please try again.');
+				});
+			});
+		});
+
 		const addBtn = document.getElementById('ahf-add-header');
 		if (addBtn) {
 			addBtn.addEventListener('click', function () {

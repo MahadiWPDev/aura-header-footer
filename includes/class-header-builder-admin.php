@@ -81,20 +81,16 @@ class AuraHF_Header_Builder_Admin {
 	}
 
 	/**
-	 * Templates screen: ready made header designs will live here. The
-	 * first presets arrive in the next update; until then the screen
-	 * shows what is coming and links to the Header list.
+	 * Templates screen (0.0.30): four ready made header presets.
+	 * Picking one creates a brand new header from the preset and
+	 * opens it in the builder. Existing headers, the default header
+	 * and assignments are never changed by applying a preset.
 	 */
 	public function render_templates_page() {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
-		$presets = [
-			[ 'name' => __( 'Base', 'aura-hf' ), 'desc' => __( 'Logo left, menu in the middle, search and cart on the right.', 'aura-hf' ) ],
-			[ 'name' => __( 'eCommerce', 'aura-hf' ), 'desc' => __( 'Top bar with offers, a big search bar and full shop tools.', 'aura-hf' ) ],
-			[ 'name' => __( 'Double Menu', 'aura-hf' ), 'desc' => __( 'Two menu rows for large catalogues and service sites.', 'aura-hf' ) ],
-			[ 'name' => __( 'Minimal', 'aura-hf' ), 'desc' => __( 'A clean single row: logo, a few links and a call button.', 'aura-hf' ) ],
-		];
+		$presets = AuraHF_Header_Presets::definitions();
 		?>
 		<div class="wrap ahf-headers-wrap">
 			<div class="ahf-headers-card">
@@ -102,18 +98,18 @@ class AuraHF_Header_Builder_Admin {
 					<img class="ahf-page-logo" src="<?php echo esc_url( AHF_URL . 'assets/images/aurahf-lockup.svg' ); ?>" alt="AuraHF">
 					<h1><?php esc_html_e( 'Header templates', 'aura-hf' ); ?></h1>
 				</div>
-				<p class="ahf-assign-hint"><?php esc_html_e( 'Ready made header designs you can apply to your site in one click. The first templates arrive in the next update. Until then, build your own from the Header page.', 'aura-hf' ); ?></p>
+				<p class="ahf-assign-hint"><?php esc_html_e( 'Pick a ready made design to start from. It is created as a new header and opened in the builder, so your current headers stay untouched. Every preset already has its own desktop, tablet and mobile layout.', 'aura-hf' ); ?></p>
 				<div class="ahf-preset-grid">
-					<?php foreach ( $presets as $preset ) : ?>
+					<?php foreach ( $presets as $preset_key => $preset ) : ?>
 						<div class="ahf-preset-card">
-							<div class="ahf-preset-preview"><span></span><span></span><span></span></div>
+							<div class="ahf-preset-preview"><?php echo AuraHF_Header_Presets::preview_svg( $preset_key ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static drawn preview, no user input. ?></div>
 							<strong><?php echo esc_html( $preset['name'] ); ?></strong>
 							<p><?php echo esc_html( $preset['desc'] ); ?></p>
-							<span class="ahf-preset-soon"><?php esc_html_e( 'Coming soon', 'aura-hf' ); ?></span>
+							<button type="button" class="ahf-action-btn ahf-edit-btn ahf-preset-use" data-preset="<?php echo esc_attr( $preset_key ); ?>"><?php esc_html_e( 'Use this template', 'aura-hf' ); ?></button>
 						</div>
 					<?php endforeach; ?>
 				</div>
-				<p><a class="ahf-action-btn ahf-edit-btn" href="<?php echo esc_url( admin_url( 'admin.php?page=ahf-headers' ) ); ?>"><?php esc_html_e( 'Go to Header', 'aura-hf' ); ?></a></p>
+				<p><a class="ahf-action-btn" href="<?php echo esc_url( admin_url( 'admin.php?page=ahf-headers' ) ); ?>"><?php esc_html_e( 'Go to Header', 'aura-hf' ); ?></a></p>
 			</div>
 		</div>
 		<?php
@@ -696,7 +692,18 @@ class AuraHF_Header_Builder_Admin {
 		wp_add_inline_style( 'common', '#adminmenu #toplevel_page_aura-hf .wp-menu-image img { width: 20px; height: 20px; object-fit: contain; }' );
 
 		if ( 'toplevel_page_aura-hf' === $hook ) {
+			// Templates screen: preset cards create a new header
+			// through the same AJAX action the manager uses.
 			wp_enqueue_style( 'ahf-admin-builder', AHF_URL . 'assets/css/admin-builder.css', [], AHF_VERSION );
+			wp_enqueue_script( 'ahf-admin-headers', AHF_URL . 'assets/js/admin-headers.js', [], AHF_VERSION, true );
+			wp_localize_script(
+				'ahf-admin-headers',
+				'AuraHFHeadersData',
+				[
+					'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+					'nonce'   => wp_create_nonce( 'ahf_save_builder_nonce' ),
+				]
+			);
 			return;
 		}
 
@@ -812,19 +819,46 @@ class AuraHF_Header_Builder_Admin {
 		$header_id = isset( $_POST['header_id'] ) ? sanitize_key( wp_unslash( $_POST['header_id'] ) ) : '';
 		$registry  = self::get_registry();
 
-		if ( 'create' === $action ) {
+		if ( 'create' === $action || 'create_from_preset' === $action ) {
 			$new_id = 'h' . substr( md5( uniqid( '', true ) ), 0, 8 );
 			$name   = isset( $_POST['header_name'] ) ? sanitize_text_field( wp_unslash( $_POST['header_name'] ) ) : '';
-			if ( '' === $name ) {
-				$name = __( 'New Header', 'aura-hf' );
+			if ( 'create_from_preset' === $action ) {
+				// A preset always becomes a new header. The default
+				// header and assignments are left exactly as they are.
+				$preset_key = isset( $_POST['preset'] ) ? sanitize_key( wp_unslash( $_POST['preset'] ) ) : '';
+				$config     = AuraHF_Header_Presets::config( $preset_key );
+				if ( null === $config ) {
+					wp_send_json_error( [ 'message' => __( 'Template not found.', 'aura-hf' ) ], 404 );
+				}
+				if ( '' === $name ) {
+					$definitions = AuraHF_Header_Presets::definitions();
+					/* translators: %s: template name, for example Base. */
+					$name = sprintf( __( '%s Header', 'aura-hf' ), $definitions[ $preset_key ]['name'] );
+				}
+			} else {
+				if ( '' === $name ) {
+					$name = __( 'New Header', 'aura-hf' );
+				}
+				$source = isset( $_POST['source_id'] ) ? sanitize_key( wp_unslash( $_POST['source_id'] ) ) : '';
+				$config = ( $source && self::header_exists( $source ) ) ? self::get_header_config( $source ) : self::get_default_config();
 			}
-			$source = isset( $_POST['source_id'] ) ? sanitize_key( wp_unslash( $_POST['source_id'] ) ) : '';
-			$config = ( $source && self::header_exists( $source ) ) ? self::get_header_config( $source ) : self::get_default_config();
-			$registry['headers'][] = [ 'id' => $new_id, 'name' => $name ];
+			// Keep header names unique so the manager list stays
+			// readable when the same preset is used more than once.
+			$existing_names = array_map( function ( $header ) {
+				return $header['name'];
+			}, $registry['headers'] );
+			$unique_name    = $name;
+			$suffix         = 2;
+			while ( in_array( $unique_name, $existing_names, true ) ) {
+				$unique_name = $name . ' ' . $suffix;
+				$suffix++;
+			}
+			$registry['headers'][] = [ 'id' => $new_id, 'name' => $unique_name ];
 			update_option( 'ahf_headers_registry', $registry );
 			update_option( 'ahf_header_config_' . $new_id, $config );
 			wp_send_json_success( [
 				'id'       => $new_id,
+				'name'     => $unique_name,
 				'edit_url' => admin_url( 'admin.php?page=ahf-header-builder&header=' . $new_id ),
 			] );
 		}

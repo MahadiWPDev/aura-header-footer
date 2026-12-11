@@ -8,7 +8,7 @@
 
 Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePress, and Kadence**) complete, update-safe header and footer customization without layout breakage.
 
-**Current version:** 0.0.29 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
+**Current version:** 0.0.30 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
 
 ## Why AuraHF Exists
 
@@ -39,7 +39,7 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
   - **Assignments:** A header can be assigned to specific pages, posts or products, or to a whole content type (Pages, Posts, Products). A specific item wins over a content type, which wins over the site default header.
   - The builder edits one header at a time, with a top strip showing a back arrow to the manager, the header name (editable) and a Default header badge.
 - **A Simple Four-Entry Menu:**
-  - **Templates:** Ready made header designs. The first four presets (Base, eCommerce, Double Menu, Minimal) are marked coming soon and land in a following update.
+  - **Templates:** Four ready made header presets (Base, eCommerce, Double Menu, Minimal), each with a drawn preview of its layout. Picking one creates a brand new header from the preset and opens it in the builder; existing headers, the default header and assignments are never touched. Every preset already has its own desktop, tablet and mobile layout.
   - **Header:** The multiple headers manager described above.
   - **Footer:** One card for the site footer: create it (it opens straight in the Elementor editor), edit it in Elementor, or switch it off.
   - **Custom CSS & AI Prompt:** The header and footer custom CSS editors and their AI prompt generators.
@@ -88,6 +88,12 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 6. Optional: open **AuraHF > Custom CSS & AI Prompt** to copy a ready made prompt describing your header or footer, and paste CSS from any AI assistant into the matching editor.
 
 ## Changelog
+
+### 0.0.30
+- The Templates screen is live: four ready made header presets (Base, eCommerce, Double Menu, Minimal), each with a drawn preview of its layout. Use this template creates a brand new header from the preset and opens it in the builder. Your existing headers, the default header and assignments stay exactly as they are.
+- Every preset ships with all three device layouts ready: desktop gets the full design, tablet and mobile get their own hamburger layouts. Base has a top bar with social icons and search, account and cart on the right. eCommerce has an announcement bar, a wide product search, account, wishlist and cart with subtotal, and a categories and menu row; on tablet and mobile the search moves to its own row under the main header. Double Menu has a utility menu row on top, logo with call and action buttons, and the main menu underneath. Minimal is one clean row: logo left, menu right.
+- Presets pick up your first menu and custom logo automatically, and social icons start from the default profile links, ready to replace with your own.
+- A search element in the center zone now stretches to a proper wide search field instead of staying a small box.
 
 ### 0.0.29
 - Desktop, tablet and mobile now have fully separate header layouts and settings. The device switcher in the builder selects which layout you are editing: elements, logo, row heights and row colors can all differ per device, and a change made with one device selected never touches the other two. The frontend renders the matching variant per breakpoint (desktop 1025px and above, tablet 768 to 1024px, mobile 767px and below).
