@@ -86,7 +86,11 @@ class AuraHF_Dynamic_CSS {
 
 		$settings = is_array( $element['settings'] ?? null ) ? $element['settings'] : [];
 		$type     = sanitize_key( $element['type'] );
-		$selector = '.ahf-device-' . sanitize_key( $device ) . ' .ahf-el-' . sanitize_key( $element['id'] );
+		// Scoped under the header ID so owner settings beat the
+		// ID-scoped theme-seal rules in frontend-header.css (search
+		// form, categories trigger, burger toggle), which otherwise
+		// outranked the per-element rules (0.0.45).
+		$selector = '#ahf-site-header .ahf-device-' . sanitize_key( $device ) . ' .ahf-el-' . sanitize_key( $element['id'] );
 
 		$declarations = [];
 		$link_color   = '';
@@ -94,22 +98,51 @@ class AuraHF_Dynamic_CSS {
 
 		// Spacer: fixed pixel width from the instance settings. Each
 		// device has its own spacer element, so the width is set per
-		// device in that device's layout.
+		// device in that device's layout. Flexible grow (0.0.45)
+		// fills the available space instead of a fixed width.
 		if ( 'spacer' === $type ) {
+			$spacing = max( 0, min( 80, absint( $settings['spacing'] ?? 0 ) ) );
+			$margin  = $spacing > 0 ? ' margin-left: ' . $spacing . 'px; margin-right: ' . $spacing . 'px;' : '';
+			if ( ! empty( $settings['flex_grow'] ) ) {
+				return $selector . ' { flex: 1 1 auto; width: auto;' . $margin . ' }';
+			}
 			$width = absint( $settings['width'] ?? 24 );
 			$width = max( 0, min( 200, $width ) );
-			return $selector . ' { width: ' . $width . 'px; flex: 0 0 ' . $width . 'px; }';
+			return $selector . ' { width: ' . $width . 'px; flex: 0 0 ' . $width . 'px;' . $margin . ' }';
 		}
 
-		// Divider: vertical separator line with its own height and color.
+		// Divider: vertical separator line with its own height and
+		// color, plus thickness, line style and opacity (0.0.45).
 		if ( 'divider' === $type ) {
-			$height = max( 8, min( 120, absint( $settings['divider_height'] ?? 24 ) ) );
-			$color  = AuraHF_Security::sanitize_color_value( $settings['divider_color'] ?? '', '' );
-			$rule   = $selector . ' { height: ' . $height . 'px;';
-			if ( '' !== $color ) {
-				$rule .= ' background-color: ' . $color . ';';
+			$height    = max( 8, min( 120, absint( $settings['divider_height'] ?? 24 ) ) );
+			$color     = AuraHF_Security::sanitize_color_value( $settings['divider_color'] ?? '', '' );
+			$thickness = max( 0, min( 10, absint( $settings['divider_thickness'] ?? 0 ) ) );
+			$style     = in_array( $settings['divider_style'] ?? '', [ 'dashed', 'dotted' ], true ) ? $settings['divider_style'] : '';
+			$opacity   = max( 0, min( 100, absint( $settings['opacity'] ?? 0 ) ) );
+			$spacing   = max( 0, min( 80, absint( $settings['spacing'] ?? 0 ) ) );
+			$decl      = [ 'height: ' . $height . 'px' ];
+			if ( '' !== $style ) {
+				// Dashed/dotted vertical line: a left border carries
+				// the pattern, the filled background steps aside.
+				$decl[] = 'width: 0';
+				$decl[] = 'background-color: transparent';
+				$decl[] = 'border-left: ' . max( 1, $thickness ) . 'px ' . $style . ' ' . ( '' !== $color ? $color : '#cbd5e1' );
+			} else {
+				if ( $thickness > 0 ) {
+					$decl[] = 'width: ' . $thickness . 'px';
+				}
+				if ( '' !== $color ) {
+					$decl[] = 'background-color: ' . $color;
+				}
 			}
-			return $rule . ' }';
+			if ( $opacity > 0 && $opacity < 100 ) {
+				$decl[] = 'opacity: ' . ( $opacity / 100 );
+			}
+			if ( $spacing > 0 ) {
+				$decl[] = 'margin-left: ' . $spacing . 'px';
+				$decl[] = 'margin-right: ' . $spacing . 'px';
+			}
+			return $selector . ' { ' . implode( '; ', $decl ) . '; }';
 		}
 
 		$text_color = AuraHF_Security::sanitize_color_value( $settings['text_color'] ?? '', '' );
@@ -200,6 +233,320 @@ class AuraHF_Dynamic_CSS {
 				? max( 0, min( 80, absint( $settings['menu_gap_custom'] ?? 20 ) ) )
 				: ( $gap_map[ $gap_key ] ?? 20 );
 			$rules[]   = $selector . ' .ahf-nav-menu { justify-content: ' . ( $align_map[ $align ] ?? 'flex-start' ) . '; column-gap: ' . $gap . 'px; }';
+		}
+
+		// ===== Widget settings completeness (0.0.45) =====
+		// Typography, box, badge, dropdown and effect settings.
+		// Every value defaults to the pre-0.0.45 rendering, so a rule
+		// is emitted only when the owner actually chose something.
+
+		// The widget's own text-bearing part, for typography that
+		// must beat the built-in component rules.
+		$text_targets = [
+			'logo'            => $selector . ' .ahf-site-title-text',
+			'main_menu'       => $selector . ' .ahf-nav-menu > li > .ahf-link-row > a',
+			'categories_menu' => $selector . ' .ahf-categories-trigger',
+			'call_button'     => $selector,
+			'search'          => $selector . ' .ahf-search-input',
+			'cta_button'      => $selector,
+			'mobile_burger'   => $selector . ' .ahf-mobile-toggle',
+			'cart'            => $selector . ' .ahf-icon-link-label, ' . $selector . ' .ahf-cart-subtotal',
+			'wishlist'        => $selector . ' .ahf-icon-link-label',
+			'compare'         => $selector . ' .ahf-icon-link-label',
+			'account'         => $selector . ' .ahf-icon-link-label',
+			'text'            => $selector,
+			'elementor_block' => $selector,
+			'socials'         => $selector,
+		];
+		$text_target = $text_targets[ $type ] ?? $selector;
+
+		$typo = [];
+		$weight = (string) ( $settings['font_weight'] ?? '' );
+		if ( in_array( $weight, [ '400', '500', '600', '700', '800' ], true ) ) {
+			$typo[] = 'font-weight: ' . $weight;
+		}
+		$letter = max( 0, min( 10, absint( $settings['letter_spacing'] ?? 0 ) ) );
+		if ( $letter > 0 ) {
+			$typo[] = 'letter-spacing: ' . $letter . 'px';
+		}
+		$transform = $settings['text_transform'] ?? '';
+		if ( in_array( $transform, [ 'none', 'uppercase', 'lowercase', 'capitalize' ], true ) ) {
+			$typo[] = 'text-transform: ' . $transform;
+		}
+		if ( $font_size > 0 && $text_target !== $selector ) {
+			// The wrapper font-size above is inherited only; component
+			// rules set their own size, so repeat it on the text part.
+			$typo[] = 'font-size: ' . max( 8, min( 60, $font_size ) ) . 'px';
+		}
+		if ( ! empty( $typo ) ) {
+			$rules[] = $text_target . ' { ' . implode( '; ', $typo ) . '; }';
+		}
+
+		$line_height = max( 0, min( 30, absint( $settings['line_height'] ?? 0 ) ) );
+		if ( $line_height > 0 && 'text' === $type ) {
+			$rules[] = $selector . ' { line-height: ' . ( $line_height / 10 ) . '; }';
+		}
+
+		$align = $settings['align'] ?? '';
+		if ( in_array( $align, [ 'left', 'center', 'right' ], true ) ) {
+			if ( in_array( $type, [ 'text', 'elementor_block' ], true ) ) {
+				$rules[] = $selector . ' { text-align: ' . $align . '; }';
+			} elseif ( 'logo' === $type ) {
+				$justify = [ 'left' => 'flex-start', 'center' => 'center', 'right' => 'flex-end' ];
+				$rules[] = $selector . ' { display: flex; justify-content: ' . $justify[ $align ] . '; }';
+			} elseif ( 'socials' === $type ) {
+				$justify = [ 'left' => 'flex-start', 'center' => 'center', 'right' => 'flex-end' ];
+				$rules[] = $selector . ' { justify-content: ' . $justify[ $align ] . '; }';
+			}
+		}
+
+		// Box settings on the widget's visible surface.
+		$box_targets = [
+			'call_button'     => $selector,
+			'cta_button'      => $selector,
+			'search'          => $selector,
+			'categories_menu' => $selector . ' .ahf-categories-trigger',
+			'mobile_burger'   => $selector . ' .ahf-mobile-toggle',
+			'text'            => $selector,
+			'elementor_block' => $selector,
+			'logo'            => $selector . ' img',
+		];
+		$box_target = $box_targets[ $type ] ?? '';
+		if ( '' !== $box_target ) {
+			$box = [];
+			$bg  = AuraHF_Security::sanitize_color_value( $settings['bg_color'] ?? '', '' );
+			if ( '' !== $bg ) {
+				$box[] = 'background-color: ' . $bg;
+			}
+			$border_color = AuraHF_Security::sanitize_color_value( $settings['border_color'] ?? '', '' );
+			$border_width = max( 0, min( 6, absint( $settings['border_width'] ?? 0 ) ) );
+			if ( '' !== $border_color ) {
+				$box[] = 'border-color: ' . $border_color;
+				if ( $border_width > 0 ) {
+					$box[] = 'border-width: ' . $border_width . 'px';
+					$box[] = 'border-style: solid';
+				}
+			} elseif ( $border_width > 0 && 'logo' !== $type && 'text' !== $type && 'elementor_block' !== $type ) {
+				$box[] = 'border-width: ' . $border_width . 'px';
+			}
+			$radius = max( 0, min( 60, absint( $settings['border_radius'] ?? 0 ) ) );
+			if ( $radius > 0 ) {
+				$box[] = 'border-radius: ' . $radius . 'px';
+			}
+			$pad_x = max( 0, min( 60, absint( $settings['pad_x'] ?? 0 ) ) );
+			$pad_y = max( 0, min( 40, absint( $settings['pad_y'] ?? 0 ) ) );
+			if ( $pad_x > 0 && 'logo' !== $type ) {
+				$box[] = 'padding-left: ' . $pad_x . 'px';
+				$box[] = 'padding-right: ' . $pad_x . 'px';
+			}
+			if ( $pad_y > 0 && 'logo' !== $type ) {
+				$box[] = 'padding-top: ' . $pad_y . 'px';
+				$box[] = 'padding-bottom: ' . $pad_y . 'px';
+			}
+			if ( ! empty( $box ) ) {
+				$rules[] = $box_target . ' { ' . implode( '; ', $box ) . '; }';
+			}
+			$bg_hover = AuraHF_Security::sanitize_color_value( $settings['bg_hover_color'] ?? '', '' );
+			if ( '' !== $bg_hover && 'logo' !== $type ) {
+				$hover_target = in_array( $type, [ 'call_button', 'cta_button' ], true )
+					? $selector . ':hover'
+					: $box_target . ':hover';
+				if ( 'search' === $type ) {
+					// For search the hover background paints the submit
+					// button, which is the part the cursor acts on.
+					$hover_target = $selector . ' .ahf-search-submit:hover';
+				}
+				$rules[] = $hover_target . ' { background-color: ' . $bg_hover . '; }';
+			}
+		}
+
+		// Logo max height; elementor block max width.
+		$max_height = max( 0, min( 220, absint( $settings['max_height'] ?? 0 ) ) );
+		if ( $max_height > 0 && 'logo' === $type ) {
+			$rules[] = $selector . ' img { max-height: ' . $max_height . 'px; width: auto; object-fit: contain; }';
+		}
+		$max_width = max( 0, min( 1200, absint( $settings['max_width'] ?? 0 ) ) );
+		if ( $max_width > 0 && 'elementor_block' === $type ) {
+			$rules[] = $selector . ' { max-width: ' . $max_width . 'px; }';
+		}
+
+		// Menus: active item color and dropdown panel.
+		if ( in_array( $type, [ 'main_menu', 'categories_menu', 'mobile_burger' ], true ) ) {
+			$active = AuraHF_Security::sanitize_color_value( $settings['active_color'] ?? '', '' );
+			if ( '' !== $active ) {
+				$rules[] = $selector . ' .ahf-nav-menu > li.current-menu-item > .ahf-link-row > a, '
+					. $selector . ' .ahf-cat-list > li.current-menu-item > .ahf-link-row > a, '
+					. $selector . ' .ahf-mobile-nav-list > li.current-menu-item > .ahf-link-row > a { color: ' . $active . '; }';
+			}
+			$panel = $selector . ' ul.sub-menu, ' . $selector . ' .ahf-mega-menu-panel, ' . $selector . ' .ahf-categories-dropdown';
+			$panel_decl = [];
+			$dropdown_bg = AuraHF_Security::sanitize_color_value( $settings['dropdown_bg'] ?? '', '' );
+			if ( '' !== $dropdown_bg ) {
+				$panel_decl[] = 'background-color: ' . $dropdown_bg;
+			}
+			$dropdown_width = max( 0, min( 600, absint( $settings['dropdown_width'] ?? 0 ) ) );
+			if ( $dropdown_width > 0 ) {
+				$panel_decl[] = 'min-width: ' . $dropdown_width . 'px';
+				$panel_decl[] = 'width: ' . $dropdown_width . 'px';
+				$panel_decl[] = 'max-width: 94vw';
+			}
+			$radius = max( 0, min( 60, absint( $settings['border_radius'] ?? 0 ) ) );
+			if ( $radius > 0 && 'main_menu' === $type ) {
+				$panel_decl[] = 'border-radius: ' . $radius . 'px';
+			}
+			if ( ! empty( $panel_decl ) ) {
+				$rules[] = $panel . ' { ' . implode( '; ', $panel_decl ) . '; }';
+			}
+			$dropdown_color = AuraHF_Security::sanitize_color_value( $settings['dropdown_color'] ?? '', '' );
+			if ( '' !== $dropdown_color ) {
+				$rules[] = $selector . ' ul.sub-menu li a, ' . $selector . ' .ahf-mega-menu-panel a, '
+					. $selector . ' .ahf-cat-list li a { color: ' . $dropdown_color . '; }';
+			}
+			$dropdown_hover_bg = AuraHF_Security::sanitize_color_value( $settings['dropdown_hover_bg'] ?? '', '' );
+			if ( '' !== $dropdown_hover_bg ) {
+				$rules[] = $selector . ' ul.sub-menu li a:hover, ' . $selector . ' .ahf-cat-list li a:hover { background-color: ' . $dropdown_hover_bg . '; }';
+			}
+			$submenu_size = max( 0, min( 30, absint( $settings['submenu_font_size'] ?? 0 ) ) );
+			if ( $submenu_size > 0 ) {
+				$rules[] = $selector . ' ul.sub-menu li a, ' . $selector . ' .ahf-cat-list li a { font-size: ' . $submenu_size . 'px; }';
+			}
+		}
+
+		// Search: width, placeholder color.
+		if ( 'search' === $type ) {
+			$search_width = max( 0, min( 800, absint( $settings['search_width'] ?? 0 ) ) );
+			if ( $search_width > 0 ) {
+				$rules[] = $selector . ' .ahf-search-input { width: ' . $search_width . 'px; flex: none; }';
+			}
+			$placeholder = AuraHF_Security::sanitize_color_value( $settings['placeholder_color'] ?? '', '' );
+			if ( '' !== $placeholder ) {
+				$rules[] = $selector . ' .ahf-search-input::placeholder { color: ' . $placeholder . '; opacity: 1; }';
+			}
+		}
+
+		// Socials: gap and icon box size.
+		if ( 'socials' === $type ) {
+			$gap = max( 0, min( 40, absint( $settings['gap_size'] ?? 0 ) ) );
+			if ( $gap > 0 ) {
+				$rules[] = $selector . ' { gap: ' . $gap . 'px; }';
+			}
+			$box_size = max( 0, min( 80, absint( $settings['icon_box_size'] ?? 0 ) ) );
+			if ( $box_size > 0 ) {
+				$rules[] = $selector . ' .ahf-social-link { width: ' . $box_size . 'px; height: ' . $box_size . 'px; }';
+			}
+		}
+
+		// Icon links: icon-to-label gap and count badge.
+		if ( in_array( $type, [ 'cart', 'wishlist', 'compare', 'account' ], true ) ) {
+			$gap = max( 0, min( 40, absint( $settings['gap_size'] ?? 0 ) ) );
+			if ( $gap > 0 ) {
+				$rules[] = $selector . ' { gap: ' . $gap . 'px; }';
+			}
+			$badge = [];
+			$badge_bg = AuraHF_Security::sanitize_color_value( $settings['badge_bg'] ?? '', '' );
+			if ( '' !== $badge_bg ) {
+				$badge[] = 'background-color: ' . $badge_bg;
+			}
+			$badge_color = AuraHF_Security::sanitize_color_value( $settings['badge_color'] ?? '', '' );
+			if ( '' !== $badge_color ) {
+				$badge[] = 'color: ' . $badge_color;
+			}
+			$badge_size = max( 0, min( 40, absint( $settings['badge_size'] ?? 0 ) ) );
+			if ( $badge_size > 0 ) {
+				$badge[] = 'min-width: ' . $badge_size . 'px';
+				$badge[] = 'height: ' . $badge_size . 'px';
+				$badge[] = 'font-size: ' . max( 9, (int) round( $badge_size * 0.6 ) ) . 'px';
+			}
+			if ( ! empty( $badge ) ) {
+				$rules[] = $selector . ' .ahf-cart-count, ' . $selector . ' .ahf-wishlist-count, '
+					. $selector . ' .ahf-compare-count { ' . implode( '; ', $badge ) . '; }';
+			}
+		}
+
+		// Burger drawer surface.
+		if ( 'mobile_burger' === $type ) {
+			$drawer = [];
+			$drawer_bg = AuraHF_Security::sanitize_color_value( $settings['drawer_bg'] ?? '', '' );
+			if ( '' !== $drawer_bg ) {
+				$drawer[] = 'background-color: ' . $drawer_bg;
+			}
+			$drawer_color = AuraHF_Security::sanitize_color_value( $settings['drawer_color'] ?? '', '' );
+			if ( '' !== $drawer_color ) {
+				$drawer[] = 'color: ' . $drawer_color;
+			}
+			$drawer_width = max( 0, min( 600, absint( $settings['drawer_width'] ?? 0 ) ) );
+			if ( $drawer_width > 0 ) {
+				$drawer[] = 'width: ' . $drawer_width . 'px';
+				$drawer[] = 'max-width: 94vw';
+			}
+			if ( ! empty( $drawer ) ) {
+				$rules[] = $selector . ' .ahf-mobile-drawer { ' . implode( '; ', $drawer ) . '; }';
+			}
+			if ( '' !== $drawer_color ) {
+				$rules[] = $selector . ' .ahf-mobile-nav-list > li > .ahf-link-row > a { color: ' . $drawer_color . '; }';
+			}
+		}
+
+		// Effects (0.0.45): hover effect, entrance animation, shadow
+		// and transition speed on the widget's interactive part.
+		$effect_targets = [
+			'logo'            => $selector . ' a',
+			'main_menu'       => $selector . ' .ahf-nav-menu > li > .ahf-link-row > a',
+			'categories_menu' => $selector . ' .ahf-categories-trigger',
+			'call_button'     => $selector,
+			'search'          => $selector,
+			'socials'         => $selector . ' .ahf-social-link',
+			'cta_button'      => $selector,
+			'mobile_burger'   => $selector . ' .ahf-mobile-toggle',
+			'elementor_block' => $selector,
+			'cart'            => $selector,
+			'wishlist'        => $selector,
+			'compare'         => $selector,
+			'account'         => $selector,
+			'text'            => $selector,
+		];
+		$effect_target = $effect_targets[ $type ] ?? '';
+		if ( '' !== $effect_target ) {
+			$speeds = [ 'slow' => '0.45s', 'fast' => '0.12s' ];
+			$speed  = $speeds[ $settings['transition_speed'] ?? '' ] ?? '0.22s';
+			$hover_effect = $settings['hover_effect'] ?? '';
+			if ( in_array( $hover_effect, [ 'lift', 'grow', 'shrink', 'fade' ], true ) ) {
+				$rules[] = $effect_target . ' { transition: transform ' . $speed . ' ease, opacity ' . $speed . ' ease, background-color ' . $speed . ' ease, color ' . $speed . ' ease; }';
+				$hover_decl = [
+					'lift'   => 'transform: translateY(-2px)',
+					'grow'   => 'transform: scale(1.06)',
+					'shrink' => 'transform: scale(0.94)',
+					'fade'   => 'opacity: 0.75',
+				];
+				$rules[] = $effect_target . ':hover { ' . $hover_decl[ $hover_effect ] . '; }';
+			} elseif ( isset( $speeds[ $settings['transition_speed'] ?? '' ] ) ) {
+				$rules[] = $effect_target . ' { transition-duration: ' . $speed . '; }';
+			}
+			$entrance = $settings['entrance_anim'] ?? '';
+			if ( in_array( $entrance, [ 'fade', 'slide-up', 'zoom' ], true ) ) {
+				$anim_names = [ 'fade' => 'ahfEntranceFade', 'slide-up' => 'ahfEntranceSlideUp', 'zoom' => 'ahfEntranceZoom' ];
+				// Fill backwards only: a forwards fill would keep
+				// overriding the hover transform after the entrance.
+				$rules[] = $selector . ' { animation: ' . $anim_names[ $entrance ] . ' 0.6s ease backwards; }';
+			}
+			$shadow = $settings['shadow'] ?? '';
+			if ( in_array( $shadow, [ 'soft', 'medium', 'strong' ], true ) ) {
+				$shadows = [
+					'soft'   => '0 2px 8px rgba(15, 23, 42, 0.10)',
+					'medium' => '0 8px 24px rgba(15, 23, 42, 0.16)',
+					'strong' => '0 16px 40px rgba(15, 23, 42, 0.28)',
+				];
+				if ( in_array( $type, [ 'main_menu', 'categories_menu' ], true ) ) {
+					$rules[] = $selector . ' ul.sub-menu, ' . $selector . ' .ahf-mega-menu-panel, '
+						. $selector . ' .ahf-categories-dropdown { box-shadow: ' . $shadows[ $shadow ] . '; }';
+				} elseif ( 'mobile_burger' === $type ) {
+					$rules[] = $selector . ' .ahf-mobile-drawer { box-shadow: ' . $shadows[ $shadow ] . '; }';
+				} elseif ( in_array( $type, [ 'cart', 'wishlist', 'compare', 'account' ], true ) ) {
+					$rules[] = $selector . ' .ahf-icon-link-icon { box-shadow: ' . $shadows[ $shadow ] . '; }';
+				} else {
+					$rules[] = $effect_target . ' { box-shadow: ' . $shadows[ $shadow ] . '; }';
+				}
+			}
 		}
 
 		return implode( "\n", $rules );

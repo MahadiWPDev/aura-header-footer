@@ -965,13 +965,88 @@
 			return f;
 		}
 
-		function styleFields(s) {
+
+		// Widget settings completeness (0.0.45). New fields carry an
+		// f-set-{key} id and are read back generically on save, so a
+		// setting needs no bespoke apply code. Defaults all match the
+		// pre-0.0.45 rendering.
+		function setTextHtml(key, label, value, placeholder, type) {
+			return '<div class="ahf-form-row"><label>' + escHtml(label) + '</label><input type="' + (type || 'text') + '" id="f-set-' + key + '" value="' + escHtml(value || '') + '"' + (placeholder ? ' placeholder="' + escHtml(placeholder) + '"' : '') + '></div>';
+		}
+		function setNumHtml(key, label, value, min, max) {
+			return '<div class="ahf-form-row"><label>' + escHtml(label) + '</label><input type="number" id="f-set-' + key + '" min="' + min + '" max="' + max + '" value="' + escHtml(value || 0) + '"></div>';
+		}
+		function setSegHtml(key, label, options, current, desc) {
+			return '<div class="ahf-setting-block"><span class="ahf-setting-label">' + escHtml(label) + '</span>'
+				+ segHtml('f-set-' + key, options, current || '')
+				+ (desc ? '<span class="ahf-setting-desc">' + escHtml(desc) + '</span>' : '') + '</div>';
+		}
+		function setSwitchHtml(key, checked, label, desc) {
+			return switchHtml('f-set-' + key, !!checked, label, desc);
+		}
+		function setColorHtml(key, label, value) {
+			return colorFieldHtml('f-set-' + key, label, value || '', true);
+		}
+		function toggleOn(s, key) {
+			return !(key in s) || !!s[key];
+		}
+		function typographyFields(s) {
+			let f = '<div class="ahf-form-section">Typography</div>';
+			f += setSegHtml('font_weight', 'Font Weight', [['', 'Inherit'], ['400', '400'], ['500', '500'], ['600', '600'], ['700', '700'], ['800', '800']], String(s.font_weight || ''));
+			f += setNumHtml('letter_spacing', 'Letter Spacing (px, 0 = inherit)', s.letter_spacing, 0, 10);
+			f += setSegHtml('text_transform', 'Text Transform', [['', 'Inherit'], ['none', 'None'], ['uppercase', 'UPPERCASE'], ['lowercase', 'lowercase'], ['capitalize', 'Capitalize']], s.text_transform || '');
+			return f;
+		}
+		function effectFields(s) {
+			let f = '<div class="ahf-form-section">Animation & effects</div>';
+			f += setSegHtml('hover_effect', 'Hover Effect', [['', 'None'], ['lift', 'Lift'], ['grow', 'Grow'], ['shrink', 'Shrink'], ['fade', 'Fade']], s.hover_effect || '', 'What happens when the cursor is over this widget.');
+			f += setSegHtml('entrance_anim', 'Entrance Animation', [['', 'None'], ['fade', 'Fade in'], ['slide-up', 'Slide up'], ['zoom', 'Zoom in']], s.entrance_anim || '', 'Plays once when the page loads.');
+			f += setSegHtml('shadow', 'Shadow', [['', 'None'], ['soft', 'Soft'], ['medium', 'Medium'], ['strong', 'Strong']], s.shadow || '');
+			f += setSegHtml('transition_speed', 'Transition Speed', [['', 'Normal'], ['slow', 'Slow'], ['fast', 'Fast']], s.transition_speed || '', 'How smooth and slow the hover changes feel.');
+			return f;
+		}
+		function boxFields(s, labels) {
+			const l = labels || {};
+			let f = '<div class="ahf-form-section">' + escHtml(l.title || 'Background, border & padding') + '</div>';
+			f += setColorHtml('bg_color', l.bg || 'Background Color', s.bg_color);
+			if (!l.noHover) f += setColorHtml('bg_hover_color', l.bgHover || 'Hover Background Color', s.bg_hover_color);
+			if (!l.noBorder) {
+				f += setColorHtml('border_color', 'Border Color', s.border_color);
+				f += setNumHtml('border_width', 'Border Width (px, 0 = inherit)', s.border_width, 0, 6);
+			}
+			f += setNumHtml('border_radius', 'Corner Radius (px, 0 = inherit)', s.border_radius, 0, 60);
+			if (!l.noPad) {
+				f += setNumHtml('pad_x', 'Side Padding (px, 0 = inherit)', s.pad_x, 0, 60);
+				f += setNumHtml('pad_y', 'Top/Bottom Padding (px, 0 = inherit)', s.pad_y, 0, 40);
+			}
+			return f;
+		}
+		function dropdownFields(s, withWidth) {
+			let f = '<div class="ahf-form-section">Dropdown panel</div>';
+			f += setColorHtml('dropdown_bg', 'Dropdown Background', s.dropdown_bg);
+			f += setColorHtml('dropdown_color', 'Dropdown Text Color', s.dropdown_color);
+			f += setColorHtml('dropdown_hover_bg', 'Dropdown Hover Background', s.dropdown_hover_bg);
+			if (withWidth) f += setNumHtml('dropdown_width', 'Dropdown Width (px, 0 = inherit)', s.dropdown_width, 0, 600);
+			return f;
+		}
+		function badgeFields(s) {
+			let f = '<div class="ahf-form-section">Count badge & spacing</div>';
+			f += setColorHtml('badge_bg', 'Badge Background', s.badge_bg);
+			f += setColorHtml('badge_color', 'Badge Text Color', s.badge_color);
+			f += setNumHtml('badge_size', 'Badge Size (px, 0 = inherit)', s.badge_size, 0, 40);
+			f += setNumHtml('gap_size', 'Icon to Label Gap (px, 0 = inherit)', s.gap_size, 0, 40);
+			return f;
+		}
+
+		function styleFields(s, type) {
 			let f = '<div class="ahf-form-section">Colors and sizes (optional, Automatic = inherit)</div>';
 			f += colorFieldHtml('f-text-color', 'Text Color', s.text_color || '', true);
 			f += colorFieldHtml('f-hover-color', 'Hover Color', s.hover_color || '', true);
 			f += '<div class="ahf-form-row"><label>Font Size (px, 0 = inherit)</label><input type="number" id="f-font-size" min="0" max="60" value="' + escHtml(s.font_size || 0) + '"></div>';
 			f += '<div class="ahf-form-row"><label>Icon Size (px, 0 = inherit)</label><input type="number" id="f-icon-size" min="0" max="64" value="' + escHtml(s.icon_size || 0) + '"></div>';
 			f += '<div class="ahf-form-row"><label>Side Spacing (px, margin on both sides)</label><input type="number" id="f-spacing" min="0" max="80" value="' + escHtml(s.spacing || 0) + '"></div>';
+			if (type !== 'socials') f += typographyFields(s);
+			f += effectFields(s);
 			return f;
 		}
 
@@ -981,6 +1056,7 @@
 			const s = el.settings || {};
 
 			const withStyle = ['logo', 'main_menu', 'categories_menu', 'call_button', 'search', 'socials', 'cta_button', 'mobile_burger', 'cart', 'wishlist', 'compare', 'account', 'text'];
+			let extraStyle = '';
 
 			let fields = '';
 			let menuStyle = '';
@@ -989,9 +1065,21 @@
 				fields += '<div class="ahf-form-row"><button type="button" id="f-media-btn" class="button">Select From Media Library</button></div>';
 				fields += '<div class="ahf-form-row"><label>Logo Width on ' + DEVICE_LABELS[activeDevice] + ' (px)</label><input type="number" id="f-logo-w" value="' + escHtml(s.logo_width || 150) + '"></div>';
 				fields += '<p class="ahf-form-hint">Each device has its own logo element. Switch to Tablet or Mobile above to use a different logo image or width there.</p>';
+				fields += '<div class="ahf-form-row"><label>Logo Link URL (blank = homepage)</label><input type="url" id="f-url" value="' + escHtml(s.url || '') + '"></div>';
+				fields += setSwitchHtml('link_new_tab', s.link_new_tab, 'Open link in new tab', '');
+				fields += setTextHtml('alt_text', 'Image Alt Text (blank = site name)', s.alt_text);
+				fields += setTextHtml('sticky_logo_url', 'Sticky Logo Image URL (optional)', s.sticky_logo_url, 'Shown while the header is stuck', 'url');
+				fields += setTextHtml('transparent_logo_url', 'Transparent Header Logo URL (optional)', s.transparent_logo_url, 'Shown over the hero before scrolling', 'url');
+				extraStyle += '<div class="ahf-form-section">Logo size & alignment</div>'
+					+ setNumHtml('max_height', 'Max Height (px, 0 = inherit)', s.max_height, 0, 220)
+					+ setNumHtml('border_radius', 'Image Corner Radius (px)', s.border_radius, 0, 60)
+					+ setSegHtml('align', 'Alignment', [['', 'Inherit'], ['left', 'Left'], ['center', 'Center'], ['right', 'Right']], s.align || '');
 			} else if (el.type === 'main_menu' || el.type === 'categories_menu' || el.type === 'mobile_burger') {
 				if (el.type === 'categories_menu') {
 					fields += '<div class="ahf-form-row"><label>Categories Button Label</label><input type="text" id="f-label" value="' + escHtml(s.label || 'Browse Categories') + '"></div>';
+					fields += setSwitchHtml('show_icon', toggleOn(s, 'show_icon'), 'Show button icon', '');
+					fields += setSwitchHtml('show_chevron', toggleOn(s, 'show_chevron'), 'Show dropdown arrow', '');
+					extraStyle += boxFields(s, { title: 'Button background, border & padding' }) + dropdownFields(s, true);
 				}
 				if (el.type === 'main_menu') {
 					menuStyle = '<h4 class="ahf-section-title">Items</h4><div class="ahf-section-card">'
@@ -1000,6 +1088,11 @@
 						+ '<div class="ahf-setting-block"><span class="ahf-setting-label">Gap</span>' + segHtml('f-menu-gap', [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large'], ['custom', 'Custom']], s.menu_gap || 'medium') + '<span class="ahf-setting-desc">Set the items gap.</span></div>'
 						+ '<div class="ahf-form-row"><label>Custom gap (px)</label><input type="number" id="f-gap-custom" min="0" max="80" value="' + escHtml(s.menu_gap_custom || 20) + '"></div>'
 						+ '</div>';
+					extraStyle += '<div class="ahf-form-section">Active item & submenu</div>'
+						+ setColorHtml('active_color', 'Active Item Color', s.active_color)
+						+ setNumHtml('submenu_font_size', 'Submenu Font Size (px, 0 = inherit)', s.submenu_font_size, 0, 30)
+						+ setNumHtml('border_radius', 'Dropdown Corner Radius (px, 0 = inherit)', s.border_radius, 0, 60)
+						+ dropdownFields(s, false);
 				}
 				fields += '<div class="ahf-form-row"><label>Select WordPress Menu</label><select id="f-menu">';
 				AuraHFBuilderData.menus.forEach(function (m) {
@@ -1015,58 +1108,113 @@
 					fields += '<div class="ahf-setting-block"><span class="ahf-setting-label">Mobile Menu Style</span>'
 						+ segHtml('f-mobile-menu-style', [['right', 'From Right'], ['left', 'From Left'], ['bottom', 'From Bottom'], ['dropdown', 'Slide Down'], ['popup', 'Popup']], state.general.mobile_menu_style || 'right')
 						+ '<span class="ahf-setting-desc">How this burger menu opens: off-canvas from the right or left, a drawer sliding up from the bottom, a panel sliding down from under the header, or a popup panel below the header with the page still visible underneath. Same setting as in Header Settings.</span></div>';
+					fields += '<div class="ahf-form-row"><label>Button Label (blank = icon only)</label><input type="text" id="f-label" value="' + escHtml(s.label || '') + '"></div>';
+					fields += setSegHtml('burger_icon', 'Burger Icon Style', [['', 'Three lines'], ['two-lines', 'Two lines'], ['dots', 'Dots']], s.burger_icon || '');
+					fields += setTextHtml('drawer_title', 'Drawer Title', s.drawer_title, 'Menu');
+					extraStyle += boxFields(s, { title: 'Toggle button background & border', noPad: true })
+						+ '<div class="ahf-form-section">Drawer panel</div>'
+						+ setColorHtml('drawer_bg', 'Drawer Background', s.drawer_bg)
+						+ setColorHtml('drawer_color', 'Drawer Text Color', s.drawer_color)
+						+ setNumHtml('drawer_width', 'Drawer Width (px, 0 = inherit)', s.drawer_width, 0, 600);
 				}
 			} else if (el.type === 'call_button') {
 				fields += '<div class="ahf-form-row"><label>Phone Number</label><input type="text" id="f-phone" value="' + escHtml(s.phone || '+1 (800) 555-0199') + '"></div>';
 				fields += '<div class="ahf-setting-block"><span class="ahf-setting-label">Button Style</span>' + segHtml('f-btn-style', [['solid', 'Solid'], ['outline', 'Outline'], ['soft', 'Soft']], s.button_style || 'solid') + '</div>';
+				fields += setTextHtml('call_label', 'Label Before Number (optional)', s.call_label, 'e.g. Call Us');
+				fields += setSwitchHtml('show_icon', toggleOn(s, 'show_icon'), 'Show phone icon', '');
+				extraStyle += boxFields(s);
 				fields += '<div class="ahf-setting-block"><span class="ahf-setting-label">Display</span>' + segHtml('f-call-display', [['icon', 'Only Icon'], ['icon_number', 'Icon with Number']], s.call_display || (activeDevice === 'desktop' ? 'icon_number' : 'icon')) + '<span class="ahf-setting-desc">Your choice for the ' + DEVICE_LABELS[activeDevice] + ' layout. Switch device above to set Tablet or Mobile differently.</span></div>';
 			} else if (el.type === 'cta_button') {
 				fields += '<div class="ahf-form-row"><label>Button Text</label><input type="text" id="f-label" value="' + escHtml(s.label || 'Get Started') + '"></div>';
 				fields += '<div class="ahf-form-row"><label>Button Link URL</label><input type="url" id="f-url" value="' + escHtml(s.url || '#') + '"></div>';
 				fields += '<div class="ahf-setting-block"><span class="ahf-setting-label">Button Style</span>' + segHtml('f-btn-style', [['solid', 'Solid'], ['outline', 'Outline'], ['soft', 'Soft']], s.button_style || 'solid') + '</div>';
+				fields += setSegHtml('cta_icon', 'Button Icon', [['', 'None'], ['arrow', 'Arrow'], ['phone', 'Phone'], ['cart', 'Cart'], ['check', 'Check']], s.cta_icon || '');
+				fields += setSegHtml('icon_position', 'Icon Position', [['right', 'After text'], ['left', 'Before text']], s.icon_position || 'right');
+				fields += setSwitchHtml('link_new_tab', s.link_new_tab, 'Open link in new tab', '');
+				extraStyle += boxFields(s);
 			} else if (el.type === 'socials') {
 				fields += socialFieldsHtml(s);
+				fields += setSwitchHtml('social_new_tab', toggleOn(s, 'social_new_tab'), 'Open links in new tab', '');
 				fields += iconStyleFields(s, 'circle');
+				extraStyle += '<div class="ahf-form-section">Icon spacing & alignment</div>'
+					+ setNumHtml('gap_size', 'Icon Gap (px, 0 = inherit)', s.gap_size, 0, 40)
+					+ setNumHtml('icon_box_size', 'Icon Box Size (px, 0 = inherit)', s.icon_box_size, 0, 80)
+					+ setSegHtml('align', 'Alignment', [['', 'Inherit'], ['left', 'Left'], ['center', 'Center'], ['right', 'Right']], s.align || '');
 			} else if (el.type === 'search') {
 				fields += '<div class="ahf-form-row"><label>Search Placeholder</label><input type="text" id="f-label" value="' + escHtml(s.label || 'Search...') + '"></div>';
+				fields += setSegHtml('icon_position', 'Search Icon Position', [['right', 'Right'], ['left', 'Left']], s.icon_position || 'right');
+				fields += setSwitchHtml('show_search_button', toggleOn(s, 'show_search_button'), 'Show search button', 'Off hides the icon button; pressing Enter still searches.');
+				extraStyle += '<div class="ahf-form-section">Search box</div>'
+					+ setNumHtml('search_width', 'Input Width (px, 0 = inherit)', s.search_width, 0, 800)
+					+ setColorHtml('placeholder_color', 'Placeholder Color', s.placeholder_color)
+					+ boxFields(s, { title: 'Form background & border', bg: 'Form Background', bgHover: 'Button Hover Background', noPad: true });
 			} else if (el.type === 'elementor_block') {
 				fields += '<div class="ahf-form-row"><label>Select Elementor Saved Template</label><select id="f-tpl">';
 				AuraHFBuilderData.templates.forEach(function (t) {
 					fields += '<option value="' + escHtml(t.id) + '"' + (Number(s.template_id) === Number(t.id) ? ' selected' : '') + '>' + escHtml(t.title) + '</option>';
 				});
 				fields += '</select></div>';
+				fields += setSegHtml('align', 'Alignment', [['', 'Inherit'], ['left', 'Left'], ['center', 'Center'], ['right', 'Right']], s.align || '');
+				fields += setNumHtml('max_width', 'Max Width (px, 0 = inherit)', s.max_width, 0, 1200);
+				extraStyle += boxFields(s, { title: 'Wrapper background & padding', noHover: true, noBorder: true })
+					+ '<div class="ahf-form-row"><label>Side Spacing (px, margin on both sides)</label><input type="number" id="f-spacing" min="0" max="80" value="' + escHtml(s.spacing || 0) + '"></div>'
+					+ effectFields(s);
 			} else if (el.type === 'spacer') {
 				const w = Number(s.width || 24);
 				fields += '<div class="ahf-form-row"><label>Spacer Width: <strong id="f-spacer-width-val">' + w + 'px</strong> (0 to 200)</label><input type="range" id="f-spacer-width" min="0" max="200" step="1" value="' + w + '"></div>';
 				fields += '<p class="ahf-form-hint">This spacer belongs to the ' + DEVICE_LABELS[activeDevice] + ' layout. The other devices have their own spacers.</p>';
+				fields += setSwitchHtml('flex_grow', s.flex_grow, 'Flexible spacer', 'Fills all available space instead of the fixed width above.');
+				extraStyle += '<div class="ahf-form-section">Spacing</div>'
+					+ '<div class="ahf-form-row"><label>Side Spacing (px, margin on both sides)</label><input type="number" id="f-spacing" min="0" max="80" value="' + escHtml(s.spacing || 0) + '"></div>';
 			} else if (el.type === 'divider') {
 				fields += '<div class="ahf-form-row"><label>Divider Height (px)</label><input type="number" id="f-divider-height" min="8" max="120" value="' + escHtml(s.divider_height || 24) + '"></div>';
 				fields += colorFieldHtml('f-divider-color', 'Divider Color', s.divider_color || '', true);
+				fields += setNumHtml('divider_thickness', 'Thickness (px, 0 = inherit)', s.divider_thickness, 0, 10);
+				fields += setSegHtml('divider_style', 'Line Style', [['', 'Solid'], ['dashed', 'Dashed'], ['dotted', 'Dotted']], s.divider_style || '');
+				fields += setNumHtml('opacity', 'Opacity (%, 0 = inherit)', s.opacity, 0, 100);
+				extraStyle += '<div class="ahf-form-section">Spacing</div>'
+					+ '<div class="ahf-form-row"><label>Side Spacing (px, margin on both sides)</label><input type="number" id="f-spacing" min="0" max="80" value="' + escHtml(s.spacing || 0) + '"></div>';
 			} else if (el.type === 'cart') {
 				fields += '<div class="ahf-form-row"><label>Label (blank hides the text)</label><input type="text" id="f-label" value="' + escHtml(s.label || 'Cart') + '"></div>';
 				fields += '<div class="ahf-setting-block"><span class="ahf-setting-label">Display</span>' + segHtml('f-display-mode', [['text', 'Text'], ['text_subtotal', 'Text with subtotal'], ['icon', 'Icon'], ['icon_subtotal', 'Icon with subtotal'], ['icon_text', 'Icon with text']], s.display_mode || 'icon_text') + '<span class="ahf-setting-desc">Select whether to display the text, the icon, or include both along with the cart subtotal.</span></div>';
 				fields += switchHtml('f-show-count', !!s.show_count, 'Show count badge', 'Show the live item count badge.');
 				fields += '<p class="ahf-form-hint">The cart element only appears when WooCommerce is active. The count and subtotal refresh automatically after AJAX add to cart.</p>';
+				fields += setSwitchHtml('link_new_tab', s.link_new_tab, 'Open link in new tab', '');
 				fields += iconStyleFields(s, 'plain');
+				extraStyle += badgeFields(s);
 			} else if (el.type === 'wishlist' || el.type === 'compare') {
 				fields += '<div class="ahf-form-row"><label>Label (blank hides the text)</label><input type="text" id="f-label" value="' + escHtml(s.label || '') + '"></div>';
 				fields += '<div class="ahf-setting-block"><span class="ahf-setting-label">Display</span>' + segHtml('f-display-mode', [['text', 'Text'], ['icon', 'Icon'], ['icon_text', 'Icon with text']], s.display_mode || 'icon_text') + '<span class="ahf-setting-desc">Select whether to display the text, the icon, or both.</span></div>';
 				fields += '<div class="ahf-form-row"><label>Link URL (e.g. your wishlist or compare page)</label><input type="url" id="f-url" value="' + escHtml(s.url || '#') + '"></div>';
 				fields += switchHtml('f-show-count', !!s.show_count, 'Show count badge', 'Starts at 0, your wishlist or compare plugin can update it.');
+				fields += setSwitchHtml('link_new_tab', s.link_new_tab, 'Open link in new tab', '');
 				fields += iconStyleFields(s, 'plain');
+				extraStyle += badgeFields(s);
 			} else if (el.type === 'account') {
 				fields += '<div class="ahf-form-row"><label>Label (blank hides the text)</label><input type="text" id="f-label" value="' + escHtml(s.label || 'My Account') + '"></div>';
 				fields += '<div class="ahf-setting-block"><span class="ahf-setting-label">Display</span>' + segHtml('f-display-mode', [['text', 'Text'], ['icon', 'Icon'], ['icon_text', 'Icon with text']], s.display_mode || 'icon_text') + '<span class="ahf-setting-desc">Select whether to display the text, the icon, or both.</span></div>';
 				fields += '<p class="ahf-form-hint">Links to the WooCommerce My Account page when WooCommerce is active, otherwise to the WordPress profile or login page.</p>';
+				fields += setTextHtml('label_logged_out', 'Label When Logged Out (blank = label above)', s.label_logged_out, 'e.g. Login');
+				fields += setTextHtml('label_logged_in', 'Label When Logged In (blank = label above)', s.label_logged_in, 'e.g. My Account');
+				fields += setSwitchHtml('link_new_tab', s.link_new_tab, 'Open link in new tab', '');
 				fields += iconStyleFields(s, 'plain');
+				extraStyle += '<div class="ahf-form-section">Spacing</div>'
+					+ setNumHtml('gap_size', 'Icon to Label Gap (px, 0 = inherit)', s.gap_size, 0, 40);
 			} else if (el.type === 'text') {
 				fields += '<div class="ahf-form-row"><label>Text (basic formatting tags allowed)</label><textarea id="f-text-content" rows="3">' + escHtml(s.text || '') + '</textarea></div>';
+				fields += '<div class="ahf-form-row"><label>Link URL (optional, makes the whole text a link)</label><input type="url" id="f-url" value="' + escHtml(s.url || '') + '"></div>';
+				fields += setSwitchHtml('link_new_tab', s.link_new_tab, 'Open link in new tab', '');
+				fields += setSegHtml('align', 'Alignment', [['', 'Inherit'], ['left', 'Left'], ['center', 'Center'], ['right', 'Right']], s.align || '');
+				extraStyle += '<div class="ahf-form-section">Text box</div>'
+					+ setNumHtml('line_height', 'Line Height (x10, 0 = inherit, 15 = 1.5)', s.line_height, 0, 30)
+					+ boxFields(s, { title: 'Background & padding', noHover: true, noBorder: true });
 			}
 
 			let stylePart = menuStyle;
 			if (withStyle.indexOf(el.type) !== -1) {
-				stylePart += styleFields(s);
+				stylePart += styleFields(s, el.type);
 			}
+			stylePart += extraStyle;
 
 			const hasStyleTab = stylePart.trim() !== '';
 			let tabsHtml = '';
@@ -1174,6 +1322,17 @@
 				if (num('#f-font-size') !== null) s.font_size = num('#f-font-size');
 				if (num('#f-icon-size') !== null) s.icon_size = num('#f-icon-size');
 				if (num('#f-spacing') !== null) s.spacing = num('#f-spacing');
+				// Widget settings completeness fields (0.0.45).
+				modal.querySelectorAll('[id^="f-set-"]').forEach(function (node) {
+					const key = node.id.slice(6);
+					if (node.type === 'checkbox') {
+						s[key] = node.checked;
+					} else if (node.type === 'number') {
+						s[key] = Number(node.value) || 0;
+					} else {
+						s[key] = node.value;
+					}
+				});
 
 				el.settings = s;
 				modal.remove();

@@ -297,7 +297,80 @@ class AuraHF_Security {
 				// Divider geometry.
 				'divider_height' => max( 8, min( 120, absint( $settings['divider_height'] ?? 24 ) ) ),
 				'divider_color'  => self::sanitize_color_value( $settings['divider_color'] ?? '', '' ),
+
+				// Widget settings completeness (0.0.45). Every default
+				// below is the pre-0.0.45 rendering, so an existing
+				// header is unchanged until the owner picks a value.
+				// Typography.
+				'font_weight'    => in_array( (string) ( $settings['font_weight'] ?? '' ), [ '400', '500', '600', '700', '800' ], true ) ? (string) $settings['font_weight'] : '',
+				'letter_spacing' => max( 0, min( 10, absint( $settings['letter_spacing'] ?? 0 ) ) ),
+				'text_transform' => in_array( $settings['text_transform'] ?? '', [ 'none', 'uppercase', 'lowercase', 'capitalize' ], true ) ? $settings['text_transform'] : '',
+				'line_height'    => max( 0, min( 30, absint( $settings['line_height'] ?? 0 ) ) ),
+				'align'          => in_array( $settings['align'] ?? '', [ 'left', 'center', 'right' ], true ) ? $settings['align'] : '',
+				// Effects: hover, entrance, shadow, transition speed.
+				'hover_effect'   => in_array( $settings['hover_effect'] ?? '', [ 'lift', 'grow', 'shrink', 'fade' ], true ) ? $settings['hover_effect'] : '',
+				'entrance_anim'  => in_array( $settings['entrance_anim'] ?? '', [ 'fade', 'slide-up', 'zoom' ], true ) ? $settings['entrance_anim'] : '',
+				'shadow'         => in_array( $settings['shadow'] ?? '', [ 'soft', 'medium', 'strong' ], true ) ? $settings['shadow'] : '',
+				'transition_speed' => in_array( $settings['transition_speed'] ?? '', [ 'slow', 'fast' ], true ) ? $settings['transition_speed'] : '',
+				// Box: background, border, radius, padding.
+				'bg_color'       => self::sanitize_color_value( $settings['bg_color'] ?? '', '' ),
+				'bg_hover_color' => self::sanitize_color_value( $settings['bg_hover_color'] ?? '', '' ),
+				'border_color'   => self::sanitize_color_value( $settings['border_color'] ?? '', '' ),
+				'border_width'   => max( 0, min( 6, absint( $settings['border_width'] ?? 0 ) ) ),
+				'border_radius'  => max( 0, min( 60, absint( $settings['border_radius'] ?? 0 ) ) ),
+				'pad_x'          => max( 0, min( 60, absint( $settings['pad_x'] ?? 0 ) ) ),
+				'pad_y'          => max( 0, min( 40, absint( $settings['pad_y'] ?? 0 ) ) ),
+				'gap_size'       => max( 0, min( 40, absint( $settings['gap_size'] ?? 0 ) ) ),
+				'max_width'      => max( 0, min( 1200, absint( $settings['max_width'] ?? 0 ) ) ),
+				'max_height'     => max( 0, min( 220, absint( $settings['max_height'] ?? 0 ) ) ),
+				'opacity'        => max( 0, min( 100, absint( $settings['opacity'] ?? 0 ) ) ),
+				// Link behaviour.
+				'link_new_tab'   => ! empty( $settings['link_new_tab'] ),
+				// Logo variants.
+				'sticky_logo_url'      => esc_url_raw( $settings['sticky_logo_url'] ?? '' ),
+				'transparent_logo_url' => esc_url_raw( $settings['transparent_logo_url'] ?? '' ),
+				'alt_text'       => sanitize_text_field( $settings['alt_text'] ?? '' ),
+				// Menus: active item and dropdown panel.
+				'active_color'   => self::sanitize_color_value( $settings['active_color'] ?? '', '' ),
+				'dropdown_bg'    => self::sanitize_color_value( $settings['dropdown_bg'] ?? '', '' ),
+				'dropdown_color' => self::sanitize_color_value( $settings['dropdown_color'] ?? '', '' ),
+				'dropdown_hover_bg' => self::sanitize_color_value( $settings['dropdown_hover_bg'] ?? '', '' ),
+				'dropdown_width' => max( 0, min( 600, absint( $settings['dropdown_width'] ?? 0 ) ) ),
+				'submenu_font_size' => max( 0, min( 30, absint( $settings['submenu_font_size'] ?? 0 ) ) ),
+				// Search.
+				'search_width'   => max( 0, min( 800, absint( $settings['search_width'] ?? 0 ) ) ),
+				'placeholder_color' => self::sanitize_color_value( $settings['placeholder_color'] ?? '', '' ),
+				'icon_position'  => in_array( $settings['icon_position'] ?? '', [ 'left', 'right' ], true ) ? $settings['icon_position'] : '',
+				// Call button label, CTA icon, burger, drawer, divider.
+				'call_label'     => sanitize_text_field( $settings['call_label'] ?? '' ),
+				'cta_icon'       => in_array( $settings['cta_icon'] ?? '', [ 'arrow', 'phone', 'cart', 'check' ], true ) ? $settings['cta_icon'] : '',
+				'burger_icon'    => in_array( $settings['burger_icon'] ?? '', [ 'two-lines', 'dots' ], true ) ? $settings['burger_icon'] : '',
+				'drawer_title'   => sanitize_text_field( $settings['drawer_title'] ?? '' ),
+				'drawer_bg'      => self::sanitize_color_value( $settings['drawer_bg'] ?? '', '' ),
+				'drawer_color'   => self::sanitize_color_value( $settings['drawer_color'] ?? '', '' ),
+				'drawer_width'   => max( 0, min( 600, absint( $settings['drawer_width'] ?? 0 ) ) ),
+				'divider_thickness' => max( 0, min( 10, absint( $settings['divider_thickness'] ?? 0 ) ) ),
+				'divider_style'  => in_array( $settings['divider_style'] ?? '', [ 'dashed', 'dotted' ], true ) ? $settings['divider_style'] : '',
+				'flex_grow'      => ! empty( $settings['flex_grow'] ),
+				// Count badge (cart, wishlist, compare).
+				'badge_bg'       => self::sanitize_color_value( $settings['badge_bg'] ?? '', '' ),
+				'badge_color'    => self::sanitize_color_value( $settings['badge_color'] ?? '', '' ),
+				'badge_size'     => max( 0, min( 40, absint( $settings['badge_size'] ?? 0 ) ) ),
+				// Socials box size; account labels by login state.
+				'icon_box_size'  => max( 0, min( 80, absint( $settings['icon_box_size'] ?? 0 ) ) ),
+				'label_logged_in'  => sanitize_text_field( $settings['label_logged_in'] ?? '' ),
+				'label_logged_out' => sanitize_text_field( $settings['label_logged_out'] ?? '' ),
 			];
+
+			// Toggles that default ON (0.0.45): the flag is only
+			// stored when the input carries it, so a header saved
+			// before these settings existed keeps showing its icon,
+			// chevron, search button and new-tab social links.
+			foreach ( [ 'show_icon', 'show_chevron', 'show_search_button', 'social_new_tab' ] as $toggle_key ) {
+				if ( array_key_exists( $toggle_key, $settings ) ) {
+					$clean_settings[ $toggle_key ] = ! empty( $settings[ $toggle_key ] );
+				}
+			}
 
 			// The spacer reuses the mobile_width key but with its own
 			// 0-200px range (the logo range starts at 36px, which would

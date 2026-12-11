@@ -2014,3 +2014,79 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 		}
 	}
 }
+
+/* ===== 0.0.45: widget settings completeness ===== */
+
+/* Logo variants: sticky and transparent images swap by header state.
+   Without a variant image the main logo shows exactly as before. */
+.ahf-brand-logo .ahf-logo-img-sticky,
+.ahf-brand-logo .ahf-logo-img-transparent {
+	display: none;
+}
+.ahf-site-header.is-stuck .ahf-brand-logo .ahf-logo-img-sticky {
+	display: block;
+}
+.ahf-site-header.is-stuck .ahf-brand-logo .ahf-logo-img-main.ahf-has-sticky-logo,
+.ahf-site-header.is-stuck .ahf-brand-logo .ahf-logo-img-transparent {
+	display: none;
+}
+.ahf-transparent-header:not(.is-stuck) .ahf-brand-logo .ahf-logo-img-transparent {
+	display: block;
+}
+.ahf-transparent-header:not(.is-stuck) .ahf-brand-logo .ahf-logo-img-main.ahf-has-transparent-logo {
+	display: none;
+}
+
+/* CTA button: outline style rendering and optional icon. */
+.ahf-cta-btn {
+	gap: 8px;
+	transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+.ahf-cta-btn.ahf-btn-outline {
+	background: transparent;
+	color: var(--ahf-row-accent, #2563eb);
+	border: 1.5px solid var(--ahf-row-accent, #2563eb);
+}
+.ahf-cta-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+/* Burger toggle with a label beside the icon. */
+#ahf-site-header .ahf-mobile-toggle.ahf-toggle-has-label {
+	width: auto;
+	padding: 0 12px;
+	gap: 8px;
+}
+.ahf-toggle-label {
+	font-weight: 600;
+	font-size: 14px;
+	line-height: 1;
+}
+
+/* Text element as a link keeps the element color. */
+.ahf-text-element .ahf-text-link {
+	color: inherit;
+	text-decoration: none;
+}
+
+/* Entrance animations (opt-in per widget, 0.0.45). */
+@keyframes ahfEntranceFade {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}
+@keyframes ahfEntranceSlideUp {
+	from { opacity: 0; transform: translateY(14px); }
+	to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ahfEntranceZoom {
+	from { opacity: 0; transform: scale(0.92); }
+	to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#ahf-site-header .ahf-element {
+		animation: none !important;
+	}
+}

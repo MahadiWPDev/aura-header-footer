@@ -201,6 +201,22 @@ class AuraHF_Header_Renderer {
 		return [ $classes, $vars ];
 	}
 
+	/**
+	 * Target/rel attributes for a link that may open in a new tab
+	 * (0.0.45). Empty string keeps the historical same-tab link.
+	 */
+	private static function new_tab_attrs( $settings, $key = 'link_new_tab' ) {
+		return ! empty( $settings[ $key ] ) ? ' target="_blank" rel="noopener noreferrer"' : '';
+	}
+
+	/**
+	 * Toggles that default ON (0.0.45): absent key means on, so a
+	 * header saved before the setting existed renders as before.
+	 */
+	private static function toggle_on( $settings, $key ) {
+		return ! array_key_exists( $key, $settings ) || ! empty( $settings[ $key ] );
+	}
+
 	private static function render_element( $element, $device = 'desktop', $menu_style = 'right' ) {
 		$type     = $element['type'] ?? '';
 		$settings = $element['settings'] ?? [];
@@ -214,11 +230,29 @@ class AuraHF_Header_Renderer {
 				// Each device has its own logo element, so this width
 				// is simply the width on the device being rendered.
 				$width    = absint( $settings['logo_width'] ?? 150 );
+				// Logo variants (0.0.45): a different image while the
+				// header is stuck, and one over the transparent hero.
+				// Both are optional; CSS swaps them by header state.
+				$sticky_logo      = ! empty( $settings['sticky_logo_url'] ) ? $settings['sticky_logo_url'] : '';
+				$transparent_logo = ! empty( $settings['transparent_logo_url'] ) ? $settings['transparent_logo_url'] : '';
+				$logo_link        = ! empty( $settings['url'] ) ? $settings['url'] : home_url( '/' );
+				$logo_alt         = ! empty( $settings['alt_text'] ) ? $settings['alt_text'] : get_bloginfo( 'name' );
+				$logo_classes     = 'ahf-logo-img ahf-logo-img-main'
+					. ( '' !== $sticky_logo ? ' ahf-has-sticky-logo' : '' )
+					. ( '' !== $transparent_logo ? ' ahf-has-transparent-logo' : '' );
 				?>
 				<div class="ahf-element ahf-brand-logo<?php echo esc_attr( $instance_class ); ?>">
-					<a href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home">
-						<?php if ( $logo_url ) : ?>
-							<img src="<?php echo esc_url( $logo_url ); ?>" alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" style="max-width:<?php echo esc_attr( $width ); ?>px; height:auto;">
+					<a href="<?php echo esc_url( $logo_link ); ?>"<?php echo ! empty( $settings['link_new_tab'] ) ? ' target="_blank" rel="home noopener noreferrer"' : ' rel="home"'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed attribute string. ?>>
+						<?php if ( $logo_url || $sticky_logo || $transparent_logo ) : ?>
+							<?php if ( $logo_url ) : ?>
+								<img class="<?php echo esc_attr( $logo_classes ); ?>" src="<?php echo esc_url( $logo_url ); ?>" alt="<?php echo esc_attr( $logo_alt ); ?>" style="max-width:<?php echo esc_attr( $width ); ?>px; height:auto;">
+							<?php endif; ?>
+							<?php if ( $sticky_logo ) : ?>
+								<img class="ahf-logo-img ahf-logo-img-sticky" src="<?php echo esc_url( $sticky_logo ); ?>" alt="<?php echo esc_attr( $logo_alt ); ?>" style="max-width:<?php echo esc_attr( $width ); ?>px; height:auto;">
+							<?php endif; ?>
+							<?php if ( $transparent_logo ) : ?>
+								<img class="ahf-logo-img ahf-logo-img-transparent" src="<?php echo esc_url( $transparent_logo ); ?>" alt="<?php echo esc_attr( $logo_alt ); ?>" style="max-width:<?php echo esc_attr( $width ); ?>px; height:auto;">
+							<?php endif; ?>
 						<?php else : ?>
 							<span class="ahf-site-title-text"><?php echo esc_html( get_bloginfo( 'name' ) ); ?></span>
 						<?php endif; ?>
@@ -254,9 +288,13 @@ class AuraHF_Header_Renderer {
 				?>
 				<div class="ahf-element ahf-categories-menu<?php echo esc_attr( $instance_class ); ?>">
 					<button type="button" class="ahf-categories-trigger" aria-expanded="false">
+						<?php if ( self::toggle_on( $settings, 'show_icon' ) ) : ?>
 						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="15" y2="12"></line><line x1="3" y1="18" x2="19" y2="18"></line></svg>
+						<?php endif; ?>
 						<span><?php echo esc_html( $label ); ?></span>
+						<?php if ( self::toggle_on( $settings, 'show_chevron' ) ) : ?>
 						<svg class="ahf-cat-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+						<?php endif; ?>
 					</button>
 					<?php if ( ! empty( $menu_slug ) ) : ?>
 						<div class="ahf-categories-dropdown">
@@ -287,24 +325,31 @@ class AuraHF_Header_Renderer {
 					$call_display = ( 'desktop' === $device ) ? 'icon_number' : 'icon';
 				}
 				$icon_only = ( 'icon' === $call_display );
+				$call_label = ! empty( $settings['call_label'] ) ? $settings['call_label'] : '';
+				$show_call_icon = self::toggle_on( $settings, 'show_icon' );
 				?>
 				<a href="<?php echo esc_attr( $tel_href ); ?>" class="ahf-element ahf-call-btn ahf-btn-<?php echo esc_attr( $btn_style ); ?> <?php echo $icon_only ? 'ahf-call-icon-only' : 'ahf-call-with-number'; ?><?php echo esc_attr( $instance_class ); ?>" aria-label="<?php echo esc_attr( sprintf( 'Call %s', $phone ) ); ?>">
+					<?php if ( $show_call_icon ) : ?>
 					<span class="ahf-call-icon" aria-hidden="true">
 						<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
 					</span>
-					<?php if ( ! $icon_only ) : ?><span class="ahf-call-text"><?php echo esc_html( $phone ); ?></span><?php endif; ?>
+					<?php endif; ?>
+					<?php if ( ! $icon_only ) : ?><span class="ahf-call-text"><?php echo esc_html( '' !== $call_label ? $call_label . ' ' . $phone : $phone ); ?></span><?php endif; ?>
 				</a>
 				<?php
 				break;
 
 			case 'search':
 				$placeholder = ! empty( $settings['label'] ) ? $settings['label'] : __( 'Search...', 'aura-hf' );
+				$icon_left   = ( 'left' === ( $settings['icon_position'] ?? '' ) );
+				$show_submit = self::toggle_on( $settings, 'show_search_button' );
+				$search_btn  = '<button type="submit" class="ahf-search-submit" aria-label="' . esc_attr__( 'Submit Search', 'aura-hf' ) . '">'
+					. '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>';
 				?>
-				<form role="search" method="get" class="ahf-element ahf-search-form<?php echo esc_attr( $instance_class ); ?>" action="<?php echo esc_url( home_url( '/' ) ); ?>">
+				<form role="search" method="get" class="ahf-element ahf-search-form<?php echo $icon_left ? ' ahf-search-icon-left' : ''; ?><?php echo esc_attr( $instance_class ); ?>" action="<?php echo esc_url( home_url( '/' ) ); ?>">
+					<?php if ( $show_submit && $icon_left ) { echo $search_btn; } // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup, escaped label. ?>
 					<input type="search" class="ahf-search-input" placeholder="<?php echo esc_attr( $placeholder ); ?>" value="<?php echo esc_attr( get_search_query() ); ?>" name="s" aria-label="<?php esc_attr_e( 'Search', 'aura-hf' ); ?>">
-					<button type="submit" class="ahf-search-submit" aria-label="<?php esc_attr_e( 'Submit Search', 'aura-hf' ); ?>">
-						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-					</button>
+					<?php if ( $show_submit && ! $icon_left ) { echo $search_btn; } // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup, escaped label. ?>
 				</form>
 				<?php
 				break;
@@ -321,7 +366,7 @@ class AuraHF_Header_Renderer {
 				<div class="ahf-element ahf-social-bar<?php echo esc_attr( $instance_class . $icon_classes ); ?>"<?php echo '' !== $icon_vars ? ' style="' . esc_attr( $icon_vars ) . '"' : ''; ?>>
 					<?php foreach ( $social_icons as $social_icon ) : ?>
 						<?php list( $net_key, $net_label, $net_href, $net_svg ) = $social_icon; ?>
-						<a href="<?php echo esc_url( $net_href ); ?>"<?php echo ( 0 === strpos( $net_href, 'http' ) ) ? ' target="_blank" rel="noopener noreferrer"' : ''; ?> class="ahf-social-link ahf-social-<?php echo esc_attr( $net_key ); ?>" data-network="<?php echo esc_attr( $net_key ); ?>" aria-label="<?php echo esc_attr( $net_label ); ?>">
+						<a href="<?php echo esc_url( $net_href ); ?>"<?php echo ( 0 === strpos( $net_href, 'http' ) && self::toggle_on( $settings, 'social_new_tab' ) ) ? ' target="_blank" rel="noopener noreferrer"' : ''; ?> class="ahf-social-link ahf-social-<?php echo esc_attr( $net_key ); ?>" data-network="<?php echo esc_attr( $net_key ); ?>" aria-label="<?php echo esc_attr( $net_label ); ?>">
 							<?php echo $net_svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed plugin glyph, no user input. ?>
 						</a>
 					<?php endforeach; ?>
@@ -333,9 +378,19 @@ class AuraHF_Header_Renderer {
 				$label     = ! empty( $settings['label'] ) ? $settings['label'] : __( 'Get Started', 'aura-hf' );
 				$url       = ! empty( $settings['url'] ) ? $settings['url'] : '#';
 				$btn_style = $settings['button_style'] ?? 'solid';
+				$cta_icons = [
+					'arrow' => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>',
+					'phone' => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>',
+					'cart'  => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>',
+					'check' => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+				];
+				$cta_icon  = $cta_icons[ $settings['cta_icon'] ?? '' ] ?? '';
+				$icon_first = ( 'left' === ( $settings['icon_position'] ?? '' ) );
 				?>
-				<a href="<?php echo esc_url( $url ); ?>" class="ahf-element ahf-cta-btn ahf-btn-<?php echo esc_attr( $btn_style . $instance_class ); ?>">
-					<?php echo esc_html( $label ); ?>
+				<a href="<?php echo esc_url( $url ); ?>" class="ahf-element ahf-cta-btn ahf-btn-<?php echo esc_attr( $btn_style . $instance_class ); ?>"<?php echo self::new_tab_attrs( $settings ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed attribute string. ?>>
+					<?php if ( '' !== $cta_icon && $icon_first ) : ?><span class="ahf-cta-icon" aria-hidden="true"><?php echo $cta_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed plugin glyph. ?></span><?php endif; ?>
+					<span class="ahf-cta-text"><?php echo esc_html( $label ); ?></span>
+					<?php if ( '' !== $cta_icon && ! $icon_first ) : ?><span class="ahf-cta-icon" aria-hidden="true"><?php echo $cta_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed plugin glyph. ?></span><?php endif; ?>
 				</a>
 				<?php
 				break;
@@ -346,15 +401,25 @@ class AuraHF_Header_Renderer {
 				// variants, so the drawer id carries the device to
 				// stay unique in the page.
 				$drawer_id = 'ahf-mobile-drawer-' . esc_attr( $device ) . '-' . esc_attr( $element['id'] ?? 'main' );
+				$burger_label = ! empty( $settings['label'] ) ? $settings['label'] : '';
+				$drawer_title = ! empty( $settings['drawer_title'] ) ? $settings['drawer_title'] : __( 'Menu', 'aura-hf' );
+				$burger_icon  = $settings['burger_icon'] ?? '';
 				?>
 				<div class="ahf-element ahf-burger-wrap<?php echo esc_attr( $instance_class ); ?>">
-					<button type="button" class="ahf-mobile-toggle" aria-controls="<?php echo esc_attr( $drawer_id ); ?>" aria-expanded="false" aria-label="<?php esc_attr_e( 'Open Navigation Menu', 'aura-hf' ); ?>">
-						<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+					<button type="button" class="ahf-mobile-toggle<?php echo '' !== $burger_label ? ' ahf-toggle-has-label' : ''; ?>" aria-controls="<?php echo esc_attr( $drawer_id ); ?>" aria-expanded="false" aria-label="<?php esc_attr_e( 'Open Navigation Menu', 'aura-hf' ); ?>">
+						<?php if ( 'dots' === $burger_icon ) : ?>
+							<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="2"></circle><circle cx="12" cy="5" r="2"></circle><circle cx="19" cy="5" r="2"></circle><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle><circle cx="5" cy="19" r="2"></circle><circle cx="12" cy="19" r="2"></circle><circle cx="19" cy="19" r="2"></circle></svg>
+						<?php elseif ( 'two-lines' === $burger_icon ) : ?>
+							<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="8" x2="21" y2="8"></line><line x1="9" y1="16" x2="21" y2="16"></line></svg>
+						<?php else : ?>
+							<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+						<?php endif; ?>
+						<?php if ( '' !== $burger_label ) : ?><span class="ahf-toggle-label"><?php echo esc_html( $burger_label ); ?></span><?php endif; ?>
 					</button>
 					<div class="ahf-drawer-overlay" data-drawer="<?php echo esc_attr( $drawer_id ); ?>"></div>
 					<div id="<?php echo esc_attr( $drawer_id ); ?>" class="ahf-mobile-drawer ahf-drawer-<?php echo esc_attr( $menu_style ); ?>">
 						<div class="ahf-drawer-header">
-							<span class="ahf-drawer-title"><?php esc_html_e( 'Menu', 'aura-hf' ); ?></span>
+							<span class="ahf-drawer-title"><?php echo esc_html( $drawer_title ); ?></span>
 							<button type="button" class="ahf-drawer-close" aria-label="<?php esc_attr_e( 'Close Menu', 'aura-hf' ); ?>">
 								<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
 							</button>
@@ -425,7 +490,7 @@ class AuraHF_Header_Renderer {
 				}
 				?>
 				<?php list( $icon_classes, $icon_vars ) = self::icon_attrs( $settings, 'plain' ); ?>
-				<a href="<?php echo esc_url( wc_get_cart_url() ); ?>" class="ahf-element ahf-icon-link ahf-cart-link<?php echo esc_attr( $instance_class . $icon_classes ); ?>"<?php echo '' !== $icon_vars ? ' style="' . esc_attr( $icon_vars ) . '"' : ''; ?> aria-label="<?php echo esc_attr( $cart_label ); ?>">
+				<a href="<?php echo esc_url( wc_get_cart_url() ); ?>" class="ahf-element ahf-icon-link ahf-cart-link<?php echo esc_attr( $instance_class . $icon_classes ); ?>"<?php echo self::new_tab_attrs( $settings ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed attribute string. ?><?php echo '' !== $icon_vars ? ' style="' . esc_attr( $icon_vars ) . '"' : ''; ?> aria-label="<?php echo esc_attr( $cart_label ); ?>">
 					<?php if ( $show_icon ) : ?>
 					<span class="ahf-icon-link-icon" aria-hidden="true">
 						<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
@@ -451,7 +516,7 @@ class AuraHF_Header_Renderer {
 				$wish_name  = '' !== $wish_label ? $wish_label : __( 'Wishlist', 'aura-hf' );
 				?>
 				<?php list( $icon_classes, $icon_vars ) = self::icon_attrs( $settings, 'plain' ); ?>
-				<a href="<?php echo esc_url( $wish_url ); ?>" class="ahf-element ahf-icon-link ahf-wishlist-link<?php echo esc_attr( $instance_class . $icon_classes ); ?>"<?php echo '' !== $icon_vars ? ' style="' . esc_attr( $icon_vars ) . '"' : ''; ?> aria-label="<?php echo esc_attr( $wish_name ); ?>">
+				<a href="<?php echo esc_url( $wish_url ); ?>" class="ahf-element ahf-icon-link ahf-wishlist-link<?php echo esc_attr( $instance_class . $icon_classes ); ?>"<?php echo self::new_tab_attrs( $settings ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed attribute string. ?><?php echo '' !== $icon_vars ? ' style="' . esc_attr( $icon_vars ) . '"' : ''; ?> aria-label="<?php echo esc_attr( $wish_name ); ?>">
 					<?php if ( 'text' !== $wish_mode ) : ?>
 					<span class="ahf-icon-link-icon" aria-hidden="true">
 						<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
@@ -474,7 +539,7 @@ class AuraHF_Header_Renderer {
 				$cmp_name  = '' !== $cmp_label ? $cmp_label : __( 'Compare', 'aura-hf' );
 				?>
 				<?php list( $icon_classes, $icon_vars ) = self::icon_attrs( $settings, 'plain' ); ?>
-				<a href="<?php echo esc_url( $cmp_url ); ?>" class="ahf-element ahf-icon-link ahf-compare-link<?php echo esc_attr( $instance_class . $icon_classes ); ?>"<?php echo '' !== $icon_vars ? ' style="' . esc_attr( $icon_vars ) . '"' : ''; ?> aria-label="<?php echo esc_attr( $cmp_name ); ?>">
+				<a href="<?php echo esc_url( $cmp_url ); ?>" class="ahf-element ahf-icon-link ahf-compare-link<?php echo esc_attr( $instance_class . $icon_classes ); ?>"<?php echo self::new_tab_attrs( $settings ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed attribute string. ?><?php echo '' !== $icon_vars ? ' style="' . esc_attr( $icon_vars ) . '"' : ''; ?> aria-label="<?php echo esc_attr( $cmp_name ); ?>">
 					<?php if ( 'text' !== $cmp_mode ) : ?>
 					<span class="ahf-icon-link-icon" aria-hidden="true">
 						<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
@@ -492,6 +557,13 @@ class AuraHF_Header_Renderer {
 
 			case 'account':
 				$acc_label = array_key_exists( 'label', $settings ) ? (string) $settings['label'] : __( 'My Account', 'aura-hf' );
+				// Separate logged in / logged out labels (0.0.45);
+				// blank keeps the main label, as before.
+				if ( is_user_logged_in() && ! empty( $settings['label_logged_in'] ) ) {
+					$acc_label = $settings['label_logged_in'];
+				} elseif ( ! is_user_logged_in() && ! empty( $settings['label_logged_out'] ) ) {
+					$acc_label = $settings['label_logged_out'];
+				}
 				$acc_mode  = in_array( $settings['display_mode'] ?? 'icon_text', [ 'icon', 'text', 'icon_text' ], true ) ? $settings['display_mode'] : 'icon_text';
 				$acc_name  = '' !== $acc_label ? $acc_label : __( 'My Account', 'aura-hf' );
 				if ( class_exists( 'WooCommerce' ) && wc_get_page_id( 'myaccount' ) > 0 ) {
@@ -503,7 +575,7 @@ class AuraHF_Header_Renderer {
 				}
 				?>
 				<?php list( $icon_classes, $icon_vars ) = self::icon_attrs( $settings, 'plain' ); ?>
-				<a href="<?php echo esc_url( $acc_url ); ?>" class="ahf-element ahf-icon-link ahf-account-link<?php echo esc_attr( $instance_class . $icon_classes ); ?>"<?php echo '' !== $icon_vars ? ' style="' . esc_attr( $icon_vars ) . '"' : ''; ?> aria-label="<?php echo esc_attr( $acc_name ); ?>">
+				<a href="<?php echo esc_url( $acc_url ); ?>" class="ahf-element ahf-icon-link ahf-account-link<?php echo esc_attr( $instance_class . $icon_classes ); ?>"<?php echo self::new_tab_attrs( $settings ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed attribute string. ?><?php echo '' !== $icon_vars ? ' style="' . esc_attr( $icon_vars ) . '"' : ''; ?> aria-label="<?php echo esc_attr( $acc_name ); ?>">
 					<?php if ( 'text' !== $acc_mode ) : ?>
 					<span class="ahf-icon-link-icon" aria-hidden="true">
 						<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
@@ -521,9 +593,14 @@ class AuraHF_Header_Renderer {
 				if ( '' === trim( (string) $text_content ) ) {
 					break;
 				}
+				$text_url = ! empty( $settings['url'] ) ? $settings['url'] : '';
 				?>
 				<div class="ahf-element ahf-text-element<?php echo esc_attr( $instance_class ); ?>">
-					<?php echo wp_kses_post( $text_content ); ?>
+					<?php if ( '' !== $text_url ) : ?>
+						<a class="ahf-text-link" href="<?php echo esc_url( $text_url ); ?>"<?php echo self::new_tab_attrs( $settings ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed attribute string. ?>><?php echo wp_kses_post( $text_content ); ?></a>
+					<?php else : ?>
+						<?php echo wp_kses_post( $text_content ); ?>
+					<?php endif; ?>
 				</div>
 				<?php
 				break;
