@@ -2405,3 +2405,50 @@ body.ahf-fe-fullscreen .error {
 .ahf-canvas-narrow .ahf-zones-grid {
 	grid-template-columns: 0.9fr 1fr 1.25fr;
 }
+
+/* ===== 0.0.36: chip hover trio is easy to click =====
+   The trio floated 4px above its chip, so moving the cursor up
+   to the buttons crossed a dead gap, :hover was lost, and the
+   bar vanished before the click landed. Fixes: an invisible
+   bridge fills the gap (and a margin around it), the bar stays
+   open via the .ahf-chip-open hover-intent class from JS with a
+   hide delay, and the buttons get bigger click targets. */
+.ahf-chip-actions {
+	bottom: calc(100% + 5px);
+	padding: 5px;
+	gap: 5px;
+}
+.ahf-chip-actions::after {
+	content: '';
+	position: absolute;
+	left: -8px;
+	right: -8px;
+	top: 100%;
+	height: 14px;
+}
+.ahf-el-chip.ahf-chip-open .ahf-chip-actions {
+	opacity: 1;
+	visibility: visible;
+	pointer-events: auto;
+	transform: translateX(-50%) translateY(0);
+}
+.ahf-el-chip .ahf-chip-actions button {
+	width: 32px;
+	height: 32px;
+	font-size: 15px;
+}
+
+/* Keyboard: tabbing to a chip shows its trio, tabbing into the
+   buttons keeps it open (visibility:hidden buttons alone could
+   never receive focus to trigger :focus-within). */
+.ahf-el-chip:focus .ahf-chip-actions,
+.ahf-el-chip:focus-within .ahf-chip-actions {
+	opacity: 1;
+	visibility: visible;
+	pointer-events: auto;
+	transform: translateX(-50%) translateY(0);
+}
+.ahf-el-chip:focus-visible {
+	outline: 2px solid #2563eb;
+	outline-offset: 2px;
+}

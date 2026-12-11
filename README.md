@@ -8,7 +8,7 @@
 
 Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePress, and Kadence**) complete, update-safe header and footer customization without layout breakage.
 
-**Current version:** 0.0.35 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
+**Current version:** 0.0.36 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
 
 ## Why AuraHF Exists
 
@@ -90,6 +90,9 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 6. Optional: open **AuraHF > Custom CSS & AI Prompt** to copy a ready made prompt describing your header or footer, and paste CSS from any AI assistant into the matching editor.
 
 ## Changelog
+
+### 0.0.36
+- Fixed the element chip hover buttons (duplicate / settings / delete) disappearing before they could be clicked. The floating bar sat a few pixels above its chip, so moving the cursor up to the buttons crossed a dead gap and the bar vanished. An invisible bridge now fills that gap, the bar stays open while the cursor is on the chip or the bar with a short hide delay for brief slips, and the three buttons have bigger click targets. Works the same in the builder and the frontend editor drawer; frontend header rendering is unchanged.
 
 ### 0.0.35
 - Builder rows are now thin and compact, like single form lines. The row name, on/off toggle and settings gear sit on the same line as the three zones, zone padding and the gaps between rows are minimal, and the hover duplicate/settings/delete trio floats over the row above instead of reserving empty space inside every zone.

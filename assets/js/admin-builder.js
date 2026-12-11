@@ -91,6 +91,42 @@
 		let dragSrc = null;
 		let lastDragEnd = 0;
 
+		// Chip hover intent (0.0.36): the duplicate/settings/delete
+		// trio floats above its chip. Pure CSS :hover lost the bar
+		// while the cursor crossed the gap between chip and bar, so
+		// clicks missed again and again. Delegated listeners keep
+		// the bar open while the cursor is on the chip OR the bar
+		// (the bar is inside the chip), and a short hide delay
+		// forgives brief slips off the edge. Chips re-render often,
+		// so this binds once on the app container.
+		let chipHideTimer = null;
+		let chipOpenEl = null;
+		function chipHoverOpen(chip) {
+			if (chipHideTimer) { clearTimeout(chipHideTimer); chipHideTimer = null; }
+			if (chipOpenEl && chipOpenEl !== chip) chipOpenEl.classList.remove('ahf-chip-open');
+			chipOpenEl = chip;
+			chip.classList.add('ahf-chip-open');
+		}
+		function chipHoverClose(chip) {
+			if (chipHideTimer) clearTimeout(chipHideTimer);
+			chipHideTimer = setTimeout(function () {
+				chip.classList.remove('ahf-chip-open');
+				if (chipOpenEl === chip) chipOpenEl = null;
+				chipHideTimer = null;
+			}, 350);
+		}
+		app.addEventListener('mouseover', function (e) {
+			const chip = e.target.closest ? e.target.closest('.ahf-el-chip') : null;
+			if (chip) chipHoverOpen(chip);
+		});
+		app.addEventListener('mouseout', function (e) {
+			const chip = e.target.closest ? e.target.closest('.ahf-el-chip') : null;
+			if (!chip) return;
+			// Still inside the same chip (moving chip -> bar -> button)?
+			if (e.relatedTarget && chip.contains(e.relatedTarget)) return;
+			chipHoverClose(chip);
+		});
+
 		function moveElement(src, dst) {
 			if (!src || !dst) return;
 			const srcArr = deviceRows()[src.row].layout[src.zone];
@@ -575,7 +611,7 @@
 						html += '        <button type="button" class="ahf-zone-empty-add" data-row="' + rowKey + '" data-zone="' + zoneKey + '" title="Add element">+</button>';
 					}
 					items.forEach(function (el, idx) {
-						html += '        <div class="ahf-el-chip" draggable="true" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" title="' + escHtml(elName(el.type)) + ' - drag to move, click to open settings">';
+						html += '        <div class="ahf-el-chip" tabindex="0" draggable="true" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" title="' + escHtml(elName(el.type)) + ' - drag to move, click to open settings">';
 						html += '          <span class="ahf-el-chip-icon">' + (ELEMENT_ICONS[el.type] || '▣') + '</span>';
 						html += '          <span class="ahf-chip-actions">';
 						html += '            <button type="button" class="ahf-dup-el" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" title="Duplicate">' + ICON_DUPLICATE + '</button>';
