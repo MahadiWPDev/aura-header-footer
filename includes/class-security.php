@@ -59,6 +59,10 @@ class AuraHF_Security {
 			return '';
 		}
 
+		// Length cap (0.0.48): custom CSS is a stylesheet, not a
+		// data store. 100 KB is far past any real header CSS.
+		$css = substr( $css, 0, 102400 );
+
 		// Strip all HTML and PHP tags
 		$css = wp_strip_all_tags( $css );
 
@@ -240,6 +244,11 @@ class AuraHF_Security {
 
 		$sanitized_items = [];
 
+		// Cap (0.0.48): a zone holds a handful of elements. The cap
+		// stops a crafted import or payload from storing thousands
+		// of elements that every page load would then render.
+		$items = array_slice( $items, 0, 50 );
+
 		foreach ( $items as $item ) {
 			if ( ! is_array( $item ) || empty( $item['type'] ) ) {
 				continue;
@@ -253,8 +262,8 @@ class AuraHF_Security {
 			$settings = is_array( $item['settings'] ?? null ) ? $item['settings'] : [];
 
 			$clean_settings = [
-				'label'         => sanitize_text_field( $settings['label'] ?? '' ),
-				'sublabel'      => sanitize_text_field( $settings['sublabel'] ?? '' ),
+				'label'         => substr( sanitize_text_field( $settings['label'] ?? '' ), 0, 200 ),
+				'sublabel'      => substr( sanitize_text_field( $settings['sublabel'] ?? '' ), 0, 200 ),
 				'url'           => esc_url_raw( $settings['url'] ?? '' ),
 				'phone'         => preg_replace( '/[^0-9+\-\s\(\)]/', '', (string) ( $settings['phone'] ?? '' ) ),
 				'menu_slug'     => sanitize_title( $settings['menu_slug'] ?? '' ),
@@ -273,7 +282,7 @@ class AuraHF_Security {
 				'youtube_url'   => esc_url_raw( $settings['youtube_url'] ?? '' ),
 				'linkedin_url'  => esc_url_raw( $settings['linkedin_url'] ?? '' ),
 				// Free text element content (basic formatting tags only).
-				'text'          => wp_kses_post( (string) ( $settings['text'] ?? '' ) ),
+				'text'          => wp_kses_post( substr( (string) ( $settings['text'] ?? '' ), 0, 5000 ) ),
 				// WooCommerce / icon link toggles.
 				'show_count'    => ! empty( $settings['show_count'] ),
 				'show_subtotal' => ! empty( $settings['show_subtotal'] ),
@@ -329,7 +338,7 @@ class AuraHF_Security {
 				// Logo variants.
 				'sticky_logo_url'      => esc_url_raw( $settings['sticky_logo_url'] ?? '' ),
 				'transparent_logo_url' => esc_url_raw( $settings['transparent_logo_url'] ?? '' ),
-				'alt_text'       => sanitize_text_field( $settings['alt_text'] ?? '' ),
+				'alt_text'       => substr( sanitize_text_field( $settings['alt_text'] ?? '' ), 0, 300 ),
 				// Menus: active item and dropdown panel.
 				'active_color'   => self::sanitize_color_value( $settings['active_color'] ?? '', '' ),
 				'dropdown_bg'    => self::sanitize_color_value( $settings['dropdown_bg'] ?? '', '' ),
@@ -342,10 +351,10 @@ class AuraHF_Security {
 				'placeholder_color' => self::sanitize_color_value( $settings['placeholder_color'] ?? '', '' ),
 				'icon_position'  => in_array( $settings['icon_position'] ?? '', [ 'left', 'right' ], true ) ? $settings['icon_position'] : '',
 				// Call button label, CTA icon, burger, drawer, divider.
-				'call_label'     => sanitize_text_field( $settings['call_label'] ?? '' ),
+				'call_label'     => substr( sanitize_text_field( $settings['call_label'] ?? '' ), 0, 100 ),
 				'cta_icon'       => in_array( $settings['cta_icon'] ?? '', [ 'arrow', 'phone', 'cart', 'check' ], true ) ? $settings['cta_icon'] : '',
 				'burger_icon'    => in_array( $settings['burger_icon'] ?? '', [ 'two-lines', 'dots' ], true ) ? $settings['burger_icon'] : '',
-				'drawer_title'   => sanitize_text_field( $settings['drawer_title'] ?? '' ),
+				'drawer_title'   => substr( sanitize_text_field( $settings['drawer_title'] ?? '' ), 0, 100 ),
 				'drawer_bg'      => self::sanitize_color_value( $settings['drawer_bg'] ?? '', '' ),
 				'drawer_color'   => self::sanitize_color_value( $settings['drawer_color'] ?? '', '' ),
 				'drawer_width'   => max( 0, min( 600, absint( $settings['drawer_width'] ?? 0 ) ) ),
@@ -358,8 +367,8 @@ class AuraHF_Security {
 				'badge_size'     => max( 0, min( 40, absint( $settings['badge_size'] ?? 0 ) ) ),
 				// Socials box size; account labels by login state.
 				'icon_box_size'  => max( 0, min( 80, absint( $settings['icon_box_size'] ?? 0 ) ) ),
-				'label_logged_in'  => sanitize_text_field( $settings['label_logged_in'] ?? '' ),
-				'label_logged_out' => sanitize_text_field( $settings['label_logged_out'] ?? '' ),
+				'label_logged_in'  => substr( sanitize_text_field( $settings['label_logged_in'] ?? '' ), 0, 100 ),
+				'label_logged_out' => substr( sanitize_text_field( $settings['label_logged_out'] ?? '' ), 0, 100 ),
 			];
 
 			// Toggles that default ON (0.0.45): the flag is only

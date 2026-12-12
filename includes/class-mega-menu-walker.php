@@ -250,7 +250,9 @@ class AuraHF_Mega_Menu_Admin {
 
 		if ( isset( $_POST['menu-item-ahf-mega'][ $menu_item_db_id ] ) ) {
 			$template_id = absint( wp_unslash( $_POST['menu-item-ahf-mega'][ $menu_item_db_id ] ) );
-			if ( $template_id > 0 ) {
+			// Only a real Elementor library template may be stored
+			// (0.0.48), never an arbitrary post id.
+			if ( $template_id > 0 && 'elementor_library' === get_post_type( $template_id ) ) {
 				update_post_meta( $menu_item_db_id, '_ahf_mega_template_id', $template_id );
 			} else {
 				delete_post_meta( $menu_item_db_id, '_ahf_mega_template_id' );
@@ -338,7 +340,7 @@ class AuraHF_Nav_Walker extends Walker_Nav_Menu {
 
 		$mode        = ( 0 === (int) $depth ) ? AuraHF_Mega_Menu_Admin::item_mode( $item->ID ) : 'none';
 		$template_id = ( 'template' === $mode ) ? absint( get_post_meta( $item->ID, '_ahf_mega_template_id', true ) ) : 0;
-		$has_template = ( $template_id > 0 && 'publish' === get_post_status( $template_id ) && class_exists( '\Elementor\Plugin' ) );
+		$has_template = ( $template_id > 0 && 'elementor_library' === get_post_type( $template_id ) && 'publish' === get_post_status( $template_id ) && class_exists( '\Elementor\Plugin' ) );
 
 		$columns_children = [];
 		if ( 'columns' === $mode ) {

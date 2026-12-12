@@ -41,11 +41,42 @@ class AuraHF_CPT_Manager {
 			'menu_icon'           => 'dashicons-layout',
 			'supports'            => [ 'title', 'elementor' ],
 			'exclude_from_search' => true,
-			'show_in_rest'        => true,
-			'capability_type'     => 'post',
+			// Security (0.0.48): templates become the sitewide header
+			// or footer, so only administrators may create or edit
+			// them. The plain 'post' capability type let authors
+			// publish a template and switch it to entire_site.
+			// REST exposure is off too: nothing here needs it, and
+			// published templates were readable through the API.
+			// The capability is a unique name on purpose: reusing
+			// 'manage_options' as a post type capability value makes
+			// WordPress register it as a meta cap and breaks
+			// manage_options checks sitewide. Administrators are
+			// granted manage_ahf_templates in register_cpt().
+			'show_in_rest'        => false,
+			// Unique capability type: WordPress generates
+			// edit_ahf_templates, publish_ahf_templates and friends,
+			// granted to administrators below. Reusing an existing
+			// primitive such as manage_options as a capability value
+			// would register it as a meta cap and break that
+			// capability check sitewide.
+			'capability_type'     => [ 'ahf_template', 'ahf_templates' ],
+			'map_meta_cap'        => true,
 		];
 
 		register_post_type( 'ahf_template', $args );
+
+		$admin_role = get_role( 'administrator' );
+		if ( $admin_role ) {
+			foreach ( [ 'edit_ahf_templates', 'edit_others_ahf_templates', 'publish_ahf_templates', 'read_private_ahf_templates', 'delete_ahf_templates', 'delete_private_ahf_templates', 'delete_published_ahf_templates', 'delete_others_ahf_templates', 'edit_private_ahf_templates', 'edit_published_ahf_templates' ] as $ahf_cap ) {
+				if ( ! $admin_role->has_cap( $ahf_cap ) ) {
+					$admin_role->add_cap( $ahf_cap );
+				}
+			}
+			// Drop the single-cap name an earlier 0.0.48 draft used.
+			if ( $admin_role->has_cap( 'manage_ahf_templates' ) ) {
+				$admin_role->remove_cap( 'manage_ahf_templates' );
+			}
+		}
 	}
 
 	public function add_template_metabox() {
@@ -96,7 +127,7 @@ class AuraHF_CPT_Manager {
 			return;
 		}
 
-		if ( ! AuraHF_Security::verify_request( 'ahf_template_nonce', 'ahf_save_template_meta', 'edit_posts' ) ) {
+		if ( ! AuraHF_Security::verify_request( 'ahf_template_nonce', 'ahf_save_template_meta', 'manage_options' ) ) {
 			return;
 		}
 

@@ -8,7 +8,7 @@
 
 Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePress, and Kadence**) complete, update-safe header and footer customization without layout breakage.
 
-**Current version:** 0.0.47 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
+**Current version:** 0.0.48 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
 
 ## Why AuraHF Exists
 
@@ -91,6 +91,9 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 6. Optional: open **AuraHF > Custom CSS & AI Prompt** to copy a ready made prompt describing your header or footer, and paste CSS from any AI assistant into the matching editor.
 
 ## Changelog
+
+### 0.0.48
+- Security hardening after a full audit against WordPress plugin security practice. Header/footer templates are now administrator-only (the template post type previously used plain post capabilities, so an author could publish a template and switch it to the whole site) and are no longer exposed through the REST API. Saving Custom CSS now requires the edit_css capability, the same one WordPress requires for Customizer CSS, so multisite site admins cannot store sitewide CSS. The builder nonce and configuration are never localized for users without manage_options. Import accepts only .json files up to 1 MB, builder save/preview payloads are capped at 512 KB, assignment lists, elements per zone, label/text lengths and Custom CSS length are capped, and assignment content types must be real post types. Mega menu and Elementor Template elements only accept real Elementor library templates. Row and sticky colors are re-validated at output, the export download sends a nosniff header, and every plugin directory carries a silence index.php. No design or behavior change for administrators: existing headers render exactly as before.
 
 ### 0.0.47
 - Submenu text can no longer disappear: on a blue header bar with white menu text, the white dropdown panel inherited that white and submenu items were invisible until hovered. The menu settings now carry a clearly labeled **Submenu Text Color** option right under Text Color and Hover Color in the Main Menu and Categories settings (the Mobile Hamburger keeps its Drawer & Submenu Text Color), and its Automatic default is contrast aware. Automatic keeps the same selected menu color at every submenu level when that color reads well on the dropdown background, and falls back to a strong dark color on light panels or white on dark panels when it would not, so submenu text is always readable. Choosing a Submenu Text Color explicitly still wins at every submenu depth, in mega menu columns, categories and the mobile drawer, and hover and active colors behave as before. Saved colors from the previous Dropdown Text Color setting carry over unchanged.

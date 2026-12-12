@@ -708,6 +708,12 @@ class AuraHF_Header_Builder_Admin {
 		return $config;
 	}
 	public function enqueue_admin_assets( $hook ) {
+		// Security (0.0.48): never localize the builder nonce or
+		// config for a user without the capability, whatever screen
+		// hook fired. The menu capability alone is not the check.
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
 		// The menu icon is a raster image and core does not size raster
 		// menu icons, so pin it to the standard 20px box on every screen.
 		wp_add_inline_style( 'common', '#adminmenu #toplevel_page_aura-hf .wp-menu-image img { width: 20px; height: 20px; object-fit: contain; }' );
@@ -871,17 +877,32 @@ class AuraHF_Header_Builder_Admin {
 	 * the authorized editor request; nothing is saved and visitors
 	 * keep seeing the published header.
 	 */
+	/**
+	 * Decode a builder config JSON payload with a size cap
+	 * (0.0.48). A real header config is a few tens of KB; anything
+	 * past half a megabyte is rejected before parsing so a crafted
+	 * payload cannot bloat the option or exhaust memory.
+	 *
+	 * @return array Decoded config, or sends a JSON error and exits.
+	 */
+	private function decode_config_payload() {
+		$raw_json = isset( $_POST['config'] ) ? wp_unslash( $_POST['config'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		if ( ! is_string( $raw_json ) || strlen( $raw_json ) > 524288 ) {
+			wp_send_json_error( [ 'message' => __( 'Configuration payload too large.', 'aura-hf' ) ], 413 );
+		}
+		$decoded = json_decode( $raw_json, true );
+		if ( JSON_ERROR_NONE !== json_last_error() || ! is_array( $decoded ) ) {
+			wp_send_json_error( [ 'message' => __( 'Invalid configuration payload.', 'aura-hf' ) ], 400 );
+		}
+		return $decoded;
+	}
+
 	public function ajax_preview_header() {
 		if ( ! AuraHF_Security::verify_ajax_request( 'ahf_save_builder_nonce', 'nonce', 'manage_options' ) ) {
 			wp_send_json_error( [ 'message' => __( 'Security verification failed. Please reload and try again.', 'aura-hf' ) ], 403 );
 		}
 
-		$raw_json = isset( $_POST['config'] ) ? wp_unslash( $_POST['config'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-		$decoded  = json_decode( $raw_json, true );
-
-		if ( JSON_ERROR_NONE !== json_last_error() || ! is_array( $decoded ) ) {
-			wp_send_json_error( [ 'message' => __( 'Invalid configuration payload.', 'aura-hf' ) ], 400 );
-		}
+		$decoded = $this->decode_config_payload();
 
 		$clean_config = AuraHF_Security::sanitize_builder_config( $decoded );
 
@@ -900,12 +921,7 @@ class AuraHF_Header_Builder_Admin {
 			wp_send_json_error( [ 'message' => __( 'Security verification failed. Please reload and try again.', 'aura-hf' ) ], 403 );
 		}
 
-		$raw_json = isset( $_POST['config'] ) ? wp_unslash( $_POST['config'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-		$decoded  = json_decode( $raw_json, true );
-
-		if ( JSON_ERROR_NONE !== json_last_error() || ! is_array( $decoded ) ) {
-			wp_send_json_error( [ 'message' => __( 'Invalid configuration payload.', 'aura-hf' ) ], 400 );
-		}
+		$decoded = $this->decode_config_payload();
 
 		$clean_config = AuraHF_Security::sanitize_builder_config( $decoded );
 
@@ -914,7 +930,7 @@ class AuraHF_Header_Builder_Admin {
 		if ( ! self::header_exists( $header_id ) ) {
 			$header_id = $registry['default_id'];
 		}
-		$header_name = isset( $_POST['header_name'] ) ? sanitize_text_field( wp_unslash( $_POST['header_name'] ) ) : null;
+		$header_name = isset( $_POST['header_name'] ) ? substr( sanitize_text_field( wp_unslash( $_POST['header_name'] ) ), 0, 100 ) : null;
 
 		self::save_header_config( $header_id, $clean_config, $header_name );
 
@@ -939,7 +955,7 @@ class AuraHF_Header_Builder_Admin {
 
 		if ( 'create' === $action || 'create_from_preset' === $action ) {
 			$new_id = 'h' . substr( md5( uniqid( '', true ) ), 0, 8 );
-			$name   = isset( $_POST['header_name'] ) ? sanitize_text_field( wp_unslash( $_POST['header_name'] ) ) : '';
+			$name   = isset( $_POST['header_name'] ) ? substr( sanitize_text_field( wp_unslash( $_POST['header_name'] ) ), 0, 100 ) : '';
 			if ( 'create_from_preset' === $action ) {
 				// A preset always becomes a new header. The default
 				// header and assignments are left exactly as they are.
@@ -1041,11 +1057,18 @@ class AuraHF_Header_Builder_Admin {
 					unset( $assignments['types'][ $type ] );
 				}
 			}
-			foreach ( (array) $items_in as $object_id ) {
-				$assignments['items'][ absint( $object_id ) ] = $header_id;
+			// Caps (0.0.48): assignments are a short owner-picked
+			// list, never thousands of entries bloating the option.
+			foreach ( array_slice( (array) $items_in, 0, 500 ) as $object_id ) {
+				if ( absint( $object_id ) > 0 ) {
+					$assignments['items'][ absint( $object_id ) ] = $header_id;
+				}
 			}
-			foreach ( (array) $types_in as $type ) {
-				$assignments['types'][ sanitize_key( $type ) ] = $header_id;
+			foreach ( array_slice( (array) $types_in, 0, 50 ) as $type ) {
+				$type = sanitize_key( $type );
+				if ( post_type_exists( $type ) ) {
+					$assignments['types'][ $type ] = $header_id;
+				}
 			}
 			update_option( 'ahf_header_assignments', $assignments );
 			wp_send_json_success( [] );
@@ -1069,6 +1092,7 @@ class AuraHF_Header_Builder_Admin {
 		];
 		$filename = 'aurahf-header-' . $header_id . '.json';
 		header( 'Content-Type: application/json' );
+		header( 'X-Content-Type-Options: nosniff' );
 		header( 'Content-Disposition: attachment; filename="' . $filename . '"' );
 		echo wp_json_encode( $payload, JSON_PRETTY_PRINT ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		exit;
@@ -1079,17 +1103,24 @@ class AuraHF_Header_Builder_Admin {
 			wp_die( esc_html__( 'Security verification failed.', 'aura-hf' ) );
 		}
 		$redirect = admin_url( 'admin.php?page=ahf-headers' );
-		if ( empty( $_FILES['ahf_import_file']['tmp_name'] ) || ! is_uploaded_file( $_FILES['ahf_import_file']['tmp_name'] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		// Upload checks (0.0.48): a real export is a few tens of KB
+		// of JSON. Reject upload errors, anything past 1 MB, and
+		// files that are not named .json before reading a byte.
+		$import_file = isset( $_FILES['ahf_import_file'] ) && is_array( $_FILES['ahf_import_file'] ) ? $_FILES['ahf_import_file'] : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		if ( empty( $import_file['tmp_name'] ) || ! is_uploaded_file( $import_file['tmp_name'] )
+			|| ! isset( $import_file['error'] ) || UPLOAD_ERR_OK !== (int) $import_file['error']
+			|| ! isset( $import_file['size'] ) || (int) $import_file['size'] > 1048576
+			|| 'json' !== strtolower( pathinfo( (string) ( $import_file['name'] ?? '' ), PATHINFO_EXTENSION ) ) ) {
 			wp_safe_redirect( add_query_arg( 'ahf_import', 'failed', $redirect ) );
 			exit;
 		}
-		$raw     = file_get_contents( $_FILES['ahf_import_file']['tmp_name'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		$raw     = file_get_contents( $import_file['tmp_name'] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 		$decoded = json_decode( (string) $raw, true );
 		$config  = null;
 		$name    = '';
 		if ( is_array( $decoded ) && isset( $decoded['config'] ) && is_array( $decoded['config'] ) ) {
 			$config = $decoded['config'];
-			$name   = sanitize_text_field( $decoded['name'] ?? '' );
+			$name   = substr( sanitize_text_field( $decoded['name'] ?? '' ), 0, 100 );
 		} elseif ( is_array( $decoded ) && isset( $decoded['rows'] ) ) {
 			$config = $decoded;
 		}

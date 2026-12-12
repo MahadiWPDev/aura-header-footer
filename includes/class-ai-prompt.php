@@ -225,8 +225,12 @@ class AuraHF_AI_Prompt {
 			return;
 		}
 
+		// Custom CSS gate (0.0.48): saving CSS requires the edit_css
+		// capability, the same one core requires for Customizer CSS.
+		// Single site administrators have it; multisite site admins
+		// do not, so they cannot store sitewide CSS.
 		$saved_header_notice = false;
-		if ( isset( $_POST['ahf_save_css_submit'] ) && AuraHF_Security::verify_request( 'ahf_css_nonce', 'ahf_save_custom_css', 'manage_options' ) ) {
+		if ( isset( $_POST['ahf_save_css_submit'] ) && AuraHF_Security::verify_request( 'ahf_css_nonce', 'ahf_save_custom_css', 'edit_css' ) ) {
 			$raw_css       = isset( $_POST['ahf_custom_css'] ) ? wp_unslash( $_POST['ahf_custom_css'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 			$sanitized_css = AuraHF_Security::sanitize_css( $raw_css );
 			update_option( 'ahf_global_custom_css', $sanitized_css );
@@ -234,7 +238,7 @@ class AuraHF_AI_Prompt {
 		}
 
 		$saved_footer_notice = false;
-		if ( isset( $_POST['ahf_save_footer_css_submit'] ) && AuraHF_Security::verify_request( 'ahf_footer_css_nonce', 'ahf_save_footer_custom_css', 'manage_options' ) ) {
+		if ( isset( $_POST['ahf_save_footer_css_submit'] ) && AuraHF_Security::verify_request( 'ahf_footer_css_nonce', 'ahf_save_footer_custom_css', 'edit_css' ) ) {
 			$raw_footer_css       = isset( $_POST['ahf_footer_custom_css'] ) ? wp_unslash( $_POST['ahf_footer_custom_css'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 			$sanitized_footer_css = AuraHF_Security::sanitize_css( $raw_footer_css );
 			update_option( 'ahf_footer_custom_css', $sanitized_footer_css );

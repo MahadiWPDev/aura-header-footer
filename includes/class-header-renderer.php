@@ -109,10 +109,10 @@ class AuraHF_Header_Renderer {
 			: 'smooth';
 		$sticky_vars = sprintf(
 			'--ahf-sticky-bg:%s;--ahf-sticky-height:%dpx;--ahf-sticky-duration:%s;--ahf-transparent-text:%s;',
-			esc_attr( $sticky['bg_color'] ?? '#ffffff' ),
+			esc_attr( AuraHF_Security::sanitize_color_value( $sticky['bg_color'] ?? '#ffffff', '#ffffff' ) ),
 			absint( $sticky['height'] ?? 68 ),
 			$sticky_durations[ $sticky_speed ],
-			esc_attr( $general['transparent_text_color'] ?? '#ffffff' )
+			esc_attr( AuraHF_Security::sanitize_color_value( $general['transparent_text_color'] ?? '#ffffff', '#ffffff' ) )
 		);
 		?>
 		<header id="ahf-site-header" class="ahf-site-header ahf-visual-header<?php echo esc_attr( $sticky_class . $blur_class . $general_class ); ?>" style="<?php echo esc_attr( $sticky_vars ); ?>" role="banner">
@@ -142,13 +142,13 @@ class AuraHF_Header_Renderer {
 					$row_style = sprintf(
 						'--ahf-row-height:%dpx;--ahf-row-bg:%s;--ahf-row-text:%s;--ahf-row-accent:%s;--ahf-row-border:%s;',
 						absint( $row['height'] ?? 70 ),
-						esc_attr( $row['bg_color'] ?? '#ffffff' ),
-						esc_attr( $row['text_color'] ?? '#0f172a' ),
-						esc_attr( $row['accent_color'] ?? '#2563eb' ),
-						esc_attr( $row['border_color'] ?? '#e2e8f0' )
+						esc_attr( AuraHF_Security::sanitize_color_value( $row['bg_color'] ?? '#ffffff', '#ffffff' ) ),
+						esc_attr( AuraHF_Security::sanitize_color_value( $row['text_color'] ?? '#0f172a', '#0f172a' ) ),
+						esc_attr( AuraHF_Security::sanitize_color_value( $row['accent_color'] ?? '#2563eb', '#2563eb' ) ),
+						esc_attr( AuraHF_Security::sanitize_color_value( $row['border_color'] ?? '#e2e8f0', '#e2e8f0' ) )
 					);
 					if ( ! empty( $row['bg_image'] ) ) {
-						$row_style .= sprintf( '--ahf-row-bg-image:url(%s);', esc_url( $row['bg_image'] ) );
+						$row_style .= sprintf( '--ahf-row-bg-image:url("%s");', esc_url( $row['bg_image'] ) );
 					}
 					?>
 					<div class="ahf-header-row <?php echo esc_attr( $row_css_class ); ?>" style="<?php echo esc_attr( $row_style ); ?>">
@@ -442,7 +442,7 @@ class AuraHF_Header_Renderer {
 
 			case 'elementor_block':
 				$tpl_id = absint( $settings['template_id'] ?? 0 );
-				if ( $tpl_id > 0 && 'publish' === get_post_status( $tpl_id ) && class_exists( '\Elementor\Plugin' ) ) {
+				if ( $tpl_id > 0 && 'elementor_library' === get_post_type( $tpl_id ) && 'publish' === get_post_status( $tpl_id ) && class_exists( '\Elementor\Plugin' ) ) {
 					echo '<div class="ahf-element ahf-elementor-block' . esc_attr( $instance_class ) . '">';
 					echo \Elementor\Plugin::instance()->frontend->get_builder_content_for_display( $tpl_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 					echo '</div>';
