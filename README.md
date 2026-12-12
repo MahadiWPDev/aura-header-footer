@@ -8,7 +8,7 @@
 
 Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePress, and Kadence**) complete, update-safe header and footer customization without layout breakage.
 
-**Current version:** 0.0.48 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
+**Current version:** 0.0.49 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
 
 ## Why AuraHF Exists
 
@@ -91,6 +91,9 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 6. Optional: open **AuraHF > Custom CSS & AI Prompt** to copy a ready made prompt describing your header or footer, and paste CSS from any AI assistant into the matching editor.
 
 ## Changelog
+
+### 0.0.49
+- Residual security cleanup from the 0.0.48 audit. Custom CSS now strips @import in every CSS-escaped spelling as well (for example @\69mport), with its whole statement, while normal external background/font url(...) references keep working for users trusted with edit_css. Renderer class fragments (menu hover style, button style, drawer id, social network, menu image position) are allowlisted or passed through sanitize_html_class at output, so a poisoned stored config cannot inject extra classes. Text element HTML is only stored rich for users with the unfiltered_html capability; a multisite site admin without it keeps basic formatting only, no links, images or styles. Crafted JSON or imports carrying arrays where scalars belong now sanitize cleanly instead of raising PHP warnings. Mega menu links opening in a new tab always carry rel="noopener", merged with any existing XFN values. Telephone links go through esc_url, the footer action post id is unslashed and type-checked, theme suppression selectors keep the ">" child combinator through a CSS-only character validation instead of HTML escaping, and the header registry is no longer written to the database on a frontend read. No design or behavior change for administrators.
 
 ### 0.0.48
 - Security hardening after a full audit against WordPress plugin security practice. Header/footer templates are now administrator-only (the template post type previously used plain post capabilities, so an author could publish a template and switch it to the whole site) and are no longer exposed through the REST API. Saving Custom CSS now requires the edit_css capability, the same one WordPress requires for Customizer CSS, so multisite site admins cannot store sitewide CSS. The builder nonce and configuration are never localized for users without manage_options. Import accepts only .json files up to 1 MB, builder save/preview payloads are capped at 512 KB, assignment lists, elements per zone, label/text lengths and Custom CSS length are capped, and assignment content types must be real post types. Mega menu and Elementor Template elements only accept real Elementor library templates. Row and sticky colors are re-validated at output, the export download sends a nosniff header, and every plugin directory carries a silence index.php. No design or behavior change for administrators: existing headers render exactly as before.

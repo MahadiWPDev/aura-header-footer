@@ -218,10 +218,17 @@ class AuraHF_Header_Renderer {
 	}
 
 	private static function render_element( $element, $device = 'desktop', $menu_style = 'right' ) {
-		$type     = $element['type'] ?? '';
-		$settings = $element['settings'] ?? [];
+		$type     = is_array( $element ) && is_scalar( $element['type'] ?? null ) ? (string) $element['type'] : '';
+		$settings = is_array( $element ) && is_array( $element['settings'] ?? null ) ? $element['settings'] : [];
+		// Defense in depth (0.0.49): a poisoned stored config must
+		// not smuggle arrays into string functions at render time.
+		foreach ( $settings as $key => $value ) {
+			if ( ! is_scalar( $value ) ) {
+				$settings[ $key ] = '';
+			}
+		}
 
-		$el_id           = sanitize_key( $element['id'] ?? '' );
+		$el_id           = sanitize_key( is_scalar( $element['id'] ?? null ) ? $element['id'] : '' );
 		$instance_class  = '' !== $el_id ? ' ahf-el-' . $el_id : '';
 
 		switch ( $type ) {
@@ -263,12 +270,12 @@ class AuraHF_Header_Renderer {
 
 			case 'main_menu':
 				$menu_slug   = $settings['menu_slug'] ?? '';
-				$hover_style = $settings['hover_style'] ?? 'underline';
+				$hover_style = in_array( $settings['hover_style'] ?? '', [ 'underline', 'pill', 'none' ], true ) ? $settings['hover_style'] : 'underline';
 				if ( empty( $menu_slug ) ) {
 					break;
 				}
 				?>
-				<nav class="ahf-element ahf-nav-wrapper ahf-hover-<?php echo esc_attr( $hover_style . $instance_class ); ?>" aria-label="<?php esc_attr_e( 'Primary Navigation', 'aura-hf' ); ?>">
+				<nav class="ahf-element ahf-nav-wrapper <?php echo esc_attr( sanitize_html_class( 'ahf-hover-' . $hover_style ) . $instance_class ); ?>" aria-label="<?php esc_attr_e( 'Primary Navigation', 'aura-hf' ); ?>">
 					<?php
 					wp_nav_menu( [
 						'menu'        => $menu_slug,
@@ -316,7 +323,7 @@ class AuraHF_Header_Renderer {
 			case 'call_button':
 				$phone     = ! empty( $settings['phone'] ) ? $settings['phone'] : '+1 (800) 555-0199';
 				$tel_href  = 'tel:' . preg_replace( '/[^0-9+]/', '', $phone );
-				$btn_style = $settings['button_style'] ?? 'solid';
+				$btn_style = in_array( $settings['button_style'] ?? '', [ 'solid', 'outline', 'soft' ], true ) ? $settings['button_style'] : 'solid';
 				// Owner's display choice for this device layout (0.0.37).
 				// Unset keeps the old auto behaviour: number on desktop,
 				// round icon only on tablet and mobile.
@@ -328,7 +335,7 @@ class AuraHF_Header_Renderer {
 				$call_label = ! empty( $settings['call_label'] ) ? $settings['call_label'] : '';
 				$show_call_icon = self::toggle_on( $settings, 'show_icon' );
 				?>
-				<a href="<?php echo esc_attr( $tel_href ); ?>" class="ahf-element ahf-call-btn ahf-btn-<?php echo esc_attr( $btn_style ); ?> <?php echo $icon_only ? 'ahf-call-icon-only' : 'ahf-call-with-number'; ?><?php echo esc_attr( $instance_class ); ?>" aria-label="<?php echo esc_attr( sprintf( 'Call %s', $phone ) ); ?>">
+				<a href="<?php echo esc_url( $tel_href ); ?>" class="ahf-element ahf-call-btn <?php echo esc_attr( sanitize_html_class( 'ahf-btn-' . $btn_style ) ); ?> <?php echo $icon_only ? 'ahf-call-icon-only' : 'ahf-call-with-number'; ?><?php echo esc_attr( $instance_class ); ?>" aria-label="<?php echo esc_attr( sprintf( 'Call %s', $phone ) ); ?>">
 					<?php if ( $show_call_icon ) : ?>
 					<span class="ahf-call-icon" aria-hidden="true">
 						<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
@@ -366,7 +373,7 @@ class AuraHF_Header_Renderer {
 				<div class="ahf-element ahf-social-bar<?php echo esc_attr( $instance_class . $icon_classes ); ?>"<?php echo '' !== $icon_vars ? ' style="' . esc_attr( $icon_vars ) . '"' : ''; ?>>
 					<?php foreach ( $social_icons as $social_icon ) : ?>
 						<?php list( $net_key, $net_label, $net_href, $net_svg ) = $social_icon; ?>
-						<a href="<?php echo esc_url( $net_href ); ?>"<?php echo ( 0 === strpos( $net_href, 'http' ) && self::toggle_on( $settings, 'social_new_tab' ) ) ? ' target="_blank" rel="noopener noreferrer"' : ''; ?> class="ahf-social-link ahf-social-<?php echo esc_attr( $net_key ); ?>" data-network="<?php echo esc_attr( $net_key ); ?>" aria-label="<?php echo esc_attr( $net_label ); ?>">
+						<a href="<?php echo esc_url( $net_href ); ?>"<?php echo ( 0 === strpos( $net_href, 'http' ) && self::toggle_on( $settings, 'social_new_tab' ) ) ? ' target="_blank" rel="noopener noreferrer"' : ''; ?> class="ahf-social-link <?php echo esc_attr( sanitize_html_class( 'ahf-social-' . $net_key ) ); ?>" data-network="<?php echo esc_attr( $net_key ); ?>" aria-label="<?php echo esc_attr( $net_label ); ?>">
 							<?php echo $net_svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed plugin glyph, no user input. ?>
 						</a>
 					<?php endforeach; ?>
@@ -377,7 +384,7 @@ class AuraHF_Header_Renderer {
 			case 'cta_button':
 				$label     = ! empty( $settings['label'] ) ? $settings['label'] : __( 'Get Started', 'aura-hf' );
 				$url       = ! empty( $settings['url'] ) ? $settings['url'] : '#';
-				$btn_style = $settings['button_style'] ?? 'solid';
+				$btn_style = in_array( $settings['button_style'] ?? '', [ 'solid', 'outline', 'soft' ], true ) ? $settings['button_style'] : 'solid';
 				$cta_icons = [
 					'arrow' => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>',
 					'phone' => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>',
@@ -387,7 +394,7 @@ class AuraHF_Header_Renderer {
 				$cta_icon  = $cta_icons[ $settings['cta_icon'] ?? '' ] ?? '';
 				$icon_first = ( 'left' === ( $settings['icon_position'] ?? '' ) );
 				?>
-				<a href="<?php echo esc_url( $url ); ?>" class="ahf-element ahf-cta-btn ahf-btn-<?php echo esc_attr( $btn_style . $instance_class ); ?>"<?php echo self::new_tab_attrs( $settings ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed attribute string. ?>>
+				<a href="<?php echo esc_url( $url ); ?>" class="ahf-element ahf-cta-btn <?php echo esc_attr( sanitize_html_class( 'ahf-btn-' . $btn_style ) . $instance_class ); ?>"<?php echo self::new_tab_attrs( $settings ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed attribute string. ?>>
 					<?php if ( '' !== $cta_icon && $icon_first ) : ?><span class="ahf-cta-icon" aria-hidden="true"><?php echo $cta_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed plugin glyph. ?></span><?php endif; ?>
 					<span class="ahf-cta-text"><?php echo esc_html( $label ); ?></span>
 					<?php if ( '' !== $cta_icon && ! $icon_first ) : ?><span class="ahf-cta-icon" aria-hidden="true"><?php echo $cta_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed plugin glyph. ?></span><?php endif; ?>
@@ -400,7 +407,7 @@ class AuraHF_Header_Renderer {
 				// The same element can exist in all three device
 				// variants, so the drawer id carries the device to
 				// stay unique in the page.
-				$drawer_id = 'ahf-mobile-drawer-' . esc_attr( $device ) . '-' . esc_attr( $element['id'] ?? 'main' );
+				$drawer_id = 'ahf-mobile-drawer-' . sanitize_key( $device ) . '-' . sanitize_key( is_scalar( $element['id'] ?? null ) && '' !== $element['id'] ? $element['id'] : 'main' );
 				$burger_label = ! empty( $settings['label'] ) ? $settings['label'] : '';
 				$drawer_title = ! empty( $settings['drawer_title'] ) ? $settings['drawer_title'] : __( 'Menu', 'aura-hf' );
 				$burger_icon  = $settings['burger_icon'] ?? '';
@@ -417,7 +424,7 @@ class AuraHF_Header_Renderer {
 						<?php if ( '' !== $burger_label ) : ?><span class="ahf-toggle-label"><?php echo esc_html( $burger_label ); ?></span><?php endif; ?>
 					</button>
 					<div class="ahf-drawer-overlay" data-drawer="<?php echo esc_attr( $drawer_id ); ?>"></div>
-					<div id="<?php echo esc_attr( $drawer_id ); ?>" class="ahf-mobile-drawer ahf-drawer-<?php echo esc_attr( $menu_style ); ?>">
+					<div id="<?php echo esc_attr( $drawer_id ); ?>" class="ahf-mobile-drawer <?php echo esc_attr( sanitize_html_class( 'ahf-drawer-' . $menu_style ) ); ?>">
 						<div class="ahf-drawer-header">
 							<span class="ahf-drawer-title"><?php echo esc_html( $drawer_title ); ?></span>
 							<button type="button" class="ahf-drawer-close" aria-label="<?php esc_attr_e( 'Close Menu', 'aura-hf' ); ?>">

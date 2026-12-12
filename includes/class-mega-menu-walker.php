@@ -298,6 +298,19 @@ class AuraHF_Mega_Menu_Admin {
 class AuraHF_Nav_Walker extends Walker_Nav_Menu {
 
 	/**
+	 * rel value for a menu link (0.0.49): existing XFN values are
+	 * kept, and target="_blank" always gains noopener so the opened
+	 * page cannot script-control this one. No duplicates.
+	 */
+	private static function link_rel( $item ) {
+		$rel = array_filter( preg_split( '/\s+/', trim( (string) ( $item->xfn ?? '' ) ) ) );
+		if ( '_blank' === ( $item->target ?? '' ) && ! in_array( 'noopener', $rel, true ) ) {
+			$rel[] = 'noopener';
+		}
+		return implode( ' ', $rel );
+	}
+
+	/**
 	 * While a Built-in columns panel is being rendered from the menu
 	 * tree, the walker's own child items are suppressed so the
 	 * submenu does not also print as a plain dropdown.
@@ -373,7 +386,7 @@ class AuraHF_Nav_Walker extends Walker_Nav_Menu {
 		$atts           = [];
 		$atts['title']  = ! empty( $item->attr_title ) ? $item->attr_title : '';
 		$atts['target'] = ! empty( $item->target ) ? $item->target : '';
-		$atts['rel']    = ! empty( $item->xfn ) ? $item->xfn : '';
+		$atts['rel']    = self::link_rel( $item );
 		$atts['href']   = ! empty( $item->url ) ? $item->url : '#';
 		$atts['class']  = 'ahf-menu-link';
 
@@ -423,13 +436,13 @@ class AuraHF_Nav_Walker extends Walker_Nav_Menu {
 			return esc_html( $title );
 		}
 		$img = wp_get_attachment_image( $image_id, 'medium', false, [
-			'class' => 'ahf-menu-item-img ahf-menu-item-img-' . $position,
+			'class' => 'ahf-menu-item-img ' . sanitize_html_class( 'ahf-menu-item-img-' . $position ),
 			'alt'   => $title,
 		] );
 		if ( '' === $img ) {
 			return esc_html( $title );
 		}
-		return '<span class="ahf-menu-link-with-img ahf-img-' . esc_attr( $position ) . '">' . $img . '<span class="ahf-menu-link-text">' . esc_html( $title ) . '</span></span>';
+		return '<span class="ahf-menu-link-with-img ' . esc_attr( sanitize_html_class( 'ahf-img-' . $position ) ) . '">' . $img . '<span class="ahf-menu-link-text">' . esc_html( $title ) . '</span></span>';
 	}
 
 	/**
@@ -602,8 +615,9 @@ class AuraHF_Nav_Walker extends Walker_Nav_Menu {
 			}
 		}
 
-		$target = ! empty( $item->target ) ? ' target="' . esc_attr( $item->target ) . '"' : '';
-		$rel    = ! empty( $item->xfn ) ? ' rel="' . esc_attr( $item->xfn ) . '"' : '';
+		$target   = ! empty( $item->target ) ? ' target="' . esc_attr( $item->target ) . '"' : '';
+		$rel_value = self::link_rel( $item );
+		$rel       = '' !== $rel_value ? ' rel="' . esc_attr( $rel_value ) . '"' : '';
 
 		return '<a class="' . esc_attr( $class ) . '" href="' . esc_url( $item->url ? $item->url : '#' ) . '"' . $target . $rel . $data . '>' . esc_html( $item->title ) . '</a>';
 	}

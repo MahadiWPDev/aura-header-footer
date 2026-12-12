@@ -81,7 +81,7 @@ final class AuraHF_Social_Networks {
 	 * ready mailto:/tel: link.
 	 */
 	public static function href( $key, $value ) {
-		$value = trim( (string) $value );
+		$value = is_scalar( $value ) ? trim( (string) $value ) : '';
 		if ( '' === $value ) {
 			return '';
 		}
@@ -100,7 +100,7 @@ final class AuraHF_Social_Networks {
 	 * through esc_url_raw.
 	 */
 	public static function sanitize_value( $key, $value ) {
-		$value = trim( (string) $value );
+		$value = is_scalar( $value ) ? trim( (string) $value ) : '';
 		if ( '' === $value ) {
 			return '';
 		}
@@ -130,7 +130,7 @@ final class AuraHF_Social_Networks {
 		}
 		$legacy_all_empty = true;
 		foreach ( self::LEGACY as $key ) {
-			if ( '' !== trim( (string) ( $settings[ $key . '_url' ] ?? '' ) ) ) {
+			if ( is_scalar( $settings[ $key . '_url' ] ?? null ) && '' !== trim( (string) $settings[ $key . '_url' ] ) ) {
 				$legacy_all_empty = false;
 				break;
 			}
@@ -139,7 +139,7 @@ final class AuraHF_Social_Networks {
 		$out = [];
 		foreach ( self::networks() as $key => $def ) {
 			list( $label, $default_url, $placeholder, $svg ) = $def;
-			$url = trim( (string) ( $settings[ $key . '_url' ] ?? '' ) );
+			$url = is_scalar( $settings[ $key . '_url' ] ?? null ) ? trim( (string) $settings[ $key . '_url' ] ) : '';
 			if ( $has_flags ) {
 				$enabled = ! empty( $settings[ $key . '_enabled' ] );
 			} else {

@@ -41,10 +41,11 @@ class AuraHF_Dynamic_CSS {
 		$general = is_array( $config['general'] ?? null ) ? $config['general'] : [];
 
 		foreach ( AuraHF_Header_Builder_Admin::device_keys() as $device ) {
-			$rows = $devices[ $device ]['rows'] ?? [];
+			$device_in = is_array( $devices[ $device ] ?? null ) ? $devices[ $device ] : [];
+			$rows      = is_array( $device_in['rows'] ?? null ) ? $device_in['rows'] : [];
 			foreach ( [ 'top_bar', 'main_header', 'bottom_header' ] as $row_key ) {
-				$row = $rows[ $row_key ] ?? null;
-				if ( empty( $row ) || empty( $row['enabled'] ) || empty( $row['layout'] ) ) {
+				$row = is_array( $rows[ $row_key ] ?? null ) ? $rows[ $row_key ] : null;
+				if ( empty( $row ) || empty( $row['enabled'] ) || empty( $row['layout'] ) || ! is_array( $row['layout'] ) ) {
 					continue;
 				}
 
@@ -84,11 +85,17 @@ class AuraHF_Dynamic_CSS {
 	 * @return string One combined rule block, or empty string.
 	 */
 	private static function element_rule( $element, $device = 'desktop', $context = [] ) {
-		if ( ! is_array( $element ) || empty( $element['id'] ) || empty( $element['type'] ) ) {
+		if ( ! is_array( $element ) || empty( $element['id'] ) || empty( $element['type'] )
+			|| ! is_scalar( $element['id'] ) || ! is_scalar( $element['type'] ) ) {
 			return '';
 		}
 
 		$settings = is_array( $element['settings'] ?? null ) ? $element['settings'] : [];
+		foreach ( $settings as $key => $value ) {
+			if ( ! is_scalar( $value ) ) {
+				$settings[ $key ] = '';
+			}
+		}
 		$type     = sanitize_key( $element['type'] );
 		// Scoped under the header ID so owner settings beat the
 		// ID-scoped theme-seal rules in frontend-header.css (search

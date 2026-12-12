@@ -170,8 +170,26 @@ class AuraHF_Theme_Compat {
 		if ( empty( $selectors ) || ! is_array( $selectors ) ) {
 			return;
 		}
-		$css = implode( ',', array_map( 'sanitize_text_field', $selectors ) ) . '{display:none!important}';
-		echo '<style id="ahf-theme-header-suppress">' . esc_html( $css ) . '</style>' . "\n";
+		// Validate each selector against a selector-only character
+		// set (0.0.49) instead of esc_html(), which encoded the ">"
+		// child combinator and broke custom selectors. Anything
+		// that could break out of the style block (<, {, }, ;) is
+		// stripped, so the validated list is safe to print as CSS.
+		$clean_selectors = [];
+		foreach ( $selectors as $selector ) {
+			if ( ! is_scalar( $selector ) ) {
+				continue;
+			}
+			$selector = trim( preg_replace( '/[^a-zA-Z0-9#.:()\[\]="\'* >+~,\-_|^$]/', '', (string) $selector ) );
+			if ( '' !== $selector ) {
+				$clean_selectors[] = $selector;
+			}
+		}
+		if ( empty( $clean_selectors ) ) {
+			return;
+		}
+		$css = implode( ',', $clean_selectors ) . '{display:none!important}';
+		echo '<style id="ahf-theme-header-suppress">' . $css . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- selectors validated against a CSS-only character set above.
 	}
 
 	/**

@@ -66,14 +66,33 @@ class AuraHF_Security {
 		// Strip all HTML and PHP tags
 		$css = wp_strip_all_tags( $css );
 
-		// Block dangerous CSS expressions, protocols, and external imports
+		// Block dangerous CSS expressions, protocols, and external
+		// imports (0.0.49). CSS identifiers may spell any letter as
+		// an escape (for example @\69mport is a valid @import), so
+		// each keyword pattern accepts the plain letter, a hex
+		// escape of it, or a backslash-escaped letter. @import is
+		// removed with its whole statement. Plain external url(...)
+		// references stay allowed: saving CSS already requires the
+		// edit_css capability, and background/font URLs are a
+		// legitimate use of the feature (see the 0.0.48 audit).
+		$css_word = static function ( $word ) {
+			$parts = [];
+			foreach ( str_split( $word ) as $char ) {
+				if ( '-' === $char ) {
+					$parts[] = '(?:-|\\\\-)';
+				} else {
+					$parts[] = '(?:' . $char . '|\\\\0*' . dechex( ord( $char ) ) . '[ \t\r\n\f]?|\\\\' . $char . ')';
+				}
+			}
+			return implode( '', $parts );
+		};
+		$css = preg_replace( '/@' . $css_word( 'import' ) . '[^;{]*(?:;|$)/i', '', $css );
 		$dangerous_patterns = [
-			'/javascript\s*:/i',
-			'/vbscript\s*:/i',
-			'/expression\s*\(/i',
-			'/behavior\s*:/i',
-			'/-moz-binding\s*:/i',
-			'/@import/i',
+			'/' . $css_word( 'javascript' ) . '\s*:/i',
+			'/' . $css_word( 'vbscript' ) . '\s*:/i',
+			'/' . $css_word( 'expression' ) . '\s*\(/i',
+			'/' . $css_word( 'behavior' ) . '\s*:/i',
+			'/' . $css_word( '-moz-binding' ) . '\s*:/i',
 			'/url\s*\(\s*[\'"]?\s*data:/i',
 		];
 		$css = preg_replace( $dangerous_patterns, '', $css );
@@ -101,8 +120,27 @@ class AuraHF_Security {
 			return $defaults;
 		}
 
+		// Type confusion guard (0.0.49): crafted JSON may carry
+		// arrays where scalars/objects are expected. Coerce every
+		// container to an array before reading keys from it, so a
+		// malformed payload sanitizes cleanly instead of raising
+		// PHP warnings or a TypeError.
+		foreach ( [ 'sticky', 'general' ] as $container_key ) {
+			if ( ! is_array( $raw_config[ $container_key ] ?? null ) ) {
+				$raw_config[ $container_key ] = [];
+			}
+		}
+
+		foreach ( [ 'sticky', 'general' ] as $container_key ) {
+			foreach ( $raw_config[ $container_key ] as $key => $value ) {
+				if ( ! is_scalar( $value ) ) {
+					$raw_config[ $container_key ][ $key ] = '';
+				}
+			}
+		}
+
 		$clean = [
-			'mode'   => in_array( $raw_config['mode'] ?? 'visual', [ 'visual', 'elementor' ], true ) ? $raw_config['mode'] : 'visual',
+			'mode'   => in_array( $raw_config['mode'] ?? '', [ 'visual', 'elementor' ], true ) ? $raw_config['mode'] : 'visual',
 			'sticky' => [
 				'enabled'   => ! empty( $raw_config['sticky']['enabled'] ),
 				'bg_color'  => self::sanitize_color_value( $raw_config['sticky']['bg_color'] ?? '#ffffff', '#ffffff' ),
@@ -153,11 +191,13 @@ class AuraHF_Security {
 		if ( ! empty( $raw_config['devices'] ) && is_array( $raw_config['devices'] ) ) {
 			$clean['devices'] = [];
 			foreach ( AuraHF_Header_Builder_Admin::device_keys() as $device ) {
-				$device_rows = $raw_config['devices'][ $device ]['rows'] ?? null;
+				$device_in   = is_array( $raw_config['devices'][ $device ] ?? null ) ? $raw_config['devices'][ $device ] : [];
+				$device_rows = $device_in['rows'] ?? null;
 				if ( ! is_array( $device_rows ) ) {
 					// A missing device inherits the desktop rows of
 					// this same payload, never an empty header.
-					$device_rows = $raw_config['devices']['desktop']['rows'] ?? [];
+					$desktop_in  = is_array( $raw_config['devices']['desktop'] ?? null ) ? $raw_config['devices']['desktop'] : [];
+					$device_rows = $desktop_in['rows'] ?? [];
 				}
 				$clean['devices'][ $device ] = [ 'rows' => self::sanitize_rows( $device_rows, $defaults_rows ) ];
 			}
@@ -185,8 +225,19 @@ class AuraHF_Security {
 		$allowed_zones = [ 'left', 'center', 'right' ];
 		$clean_rows    = [];
 
+		if ( ! is_array( $rows_in ) ) {
+			$rows_in = [];
+		}
 		foreach ( $allowed_rows as $row_key ) {
-			$row_in = $rows_in[ $row_key ] ?? $defaults_rows[ $row_key ];
+			$row_in = is_array( $rows_in[ $row_key ] ?? null ) ? $rows_in[ $row_key ] : $defaults_rows[ $row_key ];
+			foreach ( $row_in as $key => $value ) {
+				if ( 'layout' !== $key && ! is_scalar( $value ) ) {
+					$row_in[ $key ] = '';
+				}
+			}
+			if ( ! is_array( $row_in['layout'] ?? null ) ) {
+				$row_in['layout'] = [];
+			}
 
 			$clean_rows[ $row_key ] = [
 				'enabled'      => ! empty( $row_in['enabled'] ),
@@ -204,8 +255,9 @@ class AuraHF_Security {
 
 			// Rows in the pre-0.0.02 two-layout shape are accepted
 			// too: their desktop layout becomes the row layout.
+			$layout_desktop = is_array( $row_in['layout']['desktop'] ?? null ) ? $row_in['layout']['desktop'] : [];
 			foreach ( $allowed_zones as $zone ) {
-				$items = $row_in['layout'][ $zone ] ?? ( $row_in['layout']['desktop'][ $zone ] ?? [] );
+				$items = $row_in['layout'][ $zone ] ?? ( $layout_desktop[ $zone ] ?? [] );
 				$clean_rows[ $row_key ]['layout'][ $zone ] = self::sanitize_zone_elements( $items );
 			}
 		}
@@ -254,12 +306,23 @@ class AuraHF_Security {
 				continue;
 			}
 
+			if ( ! is_scalar( $item['type'] ) ) {
+				continue;
+			}
 			$type = sanitize_key( $item['type'] );
 			if ( ! in_array( $type, $allowed_types, true ) ) {
 				continue;
 			}
 
 			$settings = is_array( $item['settings'] ?? null ) ? $item['settings'] : [];
+			// Every setting is a scalar. Arrays/objects from a
+			// crafted payload become empty instead of reaching
+			// sanitize_text_field/absint/(string) casts (0.0.49).
+			foreach ( $settings as $key => $value ) {
+				if ( ! is_scalar( $value ) ) {
+					$settings[ $key ] = '';
+				}
+			}
 
 			$clean_settings = [
 				'label'         => substr( sanitize_text_field( $settings['label'] ?? '' ), 0, 200 ),
@@ -282,7 +345,7 @@ class AuraHF_Security {
 				'youtube_url'   => esc_url_raw( $settings['youtube_url'] ?? '' ),
 				'linkedin_url'  => esc_url_raw( $settings['linkedin_url'] ?? '' ),
 				// Free text element content (basic formatting tags only).
-				'text'          => wp_kses_post( substr( (string) ( $settings['text'] ?? '' ), 0, 5000 ) ),
+				'text'          => self::sanitize_text_element( substr( (string) ( $settings['text'] ?? '' ), 0, 5000 ) ),
 				// WooCommerce / icon link toggles.
 				'show_count'    => ! empty( $settings['show_count'] ),
 				'show_subtotal' => ! empty( $settings['show_subtotal'] ),
@@ -404,13 +467,38 @@ class AuraHF_Security {
 			}
 
 			$sanitized_items[] = [
-				'id'       => sanitize_key( $item['id'] ?? ( 'el_' . wp_rand( 1000, 9999 ) ) ),
+				'id'       => sanitize_key( is_scalar( $item['id'] ?? null ) ? $item['id'] : ( 'el_' . wp_rand( 1000, 9999 ) ) ),
 				'type'     => $type,
 				'settings' => $clean_settings,
 			];
 		}
 
 		return $sanitized_items;
+	}
+
+	/**
+	 * Sanitize free text element content (0.0.49). Rich HTML is
+	 * only stored for users WordPress trusts with unfiltered HTML.
+	 * A multisite site admin has manage_options but not
+	 * unfiltered_html, so for them only basic formatting without
+	 * attributes (no links, images or styles) is kept. Single-site
+	 * administrators keep the historical wp_kses_post behaviour.
+	 *
+	 * @param string $text Raw text element content.
+	 * @return string
+	 */
+	private static function sanitize_text_element( $text ) {
+		if ( current_user_can( 'unfiltered_html' ) ) {
+			return wp_kses_post( $text );
+		}
+		return wp_kses( $text, [
+			'b'      => [],
+			'strong' => [],
+			'em'     => [],
+			'i'      => [],
+			'br'     => [],
+			'span'   => [],
+		] );
 	}
 
 	/**
@@ -421,7 +509,7 @@ class AuraHF_Security {
 	 * @return string
 	 */
 	public static function sanitize_color_value( $color, $default = '#ffffff' ) {
-		$color = trim( (string) $color );
+		$color = is_scalar( $color ) ? trim( (string) $color ) : '';
 		if ( '' === $color ) {
 			return $default;
 		}

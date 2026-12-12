@@ -204,7 +204,7 @@ class AuraHF_Header_Builder_Admin {
 		if ( ! AuraHF_Security::verify_ajax_request( 'ahf_save_builder_nonce', 'nonce', 'manage_options' ) ) {
 			wp_send_json_error( [ 'message' => __( 'Security verification failed.', 'aura-hf' ) ], 403 );
 		}
-		$mode = isset( $_POST['footer_mode'] ) ? sanitize_key( wp_unslash( $_POST['footer_mode'] ) ) : '';
+		$mode = isset( $_POST['footer_mode'] ) ? sanitize_key( is_scalar( $_POST['footer_mode'] ) ? wp_unslash( $_POST['footer_mode'] ) : '' ) : '';
 
 		if ( 'create' === $mode ) {
 			$post_id = wp_insert_post( [
@@ -220,7 +220,7 @@ class AuraHF_Header_Builder_Admin {
 			wp_send_json_success( [ 'edit_url' => admin_url( 'post.php?post=' . $post_id . '&action=elementor' ) ] );
 		}
 
-		$post_id = isset( $_POST['post_id'] ) ? absint( $_POST['post_id'] ) : 0;
+		$post_id = isset( $_POST['post_id'] ) && is_scalar( $_POST['post_id'] ) ? absint( wp_unslash( $_POST['post_id'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified in verify_ajax_request above.
 		if ( ! $post_id || 'ahf_template' !== get_post_type( $post_id ) ) {
 			wp_send_json_error( [ 'message' => __( 'Footer not found.', 'aura-hf' ) ], 404 );
 		}
@@ -245,8 +245,22 @@ class AuraHF_Header_Builder_Admin {
 	 */
 	public static function get_registry() {
 		$registry = get_option( 'ahf_headers_registry', null );
-		if ( is_array( $registry ) && ! empty( $registry['headers'] ) ) {
-			return $registry;
+		if ( is_array( $registry ) && ! empty( $registry['headers'] ) && is_array( $registry['headers'] ) ) {
+			// Normalize entries (0.0.49) so a malformed stored
+			// registry cannot raise warnings in name lookups.
+			$headers = [];
+			foreach ( $registry['headers'] as $header ) {
+				if ( is_array( $header ) && is_scalar( $header['id'] ?? null ) && '' !== (string) $header['id'] ) {
+					$headers[] = [
+						'id'   => sanitize_key( $header['id'] ),
+						'name' => is_scalar( $header['name'] ?? null ) ? (string) $header['name'] : '',
+					];
+				}
+			}
+			if ( ! empty( $headers ) ) {
+				$default_id = is_scalar( $registry['default_id'] ?? null ) ? sanitize_key( $registry['default_id'] ) : 'main';
+				return [ 'headers' => $headers, 'default_id' => $default_id ];
+			}
 		}
 
 		$registry = [
@@ -255,12 +269,18 @@ class AuraHF_Header_Builder_Admin {
 			],
 			'default_id' => 'main',
 		];
-		update_option( 'ahf_headers_registry', $registry );
+		// Seed only from admin requests (0.0.49): a frontend read
+		// must not write options. The seeded registry is returned
+		// in memory and persisted on the first admin/save request,
+		// which is where it was always written in practice.
+		if ( is_admin() ) {
+			update_option( 'ahf_headers_registry', $registry );
 
-		if ( false === get_option( 'ahf_header_config_main', false ) ) {
-			$legacy = get_option( 'ahf_header_builder_config', false );
-			if ( is_array( $legacy ) ) {
-				update_option( 'ahf_header_config_main', $legacy );
+			if ( false === get_option( 'ahf_header_config_main', false ) ) {
+				$legacy = get_option( 'ahf_header_builder_config', false );
+				if ( is_array( $legacy ) ) {
+					update_option( 'ahf_header_config_main', $legacy );
+				}
 			}
 		}
 
@@ -926,11 +946,11 @@ class AuraHF_Header_Builder_Admin {
 		$clean_config = AuraHF_Security::sanitize_builder_config( $decoded );
 
 		$registry  = self::get_registry();
-		$header_id = isset( $_POST['header_id'] ) ? sanitize_key( wp_unslash( $_POST['header_id'] ) ) : $registry['default_id'];
+		$header_id = isset( $_POST['header_id'] ) ? sanitize_key( is_scalar( $_POST['header_id'] ) ? wp_unslash( $_POST['header_id'] ) : '' ) : $registry['default_id'];
 		if ( ! self::header_exists( $header_id ) ) {
 			$header_id = $registry['default_id'];
 		}
-		$header_name = isset( $_POST['header_name'] ) ? substr( sanitize_text_field( wp_unslash( $_POST['header_name'] ) ), 0, 100 ) : null;
+		$header_name = isset( $_POST['header_name'] ) ? substr( sanitize_text_field( is_scalar( $_POST['header_name'] ) ? wp_unslash( $_POST['header_name'] ) : '' ), 0, 100 ) : null;
 
 		self::save_header_config( $header_id, $clean_config, $header_name );
 
@@ -949,17 +969,17 @@ class AuraHF_Header_Builder_Admin {
 			wp_send_json_error( [ 'message' => __( 'Security verification failed.', 'aura-hf' ) ], 403 );
 		}
 
-		$action    = isset( $_POST['header_action'] ) ? sanitize_key( wp_unslash( $_POST['header_action'] ) ) : '';
-		$header_id = isset( $_POST['header_id'] ) ? sanitize_key( wp_unslash( $_POST['header_id'] ) ) : '';
+		$action    = isset( $_POST['header_action'] ) ? sanitize_key( is_scalar( $_POST['header_action'] ) ? wp_unslash( $_POST['header_action'] ) : '' ) : '';
+		$header_id = isset( $_POST['header_id'] ) ? sanitize_key( is_scalar( $_POST['header_id'] ) ? wp_unslash( $_POST['header_id'] ) : '' ) : '';
 		$registry  = self::get_registry();
 
 		if ( 'create' === $action || 'create_from_preset' === $action ) {
 			$new_id = 'h' . substr( md5( uniqid( '', true ) ), 0, 8 );
-			$name   = isset( $_POST['header_name'] ) ? substr( sanitize_text_field( wp_unslash( $_POST['header_name'] ) ), 0, 100 ) : '';
+			$name   = isset( $_POST['header_name'] ) ? substr( sanitize_text_field( is_scalar( $_POST['header_name'] ) ? wp_unslash( $_POST['header_name'] ) : '' ), 0, 100 ) : '';
 			if ( 'create_from_preset' === $action ) {
 				// A preset always becomes a new header. The default
 				// header and assignments are left exactly as they are.
-				$preset_key = isset( $_POST['preset'] ) ? sanitize_key( wp_unslash( $_POST['preset'] ) ) : '';
+				$preset_key = isset( $_POST['preset'] ) ? sanitize_key( is_scalar( $_POST['preset'] ) ? wp_unslash( $_POST['preset'] ) : '' ) : '';
 				$config     = AuraHF_Header_Presets::config( $preset_key );
 				if ( null === $config ) {
 					wp_send_json_error( [ 'message' => __( 'Template not found.', 'aura-hf' ) ], 404 );
@@ -973,7 +993,7 @@ class AuraHF_Header_Builder_Admin {
 				if ( '' === $name ) {
 					$name = __( 'New Header', 'aura-hf' );
 				}
-				$source = isset( $_POST['source_id'] ) ? sanitize_key( wp_unslash( $_POST['source_id'] ) ) : '';
+				$source = isset( $_POST['source_id'] ) ? sanitize_key( is_scalar( $_POST['source_id'] ) ? wp_unslash( $_POST['source_id'] ) : '' ) : '';
 				$config = ( $source && self::header_exists( $source ) ) ? self::get_header_config( $source ) : self::get_default_config();
 			}
 			// Keep header names unique so the manager list stays
@@ -1044,8 +1064,8 @@ class AuraHF_Header_Builder_Admin {
 		}
 
 		if ( 'save_assignments' === $action ) {
-			$items_in = isset( $_POST['items'] ) ? json_decode( wp_unslash( $_POST['items'] ), true ) : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-			$types_in = isset( $_POST['types'] ) ? json_decode( wp_unslash( $_POST['types'] ), true ) : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			$items_in = isset( $_POST['items'] ) && is_string( $_POST['items'] ) ? json_decode( wp_unslash( $_POST['items'] ), true ) : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			$types_in = isset( $_POST['types'] ) && is_string( $_POST['types'] ) ? json_decode( wp_unslash( $_POST['types'] ), true ) : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 			$assignments = get_option( 'ahf_header_assignments', [ 'items' => [], 'types' => [] ] );
 			foreach ( (array) ( $assignments['items'] ?? [] ) as $object_id => $assigned ) {
 				if ( $assigned === $header_id ) {
@@ -1059,12 +1079,15 @@ class AuraHF_Header_Builder_Admin {
 			}
 			// Caps (0.0.48): assignments are a short owner-picked
 			// list, never thousands of entries bloating the option.
-			foreach ( array_slice( (array) $items_in, 0, 500 ) as $object_id ) {
-				if ( absint( $object_id ) > 0 ) {
+			foreach ( array_slice( is_array( $items_in ) ? $items_in : [], 0, 500 ) as $object_id ) {
+				if ( is_scalar( $object_id ) && absint( $object_id ) > 0 ) {
 					$assignments['items'][ absint( $object_id ) ] = $header_id;
 				}
 			}
-			foreach ( array_slice( (array) $types_in, 0, 50 ) as $type ) {
+			foreach ( array_slice( is_array( $types_in ) ? $types_in : [], 0, 50 ) as $type ) {
+				if ( ! is_scalar( $type ) ) {
+					continue;
+				}
 				$type = sanitize_key( $type );
 				if ( post_type_exists( $type ) ) {
 					$assignments['types'][ $type ] = $header_id;
@@ -1120,7 +1143,7 @@ class AuraHF_Header_Builder_Admin {
 		$name    = '';
 		if ( is_array( $decoded ) && isset( $decoded['config'] ) && is_array( $decoded['config'] ) ) {
 			$config = $decoded['config'];
-			$name   = substr( sanitize_text_field( $decoded['name'] ?? '' ), 0, 100 );
+			$name   = substr( sanitize_text_field( is_scalar( $decoded['name'] ?? null ) ? $decoded['name'] : '' ), 0, 100 );
 		} elseif ( is_array( $decoded ) && isset( $decoded['rows'] ) ) {
 			$config = $decoded;
 		}

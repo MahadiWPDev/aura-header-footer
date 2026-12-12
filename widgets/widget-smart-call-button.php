@@ -85,10 +85,10 @@ class AuraHF_Smart_Call_Button_Widget extends \Elementor\Widget_Base {
 
 	protected function render() {
 		$settings = $this->get_settings_for_display();
-		$phone    = ! empty( $settings['phone_number'] ) ? $settings['phone_number'] : '+1 (800) 555-0199';
+		$phone    = ! empty( $settings['phone_number'] ) && is_scalar( $settings['phone_number'] ) ? (string) $settings['phone_number'] : '+1 (800) 555-0199';
 		$tel_href = 'tel:' . preg_replace( '/[^0-9+]/', '', $phone );
 		?>
-		<a href="<?php echo esc_attr( $tel_href ); ?>" class="ahf-call-btn ahf-btn-solid" aria-label="<?php echo esc_attr( sprintf( 'Call %s', $phone ) ); ?>">
+		<a href="<?php echo esc_url( $tel_href ); ?>" class="ahf-call-btn ahf-btn-solid" aria-label="<?php echo esc_attr( sprintf( 'Call %s', $phone ) ); ?>">
 			<span class="ahf-call-icon" aria-hidden="true">
 				<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
 			</span>
