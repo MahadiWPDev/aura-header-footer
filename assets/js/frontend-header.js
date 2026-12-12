@@ -2,6 +2,63 @@
 	'use strict';
 
 	let docBound = false;
+	// How the visitor last interacted, so a panel opened by a mouse
+	// click can be closed (and its focus released) when the mouse
+	// leaves, while keyboard focus keeps its panel open (0.0.50).
+	let lastInput = 'pointer';
+	// Actual pointer type from real events wins over the media
+	// query: some environments report hover:none while a mouse is
+	// in use, and touch laptops report hover while being tapped.
+	let pointerFine = null;
+	const closeTimers = new WeakMap();
+
+	function hoverCapable() {
+		if (null !== pointerFine) return pointerFine;
+		return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+	}
+
+	// Close one top-level menu item completely: no pinned open class
+	// on it or its nested items, aria reset, and pointer focus
+	// released so :focus-within cannot keep the panel stuck open
+	// after the cursor has moved away (0.0.50).
+	function closeMenuItem(li, blurPointerFocus) {
+		if (!li) return;
+		li.classList.remove('is-submenu-open');
+		li.querySelectorAll('.is-submenu-open').forEach(function (el) {
+			el.classList.remove('is-submenu-open');
+		});
+		li.querySelectorAll('.ahf-submenu-toggle').forEach(function (btn) {
+			btn.setAttribute('aria-expanded', 'false');
+		});
+		if (blurPointerFocus && lastInput === 'pointer' && li.contains(document.activeElement)) {
+			document.activeElement.blur();
+		}
+	}
+
+	function closeOtherMenuItems(current) {
+		document.querySelectorAll('.ahf-nav-menu > li.ahf-has-dropdown').forEach(function (li) {
+			if (li !== current && !li.closest('.ahf-mobile-drawer')) {
+				closeMenuItem(li, true);
+				li.classList.remove('ahf-panel-suppressed');
+			}
+		});
+		document.querySelectorAll('.ahf-categories-menu.is-open').forEach(function (el) {
+			el.classList.remove('is-open');
+			const btn = el.querySelector('.ahf-categories-trigger');
+			if (btn) btn.setAttribute('aria-expanded', 'false');
+		});
+	}
+
+	function closeAllMenuPanels() {
+		document.querySelectorAll('.ahf-nav-menu > li.ahf-has-dropdown').forEach(function (li) {
+			if (!li.closest('.ahf-mobile-drawer')) closeMenuItem(li, true);
+		});
+		document.querySelectorAll('.ahf-categories-menu.is-open').forEach(function (el) {
+			el.classList.remove('is-open');
+			const btn = el.querySelector('.ahf-categories-trigger');
+			if (btn) btn.setAttribute('aria-expanded', 'false');
+		});
+	}
 
 	// Named so the frontend editor can re-bind the header it swaps
 	// into the preview after every change (0.0.32). Element guards
@@ -35,24 +92,67 @@
 			}, { passive: true });
 		}
 
-		// 2. Categories Dropdown Toggle
+		// 2. Categories Dropdown Toggle. Hover devices: the panel
+		// closes when the cursor leaves, like the main menu (0.0.50).
+		// Touch: tap toggles, tap elsewhere closes, one panel only.
 		document.querySelectorAll('.ahf-categories-menu').forEach(function (catBox) {
 			const btn = catBox.querySelector('.ahf-categories-trigger');
 			if (!btn || catBox.dataset.ahfBound) return;
 			catBox.dataset.ahfBound = '1';
 			btn.addEventListener('click', function (e) {
 				e.stopPropagation();
+				const willOpen = !catBox.classList.contains('is-open');
+				if (willOpen) closeOtherMenuItems(null);
 				const open = catBox.classList.toggle('is-open');
 				btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+			});
+			catBox.addEventListener('mouseleave', function () {
+				if (!hoverCapable()) return;
+				catBox.classList.remove('is-open');
+				btn.setAttribute('aria-expanded', 'false');
+				catBox.querySelectorAll('.is-submenu-open').forEach(function (el) {
+					el.classList.remove('is-submenu-open');
+				});
+				if (lastInput === 'pointer' && catBox.contains(document.activeElement)) {
+					document.activeElement.blur();
+				}
 			});
 		});
 
 		if (!docBound) {
 			docBound = true;
-			document.addEventListener('click', function () {
-				document.querySelectorAll('.ahf-categories-menu.is-open').forEach(function (el) {
-					el.classList.remove('is-open');
-				});
+			document.addEventListener('pointerdown', function (e) {
+				lastInput = 'pointer';
+				pointerFine = ('mouse' === e.pointerType || 'pen' === e.pointerType);
+			}, true);
+			document.addEventListener('pointermove', function (e) {
+				if ('mouse' === e.pointerType || 'pen' === e.pointerType) pointerFine = true;
+			}, true);
+			document.addEventListener('keydown', function (e) {
+				lastInput = 'keyboard';
+				if (e.key === 'Escape') {
+					// Close every panel. If the mouse is still over an
+					// item, suppress its hover panel until the cursor
+					// leaves, so Escape does not instantly reopen it.
+					document.querySelectorAll('.ahf-nav-menu > li.ahf-has-dropdown').forEach(function (li) {
+						if (li.closest('.ahf-mobile-drawer')) return;
+						if (li.matches(':hover') || li.contains(document.activeElement)) {
+							li.classList.add('ahf-panel-suppressed');
+						}
+						closeMenuItem(li, false);
+						if (li.contains(document.activeElement)) document.activeElement.blur();
+					});
+					document.querySelectorAll('.ahf-categories-menu.is-open').forEach(function (el) {
+						el.classList.remove('is-open');
+					});
+				}
+			}, true);
+			document.addEventListener('click', function (e) {
+				// Tap/click outside any menu closes touch-opened
+				// panels and releases pointer focus (0.0.50).
+				if (!e.target.closest || !e.target.closest('.ahf-nav-menu, .ahf-categories-menu')) {
+					closeAllMenuPanels();
+				}
 			});
 		}
 
@@ -131,10 +231,53 @@
 			});
 		});
 
-		// 4. Tap/click caret on the desktop and tablet menu opens the
-		// dropdown or mega panel without hover (touch tablets). The
-		// caret points down (0.0.38): pressing it opens the nested
-		// items below inside the panel, pressing again closes them.
+		// 4. Hover-driven top-level panels (0.0.50, Mahadi's order):
+		// while the cursor is inside the item or its panel the panel
+		// stays open; when the cursor leaves, it closes. Nothing is
+		// pinned by a click, panels never overlap, and moving to the
+		// next item closes the previous one immediately. A short
+		// close delay keeps diagonal cursor movement forgiving.
+		document.querySelectorAll('.ahf-nav-menu > li.ahf-has-dropdown').forEach(function (li) {
+			if (li.closest('.ahf-mobile-drawer') || li.dataset.ahfHoverBound) return;
+			li.dataset.ahfHoverBound = '1';
+			li.addEventListener('mouseenter', function () {
+				if (!hoverCapable()) return;
+				const timer = closeTimers.get(li);
+				if (timer) { clearTimeout(timer); closeTimers.delete(li); }
+				li.classList.remove('ahf-panel-suppressed');
+				closeOtherMenuItems(li);
+			});
+			li.addEventListener('mouseleave', function () {
+				if (!hoverCapable()) return;
+				const timer = setTimeout(function () {
+					closeTimers.delete(li);
+					li.classList.remove('ahf-panel-suppressed');
+					closeMenuItem(li, true);
+				}, 180);
+				closeTimers.set(li, timer);
+			});
+			li.addEventListener('focusin', function () {
+				if ('keyboard' === lastInput) li.classList.remove('ahf-panel-suppressed');
+			});
+			li.addEventListener('focusout', function (e) {
+				// Keyboard focus leaving the item resets any nested
+				// expansion; :focus-within closing does the rest.
+				if (!li.contains(e.relatedTarget)) {
+					// Suppression is cleared by mouseleave/mouseenter,
+					// not here: Escape blurs focus, and clearing it in
+					// focusout would instantly reopen the panel.
+					closeMenuItem(li, false);
+				}
+			});
+		});
+
+		// 4a. Caret behavior. Hover devices: a top-level caret click
+		// never pins the panel; it toggles a suppression that closes
+		// the panel while hovering, and mouseleave clears it, so the
+		// next hover opens fresh. Nested carets keep the 0.0.38
+		// press-to-expand-below behavior inside the open panel, and
+		// the whole panel closing resets them. Touch devices: tap
+		// toggles the panel, only one panel open at a time.
 		document.querySelectorAll('.ahf-nav-menu .ahf-submenu-toggle, .ahf-cat-list .ahf-submenu-toggle').forEach(function (btn) {
 			if (btn.closest('.ahf-mobile-drawer') || btn.dataset.ahfBound) return;
 			btn.dataset.ahfBound = '1';
@@ -143,6 +286,15 @@
 				e.stopPropagation();
 				const li = btn.closest('li');
 				if (!li) return;
+				const isTopLevel = li.parentElement && li.parentElement.classList.contains('ahf-nav-menu');
+				if (isTopLevel && hoverCapable()) {
+					const suppressed = li.classList.toggle('ahf-panel-suppressed');
+					if (suppressed) closeMenuItem(li, false);
+					btn.setAttribute('aria-expanded', suppressed ? 'false' : 'true');
+					return;
+				}
+				const willOpen = !li.classList.contains('is-submenu-open');
+				if (willOpen && isTopLevel) closeOtherMenuItems(li);
 				const open = li.classList.toggle('is-submenu-open');
 				btn.setAttribute('aria-expanded', open ? 'true' : 'false');
 			});

@@ -8,7 +8,7 @@
 
 Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePress, and Kadence**) complete, update-safe header and footer customization without layout breakage.
 
-**Current version:** 0.0.49 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
+**Current version:** 0.0.50 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
 
 ## Why AuraHF Exists
 
@@ -91,6 +91,10 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 6. Optional: open **AuraHF > Custom CSS & AI Prompt** to copy a ready made prompt describing your header or footer, and paste CSS from any AI assistant into the matching editor.
 
 ## Changelog
+
+### 0.0.50
+- Menu panels are hover-driven and can no longer get stuck or overlap. Clicking a submenu item inside a mega menu used to leave keyboard focus inside the panel, so :focus-within kept it open after the mouse moved away, and hovering the next menu opened its panel on top; a caret click also pinned the panel open with a class nothing cleared. Now, on hover devices, a dropdown or mega panel stays open only while the cursor is inside the item or its panel (with a short close delay for diagonal movement), moving to the next item closes the previous one immediately, a caret click toggles the panel closed until the cursor leaves instead of pinning it, Escape closes, and nested press-to-expand items reset when the panel closes. Keyboard focus still opens panels and keeps them while tabbing; touch devices keep tap-to-open with only one panel open at a time and tap-elsewhere to close. The categories dropdown follows the same leave-to-close rule, and the mobile drawer is unchanged.
+- No more thin white line under the header. Every row carried the light default border color (#e2e8f0), which showed as a white strip under a blue or dark header in both normal and sticky states. Row Border color is now Automatic by default: a subtle light line on light rows, and the row background itself on dark or colored rows, so the header bottom edge is clean. Choosing a border color explicitly in row settings still keeps exactly that color.
 
 ### 0.0.49
 - Residual security cleanup from the 0.0.48 audit. Custom CSS now strips @import in every CSS-escaped spelling as well (for example @\69mport), with its whole statement, while normal external background/font url(...) references keep working for users trusted with edit_css. Renderer class fragments (menu hover style, button style, drawer id, social network, menu image position) are allowlisted or passed through sanitize_html_class at output, so a poisoned stored config cannot inject extra classes. Text element HTML is only stored rich for users with the unfiltered_html capability; a multisite site admin without it keeps basic formatting only, no links, images or styles. Crafted JSON or imports carrying arrays where scalars belong now sanitize cleanly instead of raising PHP warnings. Mega menu links opening in a new tab always carry rel="noopener", merged with any existing XFN values. Telephone links go through esc_url, the footer action post id is unslashed and type-checked, theme suppression selectors keep the ">" child combinator through a CSS-only character validation instead of HTML escaping, and the header registry is no longer written to the database on a frontend read. No design or behavior change for administrators.

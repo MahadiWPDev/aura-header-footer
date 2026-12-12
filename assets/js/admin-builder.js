@@ -806,7 +806,8 @@
 				+ '<div class="ahf-form-row"><button type="button" id="rs-bg-upload" class="button">Upload an image</button></div>'
 				+ colorFieldHtml('rs-text', 'Text color', row.text_color || '#0f172a', false)
 				+ colorFieldHtml('rs-accent', 'Accent color', row.accent_color || '#2563eb', false)
-				+ colorFieldHtml('rs-border', 'Border color', row.border_color || '#e2e8f0', false)
+				+ colorFieldHtml('rs-border', 'Border color', (row.border_color && row.border_color.toLowerCase() !== '#e2e8f0') ? row.border_color : '', true)
+				+ '<p class="ahf-form-hint">Automatic matches the row background on dark or colored headers, so no white line shows under the header. Pick a color only if the border should differ.</p>'
 				+ '</div>';
 			const modal = openSettingsModal('Configure ' + ROW_LABELS[rowKey] + ' settings (' + DEVICE_LABELS[activeDevice] + ')', [
 				{ id: 'general', label: 'General', html: general },

@@ -151,7 +151,10 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 .ahf-header-row {
 	background-color: var(--ahf-row-bg, #ffffff);
 	color: var(--ahf-row-text, #0f172a);
-	border-bottom: 1px solid var(--ahf-row-border, #e2e8f0);
+	/* Automatic border (0.0.50): the renderer resolves the border
+	   color so a dark or colored row never gets the old light
+	   default as a thin white strip under the header. */
+	border-bottom: 1px solid var(--ahf-row-border, transparent);
 	min-height: var(--ahf-row-height, 70px);
 	display: flex;
 	align-items: center;
@@ -1215,7 +1218,17 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 		min-width: 0;
 	}
 
-	/* Caret tap/click opens the panel without hover. */
+	/* Hover-only panels (0.0.50): a caret click or Escape while
+	   hovering suppresses the panel until the cursor leaves; it is
+	   never pinned open. */
+	.ahf-nav-menu > li.ahf-panel-suppressed > ul.sub-menu,
+	.ahf-nav-menu > li.ahf-panel-suppressed > .ahf-mega-menu-panel {
+		opacity: 0 !important;
+		visibility: hidden !important;
+		pointer-events: none !important;
+	}
+
+	/* Caret tap opens the panel without hover (touch devices). */
 	.ahf-nav-menu > li.is-submenu-open > ul.sub-menu {
 		opacity: 1;
 		visibility: visible;
@@ -1279,6 +1292,13 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 
 	.ahf-device-tablet .ahf-nav-menu > li > .ahf-mega-panel-full {
 		width: min(1280px, calc(100vw - 32px));
+	}
+
+	.ahf-device-tablet .ahf-nav-menu > li.ahf-panel-suppressed > ul.sub-menu,
+	.ahf-device-tablet .ahf-nav-menu > li.ahf-panel-suppressed > .ahf-mega-menu-panel {
+		opacity: 0 !important;
+		visibility: hidden !important;
+		pointer-events: none !important;
 	}
 
 	.ahf-device-tablet .ahf-nav-menu > li:hover > ul.sub-menu,

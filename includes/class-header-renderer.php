@@ -45,6 +45,35 @@ class AuraHF_Header_Renderer {
 		return $fragments;
 	}
 
+	/**
+	 * Resolve a row's bottom border color (0.0.50). Empty and the
+	 * legacy light default (#e2e8f0, which the sanitizer used to
+	 * store for every row) mean Automatic: a subtle light line on
+	 * light rows, and the row background itself on dark or colored
+	 * rows, so no thin white strip sits under a blue header in
+	 * normal or sticky state. Any other color is the owner's
+	 * explicit choice and is kept exactly.
+	 *
+	 * @param string $border Stored border color.
+	 * @param string $bg     Row background color.
+	 * @return string
+	 */
+	private static function resolve_row_border( $border, $bg ) {
+		$border = AuraHF_Security::sanitize_color_value( $border, '' );
+		if ( '' !== $border && '#e2e8f0' !== strtolower( $border ) ) {
+			return $border;
+		}
+		$bg = AuraHF_Security::sanitize_color_value( $bg, '#ffffff' );
+		if ( preg_match( '/^#([0-9a-f]{6})$/i', $bg, $m ) ) {
+			$n         = hexdec( $m[1] );
+			$luminance = ( 0.2126 * ( ( $n >> 16 ) & 255 ) + 0.7152 * ( ( $n >> 8 ) & 255 ) + 0.0722 * ( $n & 255 ) ) / 255;
+			if ( $luminance < 0.6 ) {
+				return $bg;
+			}
+		}
+		return '#e2e8f0';
+	}
+
 	public static function cart_count_badge_html() {
 		$count = 0;
 		if ( class_exists( 'WooCommerce' ) && WC()->cart ) {
@@ -145,7 +174,7 @@ class AuraHF_Header_Renderer {
 						esc_attr( AuraHF_Security::sanitize_color_value( $row['bg_color'] ?? '#ffffff', '#ffffff' ) ),
 						esc_attr( AuraHF_Security::sanitize_color_value( $row['text_color'] ?? '#0f172a', '#0f172a' ) ),
 						esc_attr( AuraHF_Security::sanitize_color_value( $row['accent_color'] ?? '#2563eb', '#2563eb' ) ),
-						esc_attr( AuraHF_Security::sanitize_color_value( $row['border_color'] ?? '#e2e8f0', '#e2e8f0' ) )
+						esc_attr( self::resolve_row_border( $row['border_color'] ?? '', $row['bg_color'] ?? '#ffffff' ) )
 					);
 					if ( ! empty( $row['bg_image'] ) ) {
 						$row_style .= sprintf( '--ahf-row-bg-image:url("%s");', esc_url( $row['bg_image'] ) );

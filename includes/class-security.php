@@ -248,7 +248,10 @@ class AuraHF_Security {
 				'bg_color'     => self::sanitize_color_value( $row_in['bg_color'] ?? $defaults_rows[ $row_key ]['bg_color'], '#ffffff' ),
 				'text_color'   => self::sanitize_color_value( $row_in['text_color'] ?? $defaults_rows[ $row_key ]['text_color'], '#0f172a' ),
 				'accent_color' => self::sanitize_color_value( $row_in['accent_color'] ?? $defaults_rows[ $row_key ]['accent_color'], '#2563eb' ),
-				'border_color' => self::sanitize_color_value( $row_in['border_color'] ?? '#e2e8f0', '#e2e8f0' ),
+				// Empty means Automatic (0.0.50): the renderer picks
+				// a border that never shows as a white strip under a
+				// dark or colored header.
+				'border_color' => self::sanitize_color_value( $row_in['border_color'] ?? '', '' ),
 				'bg_image'     => esc_url_raw( $row_in['bg_image'] ?? '' ),
 				'layout'       => [],
 			];
