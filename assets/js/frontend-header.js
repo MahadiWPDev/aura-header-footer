@@ -103,8 +103,19 @@
 				}
 				lastY = y;
 			}
-			window.addEventListener('scroll', onScroll, { passive: true });
-			window.addEventListener('resize', onScroll, { passive: true });
+			// Coalesce scroll/resize bursts into one update per
+			// animation frame (0.0.53); the listener stays passive.
+			let ticking = false;
+			function queueScroll() {
+				if (ticking) return;
+				ticking = true;
+				window.requestAnimationFrame(function () {
+					ticking = false;
+					onScroll();
+				});
+			}
+			window.addEventListener('scroll', queueScroll, { passive: true });
+			window.addEventListener('resize', queueScroll, { passive: true });
 			onScroll();
 		}
 
@@ -360,13 +371,18 @@
 				if (overlay) overlay.classList.add('is-active');
 				toggleBtn.setAttribute('aria-expanded', 'true');
 				document.body.style.overflow = 'hidden';
+				// Move keyboard focus into the drawer (0.0.53).
+				if (closeBtn) closeBtn.focus();
 			}
 
 			function closeDrawer() {
+				const wasOpen = drawer.classList.contains('is-open');
 				drawer.classList.remove('is-open');
 				if (overlay) overlay.classList.remove('is-active');
 				toggleBtn.setAttribute('aria-expanded', 'false');
 				document.body.style.overflow = '';
+				// Return focus to the burger button (0.0.53).
+				if (wasOpen) toggleBtn.focus();
 			}
 
 			toggleBtn.addEventListener('click', openDrawer);

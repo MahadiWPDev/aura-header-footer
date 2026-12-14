@@ -27,8 +27,19 @@ class AuraHF_Dynamic_CSS {
 	 * @return string CSS text (may be empty when nothing needs styling).
 	 */
 	public static function generate( $config = null ) {
+		// Cache the saved header's CSS in a transient keyed by a
+		// hash of the config itself (0.0.53): any settings change
+		// produces a new hash, so the cache invalidates itself and
+		// a stale stylesheet can never be served. Preview configs
+		// passed in explicitly always generate fresh.
+		$cache_key = '';
 		if ( null === $config || ! is_array( $config ) ) {
-			$config = AuraHF_Header_Builder_Admin::get_config();
+			$config    = AuraHF_Header_Builder_Admin::get_config();
+			$cache_key = 'ahf_dynamic_css_' . md5( AHF_VERSION . wp_json_encode( $config ) );
+			$cached    = get_transient( $cache_key );
+			if ( is_string( $cached ) ) {
+				return $cached;
+			}
 		}
 
 		$config = AuraHF_Header_Builder_Admin::migrate_config( $config );
@@ -68,11 +79,18 @@ class AuraHF_Dynamic_CSS {
 		}
 
 		if ( empty( $rules ) ) {
+			if ( '' !== $cache_key ) {
+				set_transient( $cache_key, '', DAY_IN_SECONDS );
+			}
 			return '';
 		}
 
 		$css = "/* AuraHF dynamic CSS: generated from the saved Header Builder layout. */\n";
 		$css .= implode( "\n", $rules );
+
+		if ( '' !== $cache_key ) {
+			set_transient( $cache_key, $css, DAY_IN_SECONDS );
+		}
 
 		return $css;
 	}

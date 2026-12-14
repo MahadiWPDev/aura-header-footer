@@ -75,6 +75,23 @@
 	color: var(--ahf-footer-link-hover);
 }
 
+/* Copyright bar stays slim (0.0.53): small vertical padding so
+   the bar never makes the whole footer section tall. Applies to
+   already-created preset footers too, desktop and mobile. */
+.ahf-site-footer .ahf-footer-bottom {
+	padding-top: 10px !important;
+	padding-bottom: 10px !important;
+}
+
+.ahf-site-footer .ahf-footer-bottom .elementor-element-populated {
+	padding-top: 0 !important;
+	padding-bottom: 0 !important;
+}
+
+.ahf-site-footer .ahf-footer-bottom .elementor-widget-text-editor p {
+	margin-bottom: 0;
+}
+
 /* Centered preset: the menu runs as one centered row. */
 .ahf-site-footer .ahf-footer-menu--inline .menu {
 	display: flex;
@@ -198,8 +215,15 @@
 		margin-bottom: 10px;
 	}
 
-	.ahf-site-footer .ahf-footer-bottom-links .elementor-text-editor {
-		text-align: left;
+	/* Copyright bar centers on mobile (0.0.53): the copyright
+	   text and the Privacy/Terms links sit at the middle point,
+	   never pushed to one side. Desktop keeps left/right. */
+	.ahf-site-footer .ahf-footer-bottom .elementor-column {
+		width: 100%;
+	}
+
+	.ahf-site-footer .ahf-footer-bottom .elementor-widget-text-editor {
+		text-align: center !important;
 	}
 }
 

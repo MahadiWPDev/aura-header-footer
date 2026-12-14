@@ -8,7 +8,7 @@
 
 Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePress, and Kadence**) complete, update-safe header and footer customization without layout breakage.
 
-**Current version:** 0.0.52 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
+**Current version:** 0.0.53 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
 
 ## Why AuraHF Exists
 
@@ -91,6 +91,9 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 6. Optional: open **AuraHF > Custom CSS & AI Prompt** to copy a ready made prompt describing your header or footer, and paste CSS from any AI assistant into the matching editor.
 
 ## Changelog
+
+### 0.0.53
+- Verified external code review (Google AI Studio read the full 0.0.51 code including JavaScript). Most findings were already handled by the 0.0.48/0.0.49 security hardening and earlier work, so nothing was rewritten blindly. Three real improvements applied: the generated header CSS is now cached in a transient keyed by a hash of the saved settings, so it regenerates only when settings change and can never serve stale styles; sticky header scroll handling is coalesced into one update per animation frame for smoother scrolling; and the mobile drawer now moves keyboard focus to its close button when opened and returns focus to the burger button when closed. Footer preset copyright bars now center the copyright text and Privacy/Terms links on mobile instead of pushing them to one side; desktop layout is unchanged. Existing headers, footers and assignments render exactly as before.
 
 ### 0.0.52
 - Ready made footer templates. The Footer screen now lists every footer design with a Live / Not live badge and offers three ready made templates with drawn previews: **Four Column** (logo and about text with social icons, quick links menu, services menu, contact info with a call to action button, copyright bar), **Three Column** (logo and text on one side, two menu columns on the other, social icons and contact line), and **Centered Minimal** (light centered logo, text, social icons, one menu row and copyright). Each template is built from native Elementor sections, columns and widgets and uses the site's real menus and logo where they exist, so after applying one everything is customizable in Elementor: text, menus, logo, colors. Applying a template always creates a brand new switched-off footer and opens it in Elementor; the live footer is never changed until the owner presses **Make live**, exactly one footer is live at a time, and switched-off designs can be deleted. On mobile only (767px and below) the menu and contact columns of a ready made template automatically fold into a tap-to-open accordion with smooth animation and proper aria-expanded state; on desktop and tablet everything stays open and the headings are plain headings. The brand/logo column never accordions, and without JavaScript the columns simply stay open.

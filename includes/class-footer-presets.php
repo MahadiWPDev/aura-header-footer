@@ -447,8 +447,8 @@ class AuraHF_Footer_Presets {
 				'ahf-footer-preset ' . $preset_class . ' ahf-footer-bottom',
 				$bg,
 				[ self::column( 100, 100, 'ahf-footer-col', [ $left ] ) ],
-				20,
-				20,
+				10,
+				10,
 				$border_color
 			);
 		}
@@ -465,8 +465,8 @@ class AuraHF_Footer_Presets {
 				self::column( 60, 60, 'ahf-footer-col', [ $left ] ),
 				self::column( 40, 40, 'ahf-footer-col ahf-footer-bottom-links', [ $right ] ),
 			],
-			20,
-			20,
+			10,
+			10,
 			$border_color
 		);
 	}
