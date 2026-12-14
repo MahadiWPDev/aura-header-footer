@@ -123,21 +123,22 @@
 	});
 })();
 
-/* Footer page (0.0.10): create, enable, disable. */
+/* Footer page (0.0.10, templates 0.0.52): create blank, use a
+   ready made template, make live, disable, delete. */
 document.addEventListener('DOMContentLoaded', function () {
-	function footerPost(mode, postId) {
+	function footerPost(mode, fields) {
 		const fd = new FormData();
 		fd.append('action', 'ahf_footer_action');
 		fd.append('nonce', AuraHFHeadersData.nonce);
 		fd.append('footer_mode', mode);
-		if (postId) fd.append('post_id', postId);
+		Object.keys(fields || {}).forEach(function (k) { fd.append(k, fields[k]); });
 		return fetch(AuraHFHeadersData.ajaxUrl, { method: 'POST', body: fd }).then(function (r) { return r.json(); });
 	}
 
 	const createBtn = document.getElementById('ahf-footer-create');
 	if (createBtn) {
 		createBtn.addEventListener('click', function () {
-			footerPost('create', 0).then(function (res) {
+			footerPost('create', {}).then(function (res) {
 				if (res && res.success && res.data && res.data.edit_url) {
 					window.location.href = res.data.edit_url;
 				} else {
@@ -147,12 +148,47 @@ document.addEventListener('DOMContentLoaded', function () {
 		});
 	}
 
-	const toggleBtn = document.getElementById('ahf-footer-toggle');
-	if (toggleBtn) {
-		toggleBtn.addEventListener('click', function () {
-			footerPost(toggleBtn.getAttribute('data-mode'), toggleBtn.getAttribute('data-id')).then(function () {
-				window.location.reload();
+	// A ready made template always creates a new switched-off
+	// footer and opens it in Elementor. The live footer is never
+	// changed by this, so no confirmation is needed.
+	document.querySelectorAll('.ahf-footer-preset-use').forEach(function (btn) {
+		btn.addEventListener('click', function () {
+			if (btn.disabled) return;
+			const original = btn.textContent;
+			btn.disabled = true;
+			btn.textContent = 'Creating footer...';
+			footerPost('create_from_preset', { preset: btn.getAttribute('data-preset') }).then(function (res) {
+				if (res && res.success && res.data && res.data.edit_url) {
+					window.location.href = res.data.edit_url;
+				} else {
+					btn.disabled = false;
+					btn.textContent = original;
+					window.alert((res && res.data && res.data.message) || 'Could not create the footer. Please try again.');
+				}
+			}).catch(function () {
+				btn.disabled = false;
+				btn.textContent = original;
+				window.alert('Could not create the footer. Please try again.');
 			});
 		});
-	}
+	});
+
+	document.querySelectorAll('.ahf-footer-toggle').forEach(function (btn) {
+		btn.addEventListener('click', function () {
+			const mode = btn.getAttribute('data-mode');
+			if (mode === 'delete' && !window.confirm('Delete this footer design? This cannot be undone.')) return;
+			if (mode === 'enable' && !window.confirm('Make this the live footer for the whole site?')) return;
+			btn.disabled = true;
+			footerPost(mode, { post_id: btn.getAttribute('data-id') }).then(function (res) {
+				if (res && res.success) {
+					window.location.reload();
+				} else {
+					btn.disabled = false;
+					window.alert((res && res.data && res.data.message) || 'Something went wrong. Please try again.');
+				}
+			}).catch(function () {
+				btn.disabled = false;
+			});
+		});
+	});
 });

@@ -128,39 +128,39 @@ class AuraHF_Header_Builder_Admin {
 		<?php
 	}
 
-	private static function find_footer_template() {
-		$posts = get_posts( [
+	private static function find_footer_templates() {
+		return get_posts( [
 			'post_type'      => 'ahf_template',
 			'posts_per_page' => 50,
 			'post_status'    => [ 'publish', 'private', 'draft' ],
+			'orderby'        => 'date',
+			'order'          => 'ASC',
 			'meta_key'       => '_ahf_template_type', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 			'meta_value'     => 'footer', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 		] );
-		$active   = null;
-		$disabled = null;
-		foreach ( $posts as $post ) {
-			if ( 'entire_site' === get_post_meta( $post->ID, '_ahf_display_status', true ) ) {
-				$active = $post;
-			} elseif ( null === $disabled ) {
-				$disabled = $post;
-			}
-		}
-		return [ 'active' => $active, 'disabled' => $disabled ];
 	}
 
 	/**
-	 * Footer screen: the site footer is designed in Elementor, and this
-	 * page is its one control point (create, edit, enable, disable).
-	 * The footer Custom CSS lives on the Custom CSS & AI Prompt page.
+	 * Footer screen: every footer design in one list, plus the
+	 * ready made footer templates (0.0.52). A footer is designed
+	 * in Elementor; exactly one can be live on the whole site.
+	 * Applying a template creates a new switched-off footer and
+	 * opens it in Elementor, so the live footer is never changed
+	 * until the owner presses "Make live". The footer Custom CSS
+	 * lives on the Custom CSS & AI Prompt page.
 	 */
 	public function render_footer_page() {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
-		$found   = self::find_footer_template();
-		$active  = $found['active'];
-		$any     = $active ? $active : $found['disabled'];
-		$edit_url = $any ? admin_url( 'post.php?post=' . $any->ID . '&action=elementor' ) : '';
+		$footers  = self::find_footer_templates();
+		$presets  = AuraHF_Footer_Presets::definitions();
+		$has_live = false;
+		foreach ( $footers as $footer ) {
+			if ( 'entire_site' === get_post_meta( $footer->ID, '_ahf_display_status', true ) ) {
+				$has_live = true;
+			}
+		}
 		?>
 		<div class="wrap ahf-headers-wrap">
 			<div class="ahf-headers-card">
@@ -168,32 +168,59 @@ class AuraHF_Header_Builder_Admin {
 					<img class="ahf-page-logo" src="<?php echo esc_url( AHF_URL . 'assets/images/aurahf-lockup.svg' ); ?>" alt="AuraHF">
 					<h1><?php esc_html_e( 'Footer', 'aura-hf' ); ?></h1>
 				</div>
-				<?php if ( $active ) : ?>
-					<p class="ahf-assign-hint"><?php esc_html_e( 'Your custom footer is live on the whole site.', 'aura-hf' ); ?></p>
-					<div class="ahf-header-row-item">
-						<div class="ahf-header-row-main">
-							<span class="ahf-header-name"><?php echo esc_html( $active->post_title ? $active->post_title : __( 'Site Footer', 'aura-hf' ) ); ?></span>
-							<span class="ahf-header-actions">
-								<a class="ahf-action-btn ahf-edit-btn" href="<?php echo esc_url( $edit_url ); ?>"><?php esc_html_e( 'Edit with Elementor', 'aura-hf' ); ?></a>
-								<button type="button" class="ahf-action-btn" id="ahf-footer-toggle" data-mode="disable" data-id="<?php echo esc_attr( $active->ID ); ?>"><?php esc_html_e( 'Disable footer', 'aura-hf' ); ?></button>
-							</span>
-						</div>
-					</div>
-				<?php elseif ( $any ) : ?>
-					<p class="ahf-assign-hint"><?php esc_html_e( 'A footer design exists but is switched off. Your theme footer is showing instead.', 'aura-hf' ); ?></p>
-					<div class="ahf-header-row-item">
-						<div class="ahf-header-row-main">
-							<span class="ahf-header-name"><?php echo esc_html( $any->post_title ? $any->post_title : __( 'Site Footer', 'aura-hf' ) ); ?></span>
-							<span class="ahf-header-actions">
-								<a class="ahf-action-btn ahf-edit-btn" href="<?php echo esc_url( $edit_url ); ?>"><?php esc_html_e( 'Edit with Elementor', 'aura-hf' ); ?></a>
-								<button type="button" class="ahf-action-btn" id="ahf-footer-toggle" data-mode="enable" data-id="<?php echo esc_attr( $any->ID ); ?>"><?php esc_html_e( 'Enable footer', 'aura-hf' ); ?></button>
-							</span>
-						</div>
-					</div>
+				<?php if ( $has_live ) : ?>
+					<p class="ahf-assign-hint"><?php esc_html_e( 'The footer marked Live is showing on the whole site. Other designs stay switched off until you make one live.', 'aura-hf' ); ?></p>
+				<?php elseif ( ! empty( $footers ) ) : ?>
+					<p class="ahf-assign-hint"><?php esc_html_e( 'Footer designs exist but none is live. Your theme footer is showing instead. Press Make live on the design you want.', 'aura-hf' ); ?></p>
 				<?php else : ?>
-					<p class="ahf-assign-hint"><?php esc_html_e( 'No custom footer yet. Your theme footer is showing. Create one and design it in Elementor: columns, menus, social icons, anything you need.', 'aura-hf' ); ?></p>
-					<button type="button" class="ahf-action-btn ahf-add-header-btn" id="ahf-footer-create"><?php esc_html_e( 'Create footer', 'aura-hf' ); ?></button>
+					<p class="ahf-assign-hint"><?php esc_html_e( 'No custom footer yet. Your theme footer is showing. Start from a ready made template below, or create a blank footer and design it in Elementor.', 'aura-hf' ); ?></p>
 				<?php endif; ?>
+
+				<h2 class="ahf-footer-presets-title" style="margin-top:18px;"><?php esc_html_e( 'Your footer designs', 'aura-hf' ); ?></h2>
+				<?php foreach ( $footers as $footer ) :
+					$is_live  = 'entire_site' === get_post_meta( $footer->ID, '_ahf_display_status', true );
+					$edit_url = admin_url( 'post.php?post=' . $footer->ID . '&action=elementor' );
+					?>
+					<div class="ahf-header-row-item">
+						<div class="ahf-header-row-main">
+							<span class="ahf-header-name">
+								<?php echo esc_html( $footer->post_title ? $footer->post_title : __( 'Site Footer', 'aura-hf' ) ); ?>
+								<?php if ( $is_live ) : ?>
+									<span class="ahf-footer-live-badge"><?php esc_html_e( 'Live', 'aura-hf' ); ?></span>
+								<?php else : ?>
+									<span class="ahf-footer-off-badge"><?php esc_html_e( 'Not live', 'aura-hf' ); ?></span>
+								<?php endif; ?>
+							</span>
+							<span class="ahf-header-actions">
+								<a class="ahf-action-btn ahf-edit-btn" href="<?php echo esc_url( $edit_url ); ?>"><?php esc_html_e( 'Edit with Elementor', 'aura-hf' ); ?></a>
+								<?php if ( $is_live ) : ?>
+									<button type="button" class="ahf-action-btn ahf-footer-toggle" data-mode="disable" data-id="<?php echo esc_attr( $footer->ID ); ?>"><?php esc_html_e( 'Disable footer', 'aura-hf' ); ?></button>
+								<?php else : ?>
+									<button type="button" class="ahf-action-btn ahf-footer-toggle" data-mode="enable" data-id="<?php echo esc_attr( $footer->ID ); ?>"><?php esc_html_e( 'Make live', 'aura-hf' ); ?></button>
+									<button type="button" class="ahf-action-btn ahf-danger-btn ahf-footer-toggle" data-mode="delete" data-id="<?php echo esc_attr( $footer->ID ); ?>"><?php esc_html_e( 'Delete', 'aura-hf' ); ?></button>
+								<?php endif; ?>
+							</span>
+						</div>
+					</div>
+				<?php endforeach; ?>
+
+				<p>
+					<button type="button" class="ahf-action-btn ahf-add-header-btn" id="ahf-footer-create"><?php esc_html_e( 'Create blank footer', 'aura-hf' ); ?></button>
+				</p>
+
+				<h2 class="ahf-footer-presets-title"><?php esc_html_e( 'Ready made footer templates', 'aura-hf' ); ?></h2>
+				<p class="ahf-assign-hint"><?php esc_html_e( 'Three easy steps: 1) pick a design, 2) customize it in Elementor (text, menus, logo, colors), 3) come back here and press Make live. Your live footer stays untouched until step 3. On mobile the menu and contact columns automatically fold into a tap-to-open accordion; on desktop and tablet everything stays open.', 'aura-hf' ); ?></p>
+				<div class="ahf-preset-grid ahf-footer-preset-grid">
+					<?php foreach ( $presets as $preset_key => $preset ) : ?>
+						<div class="ahf-preset-card">
+							<div class="ahf-preset-preview"><?php echo AuraHF_Footer_Presets::preview_svg( $preset_key ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static drawn preview, no user input. ?></div>
+							<strong><?php echo esc_html( $preset['name'] ); ?></strong>
+							<p><?php echo esc_html( $preset['desc'] ); ?></p>
+							<button type="button" class="ahf-action-btn ahf-edit-btn ahf-footer-preset-use" data-preset="<?php echo esc_attr( $preset_key ); ?>"><?php esc_html_e( 'Use this template', 'aura-hf' ); ?></button>
+						</div>
+					<?php endforeach; ?>
+				</div>
+
 				<p class="ahf-assign-hint" style="margin-top:14px;"><?php esc_html_e( 'Footer colors and spacing tweaks: use the Footer Custom CSS box on the Custom CSS & AI Prompt page.', 'aura-hf' ); ?></p>
 			</div>
 		</div>
@@ -206,30 +233,70 @@ class AuraHF_Header_Builder_Admin {
 		}
 		$mode = isset( $_POST['footer_mode'] ) ? sanitize_key( is_scalar( $_POST['footer_mode'] ) ? wp_unslash( $_POST['footer_mode'] ) : '' ) : '';
 
+		if ( 'create_from_preset' === $mode ) {
+			$preset_key = isset( $_POST['preset'] ) ? sanitize_key( is_scalar( $_POST['preset'] ) ? wp_unslash( $_POST['preset'] ) : '' ) : '';
+			$post_id    = AuraHF_Footer_Presets::create( $preset_key );
+			if ( is_wp_error( $post_id ) ) {
+				wp_send_json_error( [ 'message' => $post_id->get_error_message() ], 400 );
+			}
+			wp_send_json_success( [
+				'post_id'  => $post_id,
+				'edit_url' => admin_url( 'post.php?post=' . $post_id . '&action=elementor' ),
+			] );
+		}
+
 		if ( 'create' === $mode ) {
+			// A blank footer goes live straight away only when no
+			// footer is live yet, matching the old one-footer flow.
+			// With a live footer present it starts switched off.
+			$has_live = false;
+			$titles   = [];
+			foreach ( self::find_footer_templates() as $footer ) {
+				$titles[] = $footer->post_title;
+				if ( 'entire_site' === get_post_meta( $footer->ID, '_ahf_display_status', true ) ) {
+					$has_live = true;
+				}
+			}
+			$title  = __( 'Site Footer', 'aura-hf' );
+			$suffix = 2;
+			while ( in_array( $title, $titles, true ) ) {
+				$title = __( 'Site Footer', 'aura-hf' ) . ' ' . $suffix;
+				$suffix++;
+			}
 			$post_id = wp_insert_post( [
 				'post_type'   => 'ahf_template',
-				'post_title'  => __( 'Site Footer', 'aura-hf' ),
+				'post_title'  => $title,
 				'post_status' => 'publish',
 			] );
 			if ( is_wp_error( $post_id ) || ! $post_id ) {
 				wp_send_json_error( [ 'message' => __( 'Could not create the footer.', 'aura-hf' ) ], 500 );
 			}
 			update_post_meta( $post_id, '_ahf_template_type', 'footer' );
-			update_post_meta( $post_id, '_ahf_display_status', 'entire_site' );
+			update_post_meta( $post_id, '_ahf_display_status', $has_live ? 'disabled' : 'entire_site' );
 			wp_send_json_success( [ 'edit_url' => admin_url( 'post.php?post=' . $post_id . '&action=elementor' ) ] );
 		}
 
 		$post_id = isset( $_POST['post_id'] ) && is_scalar( $_POST['post_id'] ) ? absint( wp_unslash( $_POST['post_id'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified in verify_ajax_request above.
-		if ( ! $post_id || 'ahf_template' !== get_post_type( $post_id ) ) {
+		if ( ! $post_id || 'ahf_template' !== get_post_type( $post_id ) || 'footer' !== get_post_meta( $post_id, '_ahf_template_type', true ) ) {
 			wp_send_json_error( [ 'message' => __( 'Footer not found.', 'aura-hf' ) ], 404 );
 		}
 		if ( 'enable' === $mode ) {
-			update_post_meta( $post_id, '_ahf_display_status', 'entire_site' );
+			// Exactly one footer is live: switching this one on
+			// switches every other footer off.
+			foreach ( self::find_footer_templates() as $footer ) {
+				update_post_meta( $footer->ID, '_ahf_display_status', $footer->ID === $post_id ? 'entire_site' : 'disabled' );
+			}
 			wp_send_json_success( [] );
 		}
 		if ( 'disable' === $mode ) {
 			update_post_meta( $post_id, '_ahf_display_status', 'disabled' );
+			wp_send_json_success( [] );
+		}
+		if ( 'delete' === $mode ) {
+			if ( 'entire_site' === get_post_meta( $post_id, '_ahf_display_status', true ) ) {
+				wp_send_json_error( [ 'message' => __( 'Disable the live footer before deleting it.', 'aura-hf' ) ], 400 );
+			}
+			wp_delete_post( $post_id, true );
 			wp_send_json_success( [] );
 		}
 		wp_send_json_error( [ 'message' => __( 'Unknown action.', 'aura-hf' ) ], 400 );

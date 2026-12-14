@@ -1,0 +1,211 @@
+/**
+ * AuraHF ready made footer presets (0.0.52).
+ *
+ * The presets are native Elementor sections, columns and widgets;
+ * this sheet only styles the parts Elementor widgets cannot reach
+ * on their own: the WordPress menu widget links inside a preset,
+ * the bottom bar links, and the mobile-only accordion that the
+ * frontend script builds from ahf-footer-accordion columns.
+ * Colors come from CSS variables per preset, so custom CSS can
+ * retune a preset without touching Elementor:
+ *   --ahf-footer-link, --ahf-footer-link-hover,
+ *   --ahf-footer-border, --ahf-footer-toggle
+ */
+
+.ahf-site-footer .ahf-footer-preset {
+	--ahf-footer-link: #cbd5e1;
+	--ahf-footer-link-hover: #38bdf8;
+	--ahf-footer-border: #1e293b;
+	--ahf-footer-toggle: #ffffff;
+}
+
+.ahf-site-footer .ahf-footer-preset--three {
+	--ahf-footer-link: #bfdbfe;
+	--ahf-footer-link-hover: #38bdf8;
+	--ahf-footer-border: #1e40af;
+	--ahf-footer-toggle: #ffffff;
+}
+
+.ahf-site-footer .ahf-footer-preset--centered {
+	--ahf-footer-link: #334155;
+	--ahf-footer-link-hover: #2563eb;
+	--ahf-footer-border: #e2e8f0;
+	--ahf-footer-toggle: #0f172a;
+}
+
+/* WordPress menu widget inside a preset column: a clean link
+   list. Submenu items stay hidden, a footer column shows the
+   top level only. */
+.ahf-site-footer .ahf-footer-menu ul,
+.ahf-site-footer .ahf-footer-menu li {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.ahf-site-footer .ahf-footer-menu .menu > li {
+	margin-bottom: 10px;
+}
+
+.ahf-site-footer .ahf-footer-menu .menu > li:last-child {
+	margin-bottom: 0;
+}
+
+.ahf-site-footer .ahf-footer-menu .sub-menu {
+	display: none;
+}
+
+.ahf-site-footer .ahf-footer-menu a,
+.ahf-site-footer .ahf-footer-links a,
+.ahf-site-footer .ahf-footer-contact a,
+.ahf-site-footer .ahf-footer-bottom a {
+	color: var(--ahf-footer-link);
+	text-decoration: none;
+	transition: color 0.2s ease;
+}
+
+.ahf-site-footer .ahf-footer-menu a:hover,
+.ahf-site-footer .ahf-footer-menu a:focus-visible,
+.ahf-site-footer .ahf-footer-links a:hover,
+.ahf-site-footer .ahf-footer-links a:focus-visible,
+.ahf-site-footer .ahf-footer-contact a:hover,
+.ahf-site-footer .ahf-footer-contact a:focus-visible,
+.ahf-site-footer .ahf-footer-bottom a:hover,
+.ahf-site-footer .ahf-footer-bottom a:focus-visible {
+	color: var(--ahf-footer-link-hover);
+}
+
+/* Centered preset: the menu runs as one centered row. */
+.ahf-site-footer .ahf-footer-menu--inline .menu {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px 28px;
+}
+
+.ahf-site-footer .ahf-footer-menu--inline .menu > li {
+	margin-bottom: 0;
+}
+
+.ahf-site-footer .ahf-footer-links--inline .elementor-icon-list-items {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px 28px;
+}
+
+/* Accordion toggle: built by script on mobile only. The rule
+   below is a safety net so a toggle can never show on desktop
+   or tablet, where every column stays open. */
+.ahf-footer-accordion-toggle {
+	display: none;
+}
+
+@media (max-width: 767px) {
+	.ahf-site-footer .ahf-footer-accordion {
+		border-bottom: 1px solid var(--ahf-footer-border);
+		padding-top: 4px;
+		padding-bottom: 4px;
+	}
+
+	/* Elementor column gap padding would make each accordion row
+	   far taller than its heading; keep the rows compact. */
+	.ahf-site-footer .ahf-footer-preset .ahf-footer-accordion > .elementor-element-populated {
+		padding-top: 0;
+		padding-bottom: 0;
+	}
+
+	.ahf-site-footer .ahf-footer-accordion:first-of-type {
+		border-top: 1px solid var(--ahf-footer-border);
+	}
+
+	/* The script hides the original heading widget and puts this
+	   button in its place; the heading text lives on the button. */
+	.ahf-site-footer .ahf-footer-accordion-heading-hidden {
+		display: none !important;
+	}
+
+	.ahf-site-footer .ahf-footer-accordion-toggle {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		width: 100%;
+		margin: 0;
+		padding: 14px 2px;
+		/* Themes style plain buttons with a filled background on
+		   hover and focus; the accordion heading must stay plain. */
+		background: transparent !important;
+		border: 0;
+		box-shadow: none;
+		color: var(--ahf-footer-toggle);
+		font: inherit;
+		font-size: 17px;
+		font-weight: 700;
+		line-height: 1.3;
+		text-align: left;
+		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	.ahf-site-footer .ahf-footer-accordion--center .ahf-footer-accordion-toggle {
+		justify-content: center;
+		text-align: center;
+	}
+
+	.ahf-site-footer .ahf-footer-accordion-toggle:focus-visible {
+		outline: 2px solid var(--ahf-footer-link-hover);
+		outline-offset: 2px;
+		border-radius: 4px;
+	}
+
+	.ahf-site-footer .ahf-footer-accordion-chevron {
+		flex: 0 0 auto;
+		width: 9px;
+		height: 9px;
+		border-right: 2px solid currentColor;
+		border-bottom: 2px solid currentColor;
+		transform: rotate(45deg);
+		transition: transform 0.3s ease;
+	}
+
+	.ahf-site-footer .ahf-footer-accordion-toggle[aria-expanded="true"] .ahf-footer-accordion-chevron {
+		transform: rotate(225deg);
+	}
+
+	.ahf-site-footer .ahf-footer-accordion-panel {
+		overflow: hidden;
+		transition: height 0.35s ease;
+	}
+
+	.ahf-site-footer .ahf-footer-accordion-panel[hidden] {
+		display: none;
+	}
+
+	.ahf-site-footer .ahf-footer-accordion-panel-inner {
+		padding-bottom: 16px;
+	}
+
+	/* Inline menu folds back to a simple stacked list inside the
+	   open accordion. */
+	.ahf-site-footer .ahf-footer-menu--inline .menu {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0;
+	}
+
+	.ahf-site-footer .ahf-footer-menu--inline .menu > li {
+		margin-bottom: 10px;
+	}
+
+	.ahf-site-footer .ahf-footer-bottom-links .elementor-text-editor {
+		text-align: left;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ahf-site-footer .ahf-footer-accordion-panel,
+	.ahf-site-footer .ahf-footer-accordion-chevron {
+		transition: none;
+	}
+}

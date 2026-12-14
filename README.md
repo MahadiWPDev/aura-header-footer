@@ -8,7 +8,7 @@
 
 Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePress, and Kadence**) complete, update-safe header and footer customization without layout breakage.
 
-**Current version:** 0.0.51 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
+**Current version:** 0.0.52 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
 
 ## Why AuraHF Exists
 
@@ -43,7 +43,7 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 - **A Simple Four-Entry Menu:**
   - **Templates:** Four ready made header presets (Base, eCommerce, Double Menu, Minimal), each with a drawn preview of its layout. Picking one creates a brand new header from the preset and opens it in the builder; existing headers, the default header and assignments are never touched. Every preset already has its own desktop, tablet and mobile layout.
   - **Header:** The multiple headers manager described above.
-  - **Footer:** One card for the site footer: create it (it opens straight in the Elementor editor), edit it in Elementor, or switch it off.
+  - **Footer:** Every footer design in one list with a Live badge, plus three ready made footer templates (Four Column, Three Column, Centered Minimal). Using a template creates a new switched-off footer and opens it in Elementor, fully customizable (logo, text, menus, social icons, contact info, colors, copyright bar); the live footer never changes until you press Make live, and exactly one footer is live at a time. On mobile only, the menu and contact columns of a ready made template fold into a tap-to-open accordion; on desktop and tablet everything stays open.
   - **Custom CSS & AI Prompt:** The header and footer custom CSS editors and their AI prompt generators.
 - **Full Theme Header Takeover, One Header Only:**
   - While the plugin is active and a header is published, the theme's own header steps aside completely. Hello Elementor, Astra, GeneratePress and Kadence are replaced through their own header hooks, block themes have their header template part swapped out, and other classic themes have their header hidden while the AuraHF header takes the top of the page. Deactivate the plugin and the theme header returns.
@@ -87,10 +87,13 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 2. In your WordPress Admin Dashboard, navigate to **Plugins > Add New > Upload Plugin**.
 3. Upload the `.zip` file, click **Install Now**, and **Activate** the plugin.
 4. Open **AuraHF > Header** and click **Edit** on the Main Header to design your visual header in the builder.
-5. For the footer, open **AuraHF > Footer** and choose **Create footer**; it opens in the Elementor editor, ready to design.
+5. For the footer, open **AuraHF > Footer** and pick a ready made template (or **Create blank footer**); it opens in the Elementor editor, ready to customize. Press **Make live** on the Footer screen when the design is ready.
 6. Optional: open **AuraHF > Custom CSS & AI Prompt** to copy a ready made prompt describing your header or footer, and paste CSS from any AI assistant into the matching editor.
 
 ## Changelog
+
+### 0.0.52
+- Ready made footer templates. The Footer screen now lists every footer design with a Live / Not live badge and offers three ready made templates with drawn previews: **Four Column** (logo and about text with social icons, quick links menu, services menu, contact info with a call to action button, copyright bar), **Three Column** (logo and text on one side, two menu columns on the other, social icons and contact line), and **Centered Minimal** (light centered logo, text, social icons, one menu row and copyright). Each template is built from native Elementor sections, columns and widgets and uses the site's real menus and logo where they exist, so after applying one everything is customizable in Elementor: text, menus, logo, colors. Applying a template always creates a brand new switched-off footer and opens it in Elementor; the live footer is never changed until the owner presses **Make live**, exactly one footer is live at a time, and switched-off designs can be deleted. On mobile only (767px and below) the menu and contact columns of a ready made template automatically fold into a tap-to-open accordion with smooth animation and proper aria-expanded state; on desktop and tablet everything stays open and the headings are plain headings. The brand/logo column never accordions, and without JavaScript the columns simply stay open.
 
 ### 0.0.51
 - Sticky header design is now per device, the same way widget settings already work. Desktop, tablet and mobile each have their own sticky settings: enabled, background color, text color (Automatic keeps the device row text color), height (Same as header or a custom size), animation, animation speed, blur and shadow. Changing the sticky color or design on Mobile no longer changes Desktop or Tablet, and the other way around. In the builder, Settings > Sticky header edits the device selected in the device toggle and is labeled with that device, for example "Sticky header (Mobile)", with an option to also apply the same sticky settings to the other two devices when saving. Existing headers keep rendering exactly as before: the old shared sticky design becomes the starting design for all three devices until one device is edited. The transparent header still becomes solid and sticky on every device, keeping each device row background on scroll, and the sticky logo swap still works per device. The generic `--ahf-sticky-bg`, `--ahf-sticky-height` and `--ahf-sticky-duration` CSS variables now resolve to the device being viewed, and per-device variables (`--ahf-sticky-desktop-bg`, `--ahf-sticky-tablet-bg`, `--ahf-sticky-mobile-bg`, and matching height/duration/text variables) are available for custom CSS.

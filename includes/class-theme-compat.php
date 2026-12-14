@@ -20,6 +20,23 @@ class AuraHF_Theme_Compat {
 
 	public function __construct() {
 		add_action( 'wp', [ $this, 'setup_theme_hooks' ] );
+		add_action( 'wp_enqueue_scripts', [ $this, 'enqueue_footer_assets' ] );
+	}
+
+	/**
+	 * Ready made footer preset assets (0.0.52): menu link styling
+	 * and the mobile-only accordion. Loaded only while a custom
+	 * footer is live, or inside the Elementor preview so a preset
+	 * being edited shows its mobile accordion there too.
+	 */
+	public function enqueue_footer_assets() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only preview flag, no state change.
+		$is_preview = isset( $_GET['elementor-preview'] );
+		if ( $this->footer_id <= 0 && ! $is_preview ) {
+			return;
+		}
+		wp_enqueue_style( 'ahf-frontend-footer', AHF_URL . 'assets/css/frontend-footer.css', [], AHF_VERSION );
+		wp_enqueue_script( 'ahf-frontend-footer', AHF_URL . 'assets/js/frontend-footer.js', [], AHF_VERSION, true );
 	}
 
 	private function get_active_template_id( $type ) {
