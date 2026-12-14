@@ -28,6 +28,16 @@
 		// Defaults for settings added in 0.0.08, so layouts saved by
 		// older versions open cleanly.
 		state.general = Object.assign({ overlap: false, boxed: false, full_width: false, dropdowns_dark: false, mobile_menu_style: 'right' }, state.general || {});
+		// Per-device sticky design (0.0.51): each device carries its
+		// own sticky settings. A header saved before this version
+		// only has the shared state.sticky, which becomes the
+		// starting design for all three devices unchanged.
+		const STICKY_DEFAULTS = { enabled: false, bg_color: '#ffffff', text_color: '', blur: false, shadow: 'soft', height_mode: 'auto', height: 68, animation: 'slide', animation_speed: 'smooth' };
+		['desktop', 'tablet', 'mobile'].forEach(function (device) {
+			if (!state.devices[device]) state.devices[device] = { rows: {} };
+			state.devices[device].sticky = Object.assign({}, STICKY_DEFAULTS, state.sticky || {}, state.devices[device].sticky || {});
+		});
+		state.sticky = state.devices.desktop.sticky;
 		['desktop', 'tablet', 'mobile'].forEach(function (device) {
 			['top_bar', 'main_header', 'bottom_header'].forEach(function (rk) {
 				const row = state.devices[device].rows[rk];
@@ -47,6 +57,12 @@
 		// or Mobile selected can never touch the desktop layout.
 		function deviceRows() {
 			return state.devices[activeDevice].rows;
+		}
+
+		// The sticky settings of the device currently being edited.
+		// Editing them here can never change another device.
+		function deviceSticky() {
+			return state.devices[activeDevice].sticky;
 		}
 
 		// Unsaved-change tracking (0.0.32). The snapshot is the last
@@ -73,6 +89,7 @@
 			getState: function () {
 				const copy = JSON.parse(JSON.stringify(state));
 				copy.rows = copy.devices.desktop.rows;
+				copy.sticky = copy.devices.desktop.sticky;
 				return copy;
 			},
 			getDevice: function () { return activeDevice; },
@@ -861,9 +878,13 @@
 				+ segHtml('hs-mobile-menu-style', [['right', 'From Right'], ['left', 'From Left'], ['bottom', 'From Bottom'], ['dropdown', 'Slide Down'], ['popup', 'Popup']], g.mobile_menu_style || 'right')
 				+ '<span class="ahf-setting-desc">How the mobile burger menu opens: off-canvas from the right or left, a drawer sliding up from the bottom, a panel sliding down from under the header, or a popup panel below the header with the page still visible underneath.</span></div>'
 				+ '</div>';
-			const stickyAnim = state.sticky.animation || 'slide';
-			const sticky = '<div class="ahf-section-card">'
-				+ switchHtml('hs-sticky-enabled', state.sticky.enabled, 'Enable sticky header', 'The main header row sticks to the top while the page scrolls.')
+			const stickySettings = deviceSticky();
+			const stickyAnim = stickySettings.animation || 'slide';
+			const otherDevices = ['desktop', 'tablet', 'mobile'].filter(function (d) { return d !== activeDevice; })
+				.map(function (d) { return DEVICE_LABELS[d]; }).join(' and ');
+			const sticky = '<p class="ahf-form-hint"><strong>Sticky header (' + DEVICE_LABELS[activeDevice] + ').</strong> These settings apply to the ' + DEVICE_LABELS[activeDevice] + ' layout only, like the widget settings. Switch device above to design the sticky header for the other devices separately; changing it here never changes them.</p>'
+				+ '<div class="ahf-section-card">'
+				+ switchHtml('hs-sticky-enabled', stickySettings.enabled, 'Enable sticky header on ' + DEVICE_LABELS[activeDevice], 'The main header row sticks to the top while the page scrolls, on ' + DEVICE_LABELS[activeDevice] + ' only.')
 				+ '<div class="ahf-form-row"><label>Sticky animation</label><select id="hs-sticky-animation">'
 				+ '<option value="slide"' + (stickyAnim === 'slide' ? ' selected' : '') + '>Slide down</option>'
 				+ '<option value="smart"' + (stickyAnim === 'smart' ? ' selected' : '') + '>Hide on scroll down, show on scroll up</option>'
@@ -871,18 +892,25 @@
 				+ '<option value="fade"' + (stickyAnim === 'fade' ? ' selected' : '') + '>Fade in</option>'
 				+ '</select></div>'
 				+ '<div class="ahf-setting-block"><span class="ahf-setting-label">Animation Speed</span>'
-				+ segHtml('hs-sticky-speed', [['smooth', 'Smooth'], ['normal', 'Normal'], ['fast', 'Fast']], state.sticky.animation_speed || 'smooth')
+				+ segHtml('hs-sticky-speed', [['smooth', 'Smooth'], ['normal', 'Normal'], ['fast', 'Fast']], stickySettings.animation_speed || 'smooth')
 				+ '<span class="ahf-setting-desc">Smooth drops in slowly and gently. Normal is a little quicker, Fast is snappy.</span></div>'
 				+ '<p class="ahf-form-hint">How the header behaves when it becomes sticky. Slide down is the classic drop-in, the hide and show option keeps the header out of the way while reading, shrink keeps it visible and slims it down, fade in appears softly.</p>'
 				+ '<div class="ahf-setting-block"><span class="ahf-setting-label">Sticky Header Height</span>'
-				+ segHtml('hs-sticky-height-mode', [['auto', 'Same as header'], ['custom', 'Custom size']], state.sticky.height_mode === 'custom' ? 'custom' : 'auto')
+				+ segHtml('hs-sticky-height-mode', [['auto', 'Same as header'], ['custom', 'Custom size']], stickySettings.height_mode === 'custom' ? 'custom' : 'auto')
 				+ '<span class="ahf-setting-desc">Same as header keeps the sticky header exactly the same size as the normal header. Custom size lets you make the sticky header smaller or bigger with the height below. With the Shrink animation, it shrinks smoothly to the custom height.</span></div>'
-				+ '<div class="ahf-form-row"><label>Custom sticky height (px)</label><input type="number" id="hs-sticky-height" min="40" max="200" value="' + escHtml(state.sticky.height || 68) + '"></div>'
-				+ colorFieldHtml('hs-sticky-bg', 'Sticky background', state.sticky.bg_color || '#ffffff', false)
+				+ '<div class="ahf-form-row"><label>Custom sticky height (px)</label><input type="number" id="hs-sticky-height" min="40" max="200" value="' + escHtml(stickySettings.height || 68) + '"></div>'
+				+ colorFieldHtml('hs-sticky-bg', 'Sticky background (' + DEVICE_LABELS[activeDevice] + ')', stickySettings.bg_color || '#ffffff', false)
+				+ colorFieldHtml('hs-sticky-text', 'Sticky text color (' + DEVICE_LABELS[activeDevice] + ')', stickySettings.text_color || '', true)
+				+ '<p class="ahf-form-hint">Automatic text color keeps the ' + DEVICE_LABELS[activeDevice] + ' row text color when stuck. Pick a color only if the sticky text should differ on this device.</p>'
+				+ switchHtml('hs-sticky-blur', stickySettings.blur, 'Blur background', 'Frosted glass effect behind the sticky header on ' + DEVICE_LABELS[activeDevice] + '.')
+				+ '<div class="ahf-setting-block"><span class="ahf-setting-label">Sticky shadow</span>'
+				+ segHtml('hs-sticky-shadow', [['none', 'None'], ['soft', 'Soft'], ['medium', 'Medium'], ['strong', 'Strong']], stickySettings.shadow || 'soft')
+				+ '<span class="ahf-setting-desc">Shadow under the sticky header on ' + DEVICE_LABELS[activeDevice] + '.</span></div>'
+				+ switchHtml('hs-sticky-copy-others', false, 'Also apply to ' + otherDevices, 'Copy these sticky settings to the other two devices when you save. Leave off to keep each device separate.')
 				+ '</div>';
 			openSettingsModal('Configure Header settings', [
 				{ id: 'general', label: 'General', html: general },
-				{ id: 'sticky', label: 'Sticky header', html: sticky }
+				{ id: 'sticky', label: 'Sticky header (' + DEVICE_LABELS[activeDevice] + ')', html: sticky }
 			], function (m) {
 				function v(id) { const n = m.querySelector('#' + id); return n ? n.value : ''; }
 				function c(id) { const n = m.querySelector('#' + id); return n ? n.checked : false; }
@@ -893,12 +921,24 @@
 				state.general.transparent_header = c('hs-transparent');
 				state.general.transparent_text_color = v('hs-transparent-text') || '#ffffff';
 				state.general.mobile_menu_style = v('hs-mobile-menu-style') || 'right';
-				state.sticky.enabled = c('hs-sticky-enabled');
-				state.sticky.animation = v('hs-sticky-animation') || 'slide';
-				state.sticky.animation_speed = v('hs-sticky-speed') || 'smooth';
-				state.sticky.height_mode = v('hs-sticky-height-mode') === 'custom' ? 'custom' : 'auto';
-				state.sticky.height = Math.max(40, Math.min(200, Number(v('hs-sticky-height')) || 68));
-				state.sticky.bg_color = v('hs-sticky-bg');
+				const editedSticky = deviceSticky();
+				editedSticky.enabled = c('hs-sticky-enabled');
+				editedSticky.animation = v('hs-sticky-animation') || 'slide';
+				editedSticky.animation_speed = v('hs-sticky-speed') || 'smooth';
+				editedSticky.height_mode = v('hs-sticky-height-mode') === 'custom' ? 'custom' : 'auto';
+				editedSticky.height = Math.max(40, Math.min(200, Number(v('hs-sticky-height')) || 68));
+				editedSticky.bg_color = v('hs-sticky-bg');
+				editedSticky.text_color = v('hs-sticky-text');
+				editedSticky.blur = c('hs-sticky-blur');
+				editedSticky.shadow = v('hs-sticky-shadow') || 'soft';
+				if (c('hs-sticky-copy-others')) {
+					['desktop', 'tablet', 'mobile'].forEach(function (device) {
+						if (device !== activeDevice) {
+							state.devices[device].sticky = JSON.parse(JSON.stringify(editedSticky));
+						}
+					});
+				}
+				state.sticky = state.devices.desktop.sticky;
 			});
 		}
 

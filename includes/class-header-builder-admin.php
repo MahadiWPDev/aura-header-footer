@@ -398,12 +398,15 @@ class AuraHF_Header_Builder_Admin {
 		$config = [
 			'mode'   => 'visual',
 			'sticky' => [
-				'enabled'   => true,
-				'bg_color'  => '#ffffff',
-				'blur'      => true,
-				'height_mode' => 'auto',
-				'height'    => 68,
-				'animation' => 'slide',
+				'enabled'         => true,
+				'bg_color'        => '#ffffff',
+				'text_color'      => '',
+				'blur'            => true,
+				'shadow'          => 'soft',
+				'height_mode'     => 'auto',
+				'height'          => 68,
+				'animation'       => 'slide',
+				'animation_speed' => 'smooth',
 			],
 			'general' => [
 				'overlap'        => false,
@@ -555,6 +558,9 @@ class AuraHF_Header_Builder_Admin {
 		// tablet and mobile start from it exactly the way a migrated
 		// header does. From then on each device is edited separately.
 		$config['devices'] = self::build_devices_from_rows( $config['rows'] );
+		foreach ( self::device_keys() as $device ) {
+			$config['devices'][ $device ]['sticky'] = $config['sticky'];
+		}
 		return $config;
 	}
 
@@ -677,8 +683,17 @@ class AuraHF_Header_Builder_Admin {
 					if ( empty( $config['devices'][ $device ]['rows'] ) || ! is_array( $config['devices'][ $device ]['rows'] ) ) {
 						$config['devices'][ $device ] = [ 'rows' => $fallback ];
 					}
+					// Per-device sticky design (0.0.51): a device
+					// saved before this version has no sticky array
+					// of its own, so it inherits the old shared
+					// sticky settings and renders exactly as before
+					// until the owner edits that device.
+					if ( empty( $config['devices'][ $device ]['sticky'] ) || ! is_array( $config['devices'][ $device ]['sticky'] ) ) {
+						$config['devices'][ $device ]['sticky'] = is_array( $config['sticky'] ?? null ) ? $config['sticky'] : [];
+					}
 				}
-				$config['rows'] = $config['devices']['desktop']['rows'];
+				$config['rows']   = $config['devices']['desktop']['rows'];
+				$config['sticky'] = $config['devices']['desktop']['sticky'];
 				return $config;
 			}
 		}
@@ -723,7 +738,11 @@ class AuraHF_Header_Builder_Admin {
 
 		// Step 2: the single layout expands into three device layouts.
 		$config['devices'] = self::build_devices_from_rows( $config['rows'] );
+		foreach ( self::device_keys() as $device ) {
+			$config['devices'][ $device ]['sticky'] = is_array( $config['sticky'] ?? null ) ? $config['sticky'] : [];
+		}
 		$config['rows']    = $config['devices']['desktop']['rows'];
+		$config['sticky']  = $config['devices']['desktop']['sticky'];
 
 		return $config;
 	}

@@ -8,7 +8,7 @@
 
 Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePress, and Kadence**) complete, update-safe header and footer customization without layout breakage.
 
-**Current version:** 0.0.50 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
+**Current version:** 0.0.51 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
 
 ## Why AuraHF Exists
 
@@ -91,6 +91,9 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 6. Optional: open **AuraHF > Custom CSS & AI Prompt** to copy a ready made prompt describing your header or footer, and paste CSS from any AI assistant into the matching editor.
 
 ## Changelog
+
+### 0.0.51
+- Sticky header design is now per device, the same way widget settings already work. Desktop, tablet and mobile each have their own sticky settings: enabled, background color, text color (Automatic keeps the device row text color), height (Same as header or a custom size), animation, animation speed, blur and shadow. Changing the sticky color or design on Mobile no longer changes Desktop or Tablet, and the other way around. In the builder, Settings > Sticky header edits the device selected in the device toggle and is labeled with that device, for example "Sticky header (Mobile)", with an option to also apply the same sticky settings to the other two devices when saving. Existing headers keep rendering exactly as before: the old shared sticky design becomes the starting design for all three devices until one device is edited. The transparent header still becomes solid and sticky on every device, keeping each device row background on scroll, and the sticky logo swap still works per device. The generic `--ahf-sticky-bg`, `--ahf-sticky-height` and `--ahf-sticky-duration` CSS variables now resolve to the device being viewed, and per-device variables (`--ahf-sticky-desktop-bg`, `--ahf-sticky-tablet-bg`, `--ahf-sticky-mobile-bg`, and matching height/duration/text variables) are available for custom CSS.
 
 ### 0.0.50
 - Menu panels are hover-driven and can no longer get stuck or overlap. Clicking a submenu item inside a mega menu used to leave keyboard focus inside the panel, so :focus-within kept it open after the mouse moved away, and hovering the next menu opened its panel on top; a caret click also pinned the panel open with a class nothing cleared. Now, on hover devices, a dropdown or mega panel stays open only while the cursor is inside the item or its panel (with a short close delay for diagonal movement), moving to the next item closes the previous one immediately, a caret click toggles the panel closed until the cursor leaves instead of pinning it, Escape closes, and nested press-to-expand items reset when the panel closes. Keyboard focus still opens panels and keeps them while tabbing; touch devices keep tap-to-open with only one panel open at a time and tap-elsewhere to close. The categories dropdown follows the same leave-to-close rule, and the mobile drawer is unchanged.

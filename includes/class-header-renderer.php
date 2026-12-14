@@ -103,12 +103,37 @@ class AuraHF_Header_Renderer {
 		} else {
 			$config = AuraHF_Header_Builder_Admin::migrate_config( $config );
 		}
-		$sticky       = $config['sticky'] ?? [];
-		$sticky_anim  = in_array( $sticky['animation'] ?? '', [ 'slide', 'smart', 'shrink', 'fade' ], true ) ? $sticky['animation'] : 'slide';
-		$sticky_height_mode = in_array( $sticky['height_mode'] ?? '', [ 'auto', 'custom' ], true ) ? $sticky['height_mode'] : 'auto';
 		$transparent_header = ! empty( $config['general']['transparent_header'] );
-		$sticky_class = ( ! empty( $sticky['enabled'] ) || $transparent_header ) ? ' ahf-is-sticky-enabled ahf-sticky-anim-' . $sticky_anim . ' ahf-sticky-height-' . $sticky_height_mode : '';
-		$blur_class   = ! empty( $sticky['blur'] ) ? ' ahf-sticky-blur' : '';
+
+		// Per-device sticky design (0.0.51): each device carries its
+		// own sticky settings, so changing the mobile sticky color
+		// can never change desktop or tablet. A device without its
+		// own sticky array inherits the old shared settings. The
+		// transparent header still forces the solid sticky state on
+		// every device, as before.
+		$sticky_by_device = [];
+		$sticky_class     = '';
+		$any_sticky       = false;
+		foreach ( AuraHF_Header_Builder_Admin::device_keys() as $device ) {
+			$device_sticky = AuraHF_Security::sanitize_sticky_settings(
+				$config['devices'][ $device ]['sticky'] ?? null,
+				is_array( $config['sticky'] ?? null ) ? $config['sticky'] : []
+			);
+			$sticky_by_device[ $device ] = $device_sticky;
+			$device_on = ! empty( $device_sticky['enabled'] ) || $transparent_header;
+			if ( $device_on ) {
+				$any_sticky = true;
+			}
+			$sticky_class .= ' ahf-sticky-' . $device . '-' . ( $device_on ? 'enabled' : 'disabled' )
+				. ' ahf-sticky-anim-' . $device . '-' . $device_sticky['animation']
+				. ' ahf-sticky-height-' . $device . '-' . $device_sticky['height_mode']
+				. ' ahf-sticky-shadow-' . $device . '-' . $device_sticky['shadow']
+				. ( ! empty( $device_sticky['blur'] ) ? ' ahf-sticky-blur-' . $device : '' );
+		}
+		if ( $any_sticky ) {
+			$sticky_class = ' ahf-is-sticky-enabled' . $sticky_class;
+		}
+		$blur_class = '';
 
 		$general       = $config['general'] ?? [];
 		$general_class = '';
@@ -133,14 +158,21 @@ class AuraHF_Header_Renderer {
 		}
 
 		$sticky_durations = [ 'smooth' => '0.55s', 'normal' => '0.38s', 'fast' => '0.22s' ];
-		$sticky_speed     = in_array( $sticky['animation_speed'] ?? '', [ 'smooth', 'normal', 'fast' ], true )
-			? $sticky['animation_speed']
-			: 'smooth';
-		$sticky_vars = sprintf(
-			'--ahf-sticky-bg:%s;--ahf-sticky-height:%dpx;--ahf-sticky-duration:%s;--ahf-transparent-text:%s;',
-			esc_attr( AuraHF_Security::sanitize_color_value( $sticky['bg_color'] ?? '#ffffff', '#ffffff' ) ),
-			absint( $sticky['height'] ?? 68 ),
-			$sticky_durations[ $sticky_speed ],
+		$sticky_vars      = '';
+		foreach ( $sticky_by_device as $device => $device_sticky ) {
+			$sticky_vars .= sprintf(
+				'--ahf-sticky-%1$s-bg:%2$s;--ahf-sticky-%1$s-height:%3$dpx;--ahf-sticky-%1$s-duration:%4$s;',
+				$device,
+				esc_attr( $device_sticky['bg_color'] ),
+				absint( $device_sticky['height'] ),
+				$sticky_durations[ $device_sticky['animation_speed'] ]
+			);
+			if ( '' !== $device_sticky['text_color'] ) {
+				$sticky_vars .= sprintf( '--ahf-sticky-%s-text:%s;', $device, esc_attr( $device_sticky['text_color'] ) );
+			}
+		}
+		$sticky_vars .= sprintf(
+			'--ahf-transparent-text:%s;',
 			esc_attr( AuraHF_Security::sanitize_color_value( $general['transparent_text_color'] ?? '#ffffff', '#ffffff' ) )
 		);
 		?>
@@ -158,9 +190,15 @@ class AuraHF_Header_Renderer {
 			];
 
 			foreach ( AuraHF_Header_Builder_Admin::device_keys() as $device ) {
-				$device_rows = $config['devices'][ $device ]['rows'] ?? [];
+				$device_rows   = $config['devices'][ $device ]['rows'] ?? [];
+				$device_sticky = $sticky_by_device[ $device ];
+				$variant_class = ( ! empty( $device_sticky['enabled'] ) || $transparent_header ) ? ' ahf-sticky-on' : ' ahf-sticky-off';
+				$variant_class .= ' ahf-sticky-height-' . $device_sticky['height_mode'];
+				if ( ! empty( $device_sticky['blur'] ) ) {
+					$variant_class .= ' ahf-sticky-blur';
+				}
 				?>
-				<div class="ahf-device-variant ahf-device-<?php echo esc_attr( $device ); ?>">
+				<div class="ahf-device-variant ahf-device-<?php echo esc_attr( $device ); ?><?php echo esc_attr( $variant_class ); ?>">
 				<?php
 				foreach ( $row_definitions as $row_key => $row_css_class ) {
 					$row = $device_rows[ $row_key ] ?? null;

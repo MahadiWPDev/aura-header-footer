@@ -5,13 +5,108 @@
 	z-index: 999;
 }
 
-.ahf-site-header.ahf-is-sticky-enabled.is-stuck {
-	position: fixed;
-	top: 0;
-	left: 0;
-	right: 0;
-	z-index: 9990;
-	box-shadow: 0 8px 28px rgba(15, 23, 42, 0.09);
+/* Per-device sticky design (0.0.51): desktop, tablet and mobile
+   each carry their own sticky settings. The generic variables
+   below resolve to the current device, so existing custom CSS
+   using --ahf-sticky-bg / --ahf-sticky-height /
+   --ahf-sticky-duration keeps working and now follows the device
+   being viewed. Fixed positioning, animation and shadow are
+   gated per breakpoint; row design is scoped to the device
+   variant, which only ever shows at its own breakpoint. */
+.ahf-site-header {
+	--ahf-sticky-bg: var(--ahf-sticky-desktop-bg, #ffffff);
+	--ahf-sticky-height: var(--ahf-sticky-desktop-height, 68px);
+	--ahf-sticky-duration: var(--ahf-sticky-desktop-duration, 0.55s);
+}
+@media (min-width: 768px) and (max-width: 1024px) {
+	.ahf-site-header {
+		--ahf-sticky-bg: var(--ahf-sticky-tablet-bg, #ffffff);
+		--ahf-sticky-height: var(--ahf-sticky-tablet-height, 68px);
+		--ahf-sticky-duration: var(--ahf-sticky-tablet-duration, 0.55s);
+	}
+}
+@media (max-width: 767px) {
+	.ahf-site-header {
+		--ahf-sticky-bg: var(--ahf-sticky-mobile-bg, #ffffff);
+		--ahf-sticky-height: var(--ahf-sticky-mobile-height, 68px);
+		--ahf-sticky-duration: var(--ahf-sticky-mobile-duration, 0.55s);
+	}
+}
+
+@media (min-width: 1025px) {
+	.ahf-site-header.ahf-sticky-desktop-enabled.is-stuck {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		z-index: 9990;
+	}
+	.ahf-site-header.ahf-sticky-shadow-desktop-none.is-stuck { box-shadow: none; }
+	.ahf-site-header.ahf-sticky-shadow-desktop-soft.is-stuck { box-shadow: 0 8px 28px rgba(15, 23, 42, 0.09); }
+	.ahf-site-header.ahf-sticky-shadow-desktop-medium.is-stuck { box-shadow: 0 10px 34px rgba(15, 23, 42, 0.16); }
+	.ahf-site-header.ahf-sticky-shadow-desktop-strong.is-stuck { box-shadow: 0 14px 44px rgba(15, 23, 42, 0.26); }
+	.ahf-site-header.ahf-sticky-anim-desktop-slide.is-stuck {
+		animation: ahfSlideDown var(--ahf-sticky-desktop-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	.ahf-site-header.ahf-sticky-anim-desktop-fade.is-stuck {
+		animation: ahfFadeIn var(--ahf-sticky-desktop-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	.ahf-site-header.ahf-sticky-anim-desktop-smart.is-stuck {
+		transition: transform var(--ahf-sticky-desktop-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	.ahf-site-header.ahf-sticky-anim-desktop-smart.is-stuck.is-hidden {
+		transform: translateY(-100%);
+	}
+}
+@media (min-width: 768px) and (max-width: 1024px) {
+	.ahf-site-header.ahf-sticky-tablet-enabled.is-stuck {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		z-index: 9990;
+	}
+	.ahf-site-header.ahf-sticky-shadow-tablet-none.is-stuck { box-shadow: none; }
+	.ahf-site-header.ahf-sticky-shadow-tablet-soft.is-stuck { box-shadow: 0 8px 28px rgba(15, 23, 42, 0.09); }
+	.ahf-site-header.ahf-sticky-shadow-tablet-medium.is-stuck { box-shadow: 0 10px 34px rgba(15, 23, 42, 0.16); }
+	.ahf-site-header.ahf-sticky-shadow-tablet-strong.is-stuck { box-shadow: 0 14px 44px rgba(15, 23, 42, 0.26); }
+	.ahf-site-header.ahf-sticky-anim-tablet-slide.is-stuck {
+		animation: ahfSlideDown var(--ahf-sticky-tablet-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	.ahf-site-header.ahf-sticky-anim-tablet-fade.is-stuck {
+		animation: ahfFadeIn var(--ahf-sticky-tablet-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	.ahf-site-header.ahf-sticky-anim-tablet-smart.is-stuck {
+		transition: transform var(--ahf-sticky-tablet-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	.ahf-site-header.ahf-sticky-anim-tablet-smart.is-stuck.is-hidden {
+		transform: translateY(-100%);
+	}
+}
+@media (max-width: 767px) {
+	.ahf-site-header.ahf-sticky-mobile-enabled.is-stuck {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		z-index: 9990;
+	}
+	.ahf-site-header.ahf-sticky-shadow-mobile-none.is-stuck { box-shadow: none; }
+	.ahf-site-header.ahf-sticky-shadow-mobile-soft.is-stuck { box-shadow: 0 8px 28px rgba(15, 23, 42, 0.09); }
+	.ahf-site-header.ahf-sticky-shadow-mobile-medium.is-stuck { box-shadow: 0 10px 34px rgba(15, 23, 42, 0.16); }
+	.ahf-site-header.ahf-sticky-shadow-mobile-strong.is-stuck { box-shadow: 0 14px 44px rgba(15, 23, 42, 0.26); }
+	.ahf-site-header.ahf-sticky-anim-mobile-slide.is-stuck {
+		animation: ahfSlideDown var(--ahf-sticky-mobile-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	.ahf-site-header.ahf-sticky-anim-mobile-fade.is-stuck {
+		animation: ahfFadeIn var(--ahf-sticky-mobile-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	.ahf-site-header.ahf-sticky-anim-mobile-smart.is-stuck {
+		transition: transform var(--ahf-sticky-mobile-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	.ahf-site-header.ahf-sticky-anim-mobile-smart.is-stuck.is-hidden {
+		transform: translateY(-100%);
+	}
 }
 
 /* Logged in, the sticky header must sit exactly below the WP admin
@@ -34,49 +129,50 @@ body.admin-bar .ahf-site-header.ahf-is-sticky-enabled.is-stuck {
 	}
 }
 
-/* Sticky animation choices (Settings > Sticky header > Sticky animation). */
-/* Duration is the owner's Animation Speed choice (0.0.37); the
-   default Smooth timing is slower and gentler than the old drop-in. */
-.ahf-site-header.ahf-sticky-anim-slide.is-stuck {
-	animation: ahfSlideDown var(--ahf-sticky-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.ahf-site-header.ahf-sticky-anim-fade.is-stuck {
-	animation: ahfFadeIn var(--ahf-sticky-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
-}
-
 .ahf-site-header.ahf-is-sticky-enabled .ahf-main-header {
-	transition: height var(--ahf-sticky-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1), min-height var(--ahf-sticky-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1), background-color var(--ahf-sticky-duration, 0.55s) ease;
+	transition: height var(--ahf-sticky-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1), min-height var(--ahf-sticky-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1), background-color var(--ahf-sticky-duration, 0.55s) ease, color var(--ahf-sticky-duration, 0.55s) ease;
 }
 
-.ahf-site-header.ahf-sticky-anim-smart.is-stuck {
-	transition: transform var(--ahf-sticky-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.ahf-site-header.ahf-sticky-anim-smart.is-stuck.is-hidden {
-	transform: translateY(-100%);
-}
-
-.ahf-site-header.ahf-is-sticky-enabled.is-stuck .ahf-top-bar,
-.ahf-site-header.ahf-is-sticky-enabled.is-stuck .ahf-bottom-header {
+.ahf-site-header.is-stuck .ahf-device-variant.ahf-sticky-on .ahf-top-bar,
+.ahf-site-header.is-stuck .ahf-device-variant.ahf-sticky-on .ahf-bottom-header {
 	display: none;
 }
 
-.ahf-site-header.ahf-is-sticky-enabled.is-stuck .ahf-main-header {
-	background-color: var(--ahf-sticky-bg, #ffffff);
+/* Sticky row design per device variant. Text color only applies
+   when the owner picked one for that device; Automatic keeps the
+   device row text color. */
+.ahf-site-header.is-stuck .ahf-device-desktop.ahf-sticky-on .ahf-main-header {
+	background-color: var(--ahf-sticky-desktop-bg, #ffffff);
+	color: var(--ahf-sticky-desktop-text, var(--ahf-row-text, #0f172a));
+}
+.ahf-site-header.is-stuck .ahf-device-tablet.ahf-sticky-on .ahf-main-header {
+	background-color: var(--ahf-sticky-tablet-bg, #ffffff);
+	color: var(--ahf-sticky-tablet-text, var(--ahf-row-text, #0f172a));
+}
+.ahf-site-header.is-stuck .ahf-device-mobile.ahf-sticky-on .ahf-main-header {
+	background-color: var(--ahf-sticky-mobile-bg, #ffffff);
+	color: var(--ahf-sticky-mobile-text, var(--ahf-row-text, #0f172a));
 }
 
-/* Sticky size (0.0.39): Same as header (auto, the default) applies no
-   height override at all, so the sticky main row keeps the exact
-   height it has in the normal header for that device. Custom size
-   sets the sticky main row to the owner's chosen pixel height,
-   smaller or bigger. */
-.ahf-site-header.ahf-is-sticky-enabled.ahf-sticky-height-custom.is-stuck .ahf-main-header {
-	height: var(--ahf-sticky-height, 68px);
-	min-height: var(--ahf-sticky-height, 68px);
+/* Sticky size (0.0.39, per device since 0.0.51): Same as header
+   (auto, the default) applies no height override at all, so the
+   sticky main row keeps the exact height it has in the normal
+   header for that device. Custom size sets the sticky main row
+   to that device's chosen pixel height, smaller or bigger. */
+.ahf-site-header.is-stuck .ahf-device-desktop.ahf-sticky-on.ahf-sticky-height-custom .ahf-main-header {
+	height: var(--ahf-sticky-desktop-height, 68px);
+	min-height: var(--ahf-sticky-desktop-height, 68px);
+}
+.ahf-site-header.is-stuck .ahf-device-tablet.ahf-sticky-on.ahf-sticky-height-custom .ahf-main-header {
+	height: var(--ahf-sticky-tablet-height, 68px);
+	min-height: var(--ahf-sticky-tablet-height, 68px);
+}
+.ahf-site-header.is-stuck .ahf-device-mobile.ahf-sticky-on.ahf-sticky-height-custom .ahf-main-header {
+	height: var(--ahf-sticky-mobile-height, 68px);
+	min-height: var(--ahf-sticky-mobile-height, 68px);
 }
 
-.ahf-site-header.ahf-is-sticky-enabled.ahf-sticky-blur.is-stuck .ahf-main-header {
+.ahf-site-header.is-stuck .ahf-device-variant.ahf-sticky-on.ahf-sticky-blur .ahf-main-header {
 	backdrop-filter: blur(12px);
 	-webkit-backdrop-filter: blur(12px);
 }
@@ -129,8 +225,11 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 		top: 0;
 	}
 }
-.ahf-transparent-header.is-stuck .ahf-main-header {
+.ahf-transparent-header.is-stuck .ahf-device-variant.ahf-sticky-on .ahf-main-header {
+	/* Solid on scroll keeps the device row background (each device
+	   row already has its own color), as before 0.0.51. */
 	background-color: var(--ahf-row-bg, #ffffff);
+	color: var(--ahf-row-text, #0f172a);
 }
 @media (prefers-reduced-motion: reduce) {
 	.ahf-transparent-header .ahf-header-row {
@@ -2056,11 +2155,11 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 .ahf-brand-logo .ahf-logo-img-transparent {
 	display: none;
 }
-.ahf-site-header.is-stuck .ahf-brand-logo .ahf-logo-img-sticky {
+.ahf-site-header.is-stuck .ahf-device-variant.ahf-sticky-on .ahf-brand-logo .ahf-logo-img-sticky {
 	display: block;
 }
-.ahf-site-header.is-stuck .ahf-brand-logo .ahf-logo-img-main.ahf-has-sticky-logo,
-.ahf-site-header.is-stuck .ahf-brand-logo .ahf-logo-img-transparent {
+.ahf-site-header.is-stuck .ahf-device-variant.ahf-sticky-on .ahf-brand-logo .ahf-logo-img-main.ahf-has-sticky-logo,
+.ahf-site-header.is-stuck .ahf-device-variant.ahf-sticky-on .ahf-brand-logo .ahf-logo-img-transparent {
 	display: none;
 }
 .ahf-transparent-header:not(.is-stuck) .ahf-brand-logo .ahf-logo-img-transparent {

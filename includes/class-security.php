@@ -108,6 +108,63 @@ class AuraHF_Security {
 		return trim( $css );
 	}
 
+
+	/**
+	 * Sanitize one device's sticky header settings (0.0.51).
+	 * $fallback carries the old shared sticky settings, so a device
+	 * without its own sticky array (every header saved before
+	 * 0.0.51) starts from exactly the shared design it rendered
+	 * with, and only diverges when the owner edits that device.
+	 *
+	 * @param mixed $in       Raw sticky settings for one device.
+	 * @param array $fallback Shared sticky settings to inherit.
+	 * @return array
+	 */
+	public static function sanitize_sticky_settings( $in, $fallback = [] ) {
+		$defaults = [
+			'enabled'         => false,
+			'bg_color'        => '#ffffff',
+			'text_color'      => '',
+			'blur'            => false,
+			'shadow'          => 'soft',
+			'height_mode'     => 'auto',
+			'height'          => 68,
+			'animation'       => 'slide',
+			'animation_speed' => 'smooth',
+		];
+		$merged = $defaults;
+		foreach ( [ $fallback, $in ] as $source ) {
+			if ( ! is_array( $source ) ) {
+				continue;
+			}
+			foreach ( $source as $key => $value ) {
+				if ( array_key_exists( $key, $defaults ) && is_scalar( $value ) ) {
+					$merged[ $key ] = $value;
+				}
+			}
+		}
+		return [
+			'enabled'         => ! empty( $merged['enabled'] ),
+			'bg_color'        => self::sanitize_color_value( $merged['bg_color'], '#ffffff' ),
+			// Empty text color is Automatic: the sticky row keeps
+			// the device row text color, as before 0.0.51.
+			'text_color'      => self::sanitize_color_value( $merged['text_color'], '' ),
+			'blur'            => ! empty( $merged['blur'] ),
+			'shadow'          => in_array( $merged['shadow'], [ 'none', 'soft', 'medium', 'strong' ], true ) ? $merged['shadow'] : 'soft',
+			// Sticky size (0.0.39): auto keeps the sticky main row
+			// exactly the same height as the normal header for the
+			// device being viewed. Older configs have no mode and
+			// their stored height was a forced 68px default, so
+			// they migrate to auto; the value is kept for Custom.
+			'height_mode'     => in_array( $merged['height_mode'], [ 'auto', 'custom' ], true ) ? $merged['height_mode'] : 'auto',
+			'height'          => max( 40, min( 200, absint( $merged['height'] ) ) ),
+			'animation'       => in_array( $merged['animation'], [ 'slide', 'smart', 'shrink', 'fade' ], true ) ? $merged['animation'] : 'slide',
+			// Sticky animation speed (0.0.37). Smooth is the slower,
+			// gentler default existing headers get automatically.
+			'animation_speed' => in_array( $merged['animation_speed'], [ 'smooth', 'normal', 'fast' ], true ) ? $merged['animation_speed'] : 'smooth',
+		];
+	}
+
 	/**
 	 * Sanitize the entire visual Header Builder configuration array.
 	 *
@@ -139,30 +196,11 @@ class AuraHF_Security {
 			}
 		}
 
+		$shared_sticky = self::sanitize_sticky_settings( $raw_config['sticky'] );
+
 		$clean = [
 			'mode'   => in_array( $raw_config['mode'] ?? '', [ 'visual', 'elementor' ], true ) ? $raw_config['mode'] : 'visual',
-			'sticky' => [
-				'enabled'   => ! empty( $raw_config['sticky']['enabled'] ),
-				'bg_color'  => self::sanitize_color_value( $raw_config['sticky']['bg_color'] ?? '#ffffff', '#ffffff' ),
-				'blur'      => ! empty( $raw_config['sticky']['blur'] ),
-				// Sticky size (0.0.39): auto keeps the sticky main row
-				// exactly the same height as the normal header for the
-				// device being viewed. Older configs have no mode and
-				// their stored height was a forced 68px default, so
-				// they migrate to auto; the value is kept for Custom.
-				'height_mode' => in_array( $raw_config['sticky']['height_mode'] ?? '', [ 'auto', 'custom' ], true )
-					? $raw_config['sticky']['height_mode']
-					: 'auto',
-				'height'    => max( 40, min( 200, absint( $raw_config['sticky']['height'] ?? 68 ) ) ),
-				'animation' => in_array( $raw_config['sticky']['animation'] ?? '', [ 'slide', 'smart', 'shrink', 'fade' ], true )
-					? $raw_config['sticky']['animation']
-					: 'slide',
-				// Sticky animation speed (0.0.37). Smooth is the slower,
-				// gentler default existing headers get automatically.
-				'animation_speed' => in_array( $raw_config['sticky']['animation_speed'] ?? '', [ 'smooth', 'normal', 'fast' ], true )
-					? $raw_config['sticky']['animation_speed']
-					: 'smooth',
-			],
+			'sticky' => $shared_sticky,
 			'general' => [
 				'overlap'        => ! empty( $raw_config['general']['overlap'] ),
 				'boxed'          => ! empty( $raw_config['general']['boxed'] ),
@@ -199,11 +237,20 @@ class AuraHF_Security {
 					$desktop_in  = is_array( $raw_config['devices']['desktop'] ?? null ) ? $raw_config['devices']['desktop'] : [];
 					$device_rows = $desktop_in['rows'] ?? [];
 				}
-				$clean['devices'][ $device ] = [ 'rows' => self::sanitize_rows( $device_rows, $defaults_rows ) ];
+				$clean['devices'][ $device ] = [
+					'rows'   => self::sanitize_rows( $device_rows, $defaults_rows ),
+					// Per-device sticky design (0.0.51); a device
+					// without its own sticky settings inherits the
+					// old shared design unchanged.
+					'sticky' => self::sanitize_sticky_settings( $device_in['sticky'] ?? null, $shared_sticky ),
+				];
 			}
 		} else {
 			$single_rows       = self::sanitize_rows( is_array( $raw_config['rows'] ?? null ) ? $raw_config['rows'] : [], $defaults_rows );
 			$clean['devices']  = AuraHF_Header_Builder_Admin::build_devices_from_rows( $single_rows );
+			foreach ( AuraHF_Header_Builder_Admin::device_keys() as $device ) {
+				$clean['devices'][ $device ]['sticky'] = $shared_sticky;
+			}
 		}
 
 		// The top level rows mirror the desktop layout for exports

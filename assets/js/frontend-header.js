@@ -69,11 +69,24 @@
 		if (siteHeader && !siteHeader.dataset.ahfStickyBound) {
 			siteHeader.dataset.ahfStickyBound = '1';
 			const triggerOffset = siteHeader.classList.contains('ahf-transparent-header') ? 24 : 90;
-			const smart = siteHeader.classList.contains('ahf-sticky-anim-smart');
+			// Per-device sticky (0.0.51): enabled and the smart
+			// animation are decided by the device being viewed, so
+			// a mobile-only sticky design never sticks on desktop.
+			function currentDevice() {
+				if (window.innerWidth >= 1025) return 'desktop';
+				if (window.innerWidth >= 768) return 'tablet';
+				return 'mobile';
+			}
 			let lastY = window.scrollY;
-			window.addEventListener('scroll', function () {
+			function onScroll() {
+				const device = currentDevice();
+				const enabled = siteHeader.classList.contains('ahf-sticky-' + device + '-enabled');
+				const smart = siteHeader.classList.contains('ahf-sticky-anim-' + device + '-smart');
 				const y = window.scrollY;
-				if (y > triggerOffset) {
+				if (!enabled) {
+					siteHeader.classList.remove('is-stuck');
+					siteHeader.classList.remove('is-hidden');
+				} else if (y > triggerOffset) {
 					siteHeader.classList.add('is-stuck');
 					if (smart) {
 						// Hide while scrolling down to give the content room,
@@ -89,7 +102,10 @@
 					siteHeader.classList.remove('is-hidden');
 				}
 				lastY = y;
-			}, { passive: true });
+			}
+			window.addEventListener('scroll', onScroll, { passive: true });
+			window.addEventListener('resize', onScroll, { passive: true });
+			onScroll();
 		}
 
 		// 2. Categories Dropdown Toggle. Hover devices: the panel

@@ -74,7 +74,7 @@ class AuraHF_AI_Prompt {
 
 		$lines   = [];
 		$lines[] = '- Builder mode: ' . ( $config['mode'] ?? 'visual' );
-		$lines[] = '- Sticky main header: ' . ( ! empty( $config['sticky']['enabled'] ) ? 'enabled' : 'disabled' );
+		$lines[] = '- Sticky main header is designed per device (desktop, tablet and mobile each have their own sticky settings under devices.{device}.sticky; the top level sticky key mirrors desktop). Per-device sticky lines follow with each device layout.';
 
 		$device_names = [
 			'desktop' => 'Desktop (1025px and above)',
@@ -83,6 +83,20 @@ class AuraHF_AI_Prompt {
 		];
 		foreach ( $device_names as $device => $device_label ) {
 			$lines[] = '- Device layout: ' . $device_label . ' (wrapper class .ahf-device-' . $device . ')';
+			$device_sticky = AuraHF_Security::sanitize_sticky_settings(
+				$config['devices'][ $device ]['sticky'] ?? null,
+				is_array( $config['sticky'] ?? null ) ? $config['sticky'] : []
+			);
+			$lines[] = '  - Sticky on this device: ' . ( ! empty( $device_sticky['enabled'] ) ? 'enabled' : 'disabled' )
+				. ', background ' . $device_sticky['bg_color']
+				. ', text ' . ( '' !== $device_sticky['text_color'] ? $device_sticky['text_color'] : 'Automatic (row text color)' )
+				. ', animation ' . $device_sticky['animation'] . ' (' . $device_sticky['animation_speed'] . ')'
+				. ', height ' . ( 'custom' === $device_sticky['height_mode'] ? $device_sticky['height'] . 'px custom' : 'same as header' )
+				. ', blur ' . ( ! empty( $device_sticky['blur'] ) ? 'on' : 'off' )
+				. ', shadow ' . $device_sticky['shadow']
+				. '. CSS variables: --ahf-sticky-' . $device . '-bg, --ahf-sticky-' . $device . '-height, --ahf-sticky-' . $device . '-duration'
+				. ( '' !== $device_sticky['text_color'] ? ', --ahf-sticky-' . $device . '-text' : '' )
+				. '; the generic --ahf-sticky-bg/-height/-duration variables resolve to the current device.';
 			foreach ( $row_names as $row_key => $row_label ) {
 				$row = $config['devices'][ $device ]['rows'][ $row_key ] ?? null;
 				if ( empty( $row ) || empty( $row['enabled'] ) ) {
