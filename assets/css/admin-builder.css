@@ -914,7 +914,7 @@
 }
 
 /* ===== 0.0.05: square icon-box tiles with drag and drop =====
-   Element boxes are small square tiles like the WoodMart builder:
+   Element boxes are small square tiles in the builder:
    no pills, no move arrows. Drag a tile beside another one to
    reorder, even across zones. The settings gear sits inside the
    tile; clicking the tile opens the settings popup. */
@@ -2058,7 +2058,7 @@
 }
 
 /* ===== 0.0.34: frontend editor, full screen =====
-   Edit on frontend takes over the whole display like WoodMart:
+   Edit on frontend takes over the whole display full screen:
    the WordPress dashboard sidebar and admin bar step aside, the
    real page shows at its exact size with the header in place,
    and the regular builder slides in as a bottom off-canvas

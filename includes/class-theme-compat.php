@@ -35,7 +35,7 @@ class TopsyTap_Theme_Compat {
 	public function enqueue_footer_assets() {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only preview flag, no state change.
 		$is_preview = isset( $_GET['elementor-preview'] );
-		if ( $this->footer_id <= 0 && ! $is_preview ) {
+		if ( ! class_exists( '\\Elementor\\Plugin' ) || ( $this->footer_id <= 0 && ! $is_preview ) ) {
 			return;
 		}
 		wp_enqueue_style( 'topsytap-frontend-footer', TOPSYTAP_URL . 'assets/css/frontend-footer.css', [], TOPSYTAP_VERSION );
@@ -49,7 +49,7 @@ class TopsyTap_Theme_Compat {
 			'posts_per_page' => 1,
 			'fields'         => 'ids',
 			'no_found_rows'  => true,
-			'meta_query'     => [
+			'meta_query'     => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- single published template lookup, posts_per_page 1.
 				'relation' => 'AND',
 				[
 					'key'   => '_topsytap_template_type',

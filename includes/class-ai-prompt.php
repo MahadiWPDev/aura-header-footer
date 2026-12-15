@@ -194,7 +194,7 @@ class TopsyTap_AI_Prompt {
 			'posts_per_page' => 1,
 			'fields'         => 'ids',
 			'no_found_rows'  => true,
-			'meta_query'     => [
+			'meta_query'     => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- single published template lookup, posts_per_page 1.
 				'relation' => 'AND',
 				[
 					'key'   => '_topsytap_template_type',

@@ -1,7 +1,6 @@
 <?php
 /**
  * Plugin Name:       TopsyTap
- * Plugin URI:        https://github.com/MahadiWPDev/aura-header-footer
  * Description:       Visual header, footer, mega menu and layout builder. Ready-made designs, separate desktop, tablet and mobile layouts, and one click to go live, no coding needed.
  * Version:           1.0.1
  * Author:            MD. HASAN MAHADI
@@ -148,7 +147,7 @@ final class TopsyTap_Plugin {
 		];
 		foreach ( $meta_map as $old_meta => $new_meta ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-time migration rename.
-			$wpdb->update( $wpdb->postmeta, [ 'meta_key' => $new_meta ], [ 'meta_key' => $old_meta ] ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+			$wpdb->update( $wpdb->postmeta, [ 'meta_key' => $new_meta ], [ 'meta_key' => $old_meta ] ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- one-time migration rename.
 		}
 
 		$cpt_support = get_option( 'elementor_cpt_support', [] );

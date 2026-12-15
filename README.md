@@ -16,12 +16,6 @@ Most free WordPress themes lock the header down to a logo, a menu and not much e
 
 TopsyTap is under active development. New versions land step by step, each one tested on a real WordPress install before it is published here. The full history of what changed in every version is in the changelog below.
 
-## Inspired by WoodMart
-
-The builder experience in TopsyTap, three rows with left, center and right zones and small element chips that you arrange inside them, was **inspired by the header builder of the WoodMart theme by xtemos**, which set the standard for how friendly a header builder can feel.
-
-TopsyTap is an independent project. It is not affiliated with or endorsed by xtemos or WoodMart, it contains no WoodMart code, and every line was written from scratch for WordPress and Elementor. The inspiration is the design and the workflow only, and it is credited here with respect.
-
 ## Key Features
 
 - **Visual Header Builder Dashboard:**
@@ -163,7 +157,7 @@ TopsyTap is an independent project. It is not affiliated with or endorsed by xte
 - Element chips stay square and icon-only, slightly smaller at 44px (40px on the mobile canvas). The same compact rows apply in the frontend editor drawer, which reuses the builder. Frontend header rendering is unchanged; this is builder UI only.
 
 ### 0.0.34
-- Frontend editor is now full screen, WoodMart style: clicking "Edit on frontend" takes over the whole display. The WordPress dashboard sidebar and admin bar disappear for that moment, the page and header show at their exact full size (desktop is no longer scaled down), and the builder slides in as a bottom off-canvas drawer.
+- Frontend editor is now full screen, clicking "Edit on frontend" takes over the whole display. The WordPress dashboard sidebar and admin bar disappear for that moment, the page and header show at their exact full size (desktop is no longer scaled down), and the builder slides in as a bottom off-canvas drawer.
 - The drawer collapses to a slim bar to reveal the full page and expands back up when you want to edit. Tablet and mobile previews keep their true 900 and 390 pixel widths, centered.
 - A clear Back button in the top bar returns to the TopsyTap builder and the WordPress dashboard. Leaving with unsaved changes still asks before discarding them, and Save still publishes to the whole website for all visitors. Live preview, preview page picker and the no-leak guarantee for unsaved work are unchanged.
 
@@ -288,7 +282,7 @@ TopsyTap is an independent project. It is not affiliated with or endorsed by xte
 - The row checkbox and the row settings gear moved out of the title line onto the top corners of each row: checkbox on the top-left corner, gear on the top-right corner, on all three rows.
 
 ### 0.0.05
-- Element boxes are now small square tiles in the WoodMart builder style, no longer pill shaped, and the move arrow buttons are gone.
+- Element boxes are now small square tiles as small square tiles, no longer pill shaped, and the move arrow buttons are gone.
 - Elements are rearranged by drag and drop: drag a tile beside another one to reorder it, within its zone or into a different zone or row. A blue edge shows where the tile will land.
 - The settings gear now sits inside the tile, and clicking the tile still opens the settings popup with all colors and effects.
 

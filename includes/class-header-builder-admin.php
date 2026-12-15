@@ -152,6 +152,7 @@ class TopsyTap_Header_Builder_Admin {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
+		$elementor_active = class_exists( '\\Elementor\\Plugin' );
 		$footers  = self::find_footer_templates();
 		$presets  = TopsyTap_Footer_Presets::definitions();
 		$has_live = false;
@@ -167,6 +168,9 @@ class TopsyTap_Header_Builder_Admin {
 					<img class="topsytap-page-logo" src="<?php echo esc_url( TOPSYTAP_URL . 'assets/images/topsytap-lockup.svg' ); ?>" alt="TopsyTap">
 					<h1><?php esc_html_e( 'Footer', 'topsytap' ); ?></h1>
 				</div>
+				<?php if ( ! $elementor_active ) : ?>
+					<div class="notice notice-warning inline"><p><?php esc_html_e( 'Elementor is not active. Footer designs are built with Elementor, so creating, editing and making a footer live are paused until Elementor is activated. Your theme footer keeps showing meanwhile.', 'topsytap' ); ?></p></div>
+				<?php endif; ?>
 				<?php if ( $has_live ) : ?>
 					<p class="topsytap-assign-hint"><?php esc_html_e( 'The footer marked Live is showing on the whole site. Other designs stay switched off until you make one live.', 'topsytap' ); ?></p>
 				<?php elseif ( ! empty( $footers ) ) : ?>
@@ -195,7 +199,7 @@ class TopsyTap_Header_Builder_Admin {
 								<?php if ( $is_live ) : ?>
 									<button type="button" class="topsytap-action-btn topsytap-footer-toggle" data-mode="disable" data-id="<?php echo esc_attr( $footer->ID ); ?>"><?php esc_html_e( 'Disable footer', 'topsytap' ); ?></button>
 								<?php else : ?>
-									<button type="button" class="topsytap-action-btn topsytap-footer-toggle" data-mode="enable" data-id="<?php echo esc_attr( $footer->ID ); ?>"><?php esc_html_e( 'Make live', 'topsytap' ); ?></button>
+									<button type="button" class="topsytap-action-btn topsytap-footer-toggle" data-mode="enable" <?php disabled( ! $elementor_active ); ?> data-id="<?php echo esc_attr( $footer->ID ); ?>"><?php esc_html_e( 'Make live', 'topsytap' ); ?></button>
 									<button type="button" class="topsytap-action-btn topsytap-danger-btn topsytap-footer-toggle" data-mode="delete" data-id="<?php echo esc_attr( $footer->ID ); ?>"><?php esc_html_e( 'Delete', 'topsytap' ); ?></button>
 								<?php endif; ?>
 							</span>
@@ -204,7 +208,7 @@ class TopsyTap_Header_Builder_Admin {
 				<?php endforeach; ?>
 
 				<p>
-					<button type="button" class="topsytap-action-btn topsytap-add-header-btn" id="topsytap-footer-create"><?php esc_html_e( 'Create blank footer', 'topsytap' ); ?></button>
+					<button type="button" class="topsytap-action-btn topsytap-add-header-btn" id="topsytap-footer-create" <?php disabled( ! $elementor_active ); ?>><?php esc_html_e( 'Create blank footer', 'topsytap' ); ?></button>
 				</p>
 
 				<h2 class="topsytap-footer-presets-title"><?php esc_html_e( 'Ready made footer templates', 'topsytap' ); ?></h2>
@@ -215,7 +219,7 @@ class TopsyTap_Header_Builder_Admin {
 							<div class="topsytap-preset-preview"><?php echo TopsyTap_Footer_Presets::preview_svg( $preset_key ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static drawn preview, no user input. ?></div>
 							<strong><?php echo esc_html( $preset['name'] ); ?></strong>
 							<p><?php echo esc_html( $preset['desc'] ); ?></p>
-							<button type="button" class="topsytap-action-btn topsytap-edit-btn topsytap-footer-preset-use" data-preset="<?php echo esc_attr( $preset_key ); ?>"><?php esc_html_e( 'Use this template', 'topsytap' ); ?></button>
+							<button type="button" class="topsytap-action-btn topsytap-edit-btn topsytap-footer-preset-use" <?php disabled( ! $elementor_active ); ?> data-preset="<?php echo esc_attr( $preset_key ); ?>"><?php esc_html_e( 'Use this template', 'topsytap' ); ?></button>
 						</div>
 					<?php endforeach; ?>
 				</div>
@@ -230,10 +234,14 @@ class TopsyTap_Header_Builder_Admin {
 		if ( ! TopsyTap_Security::verify_ajax_request( 'topsytap_save_builder_nonce', 'nonce', 'manage_options' ) ) {
 			wp_send_json_error( [ 'message' => __( 'Security verification failed.', 'topsytap' ) ], 403 );
 		}
-		$mode = isset( $_POST['footer_mode'] ) ? sanitize_key( is_scalar( $_POST['footer_mode'] ) ? wp_unslash( $_POST['footer_mode'] ) : '' ) : '';
+		$mode = isset( $_POST['footer_mode'] ) ? sanitize_key( is_scalar( $_POST['footer_mode'] ) ? wp_unslash( $_POST['footer_mode'] ) : '' ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce and capability verified above in this handler.
+
+		if ( in_array( $mode, [ 'create', 'create_from_preset', 'enable' ], true ) && ! class_exists( '\\Elementor\\Plugin' ) ) {
+			wp_send_json_error( [ 'message' => __( 'Elementor is not active. Activate Elementor to create or make a footer live.', 'topsytap' ) ], 400 );
+		}
 
 		if ( 'create_from_preset' === $mode ) {
-			$preset_key = isset( $_POST['preset'] ) ? sanitize_key( is_scalar( $_POST['preset'] ) ? wp_unslash( $_POST['preset'] ) : '' ) : '';
+			$preset_key = isset( $_POST['preset'] ) ? sanitize_key( is_scalar( $_POST['preset'] ) ? wp_unslash( $_POST['preset'] ) : '' ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce and capability verified above in this handler.
 			$post_id    = TopsyTap_Footer_Presets::create( $preset_key );
 			if ( is_wp_error( $post_id ) ) {
 				wp_send_json_error( [ 'message' => $post_id->get_error_message() ], 400 );
@@ -991,7 +999,7 @@ class TopsyTap_Header_Builder_Admin {
 	 * @return array Decoded config, or sends a JSON error and exits.
 	 */
 	private function decode_config_payload() {
-		$raw_json = isset( $_POST['config'] ) ? wp_unslash( $_POST['config'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$raw_json = isset( $_POST['config'] ) ? wp_unslash( $_POST['config'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified in handler; JSON payload size-capped and sanitized after decoding.
 		if ( ! is_string( $raw_json ) || strlen( $raw_json ) > 524288 ) {
 			wp_send_json_error( [ 'message' => __( 'Configuration payload too large.', 'topsytap' ) ], 413 );
 		}
@@ -1031,11 +1039,11 @@ class TopsyTap_Header_Builder_Admin {
 		$clean_config = TopsyTap_Security::sanitize_builder_config( $decoded );
 
 		$registry  = self::get_registry();
-		$header_id = isset( $_POST['header_id'] ) ? sanitize_key( is_scalar( $_POST['header_id'] ) ? wp_unslash( $_POST['header_id'] ) : '' ) : $registry['default_id'];
+		$header_id = isset( $_POST['header_id'] ) ? sanitize_key( is_scalar( $_POST['header_id'] ) ? wp_unslash( $_POST['header_id'] ) : '' ) : $registry['default_id']; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce and capability verified above in this handler.
 		if ( ! self::header_exists( $header_id ) ) {
 			$header_id = $registry['default_id'];
 		}
-		$header_name = isset( $_POST['header_name'] ) ? substr( sanitize_text_field( is_scalar( $_POST['header_name'] ) ? wp_unslash( $_POST['header_name'] ) : '' ), 0, 100 ) : null;
+		$header_name = isset( $_POST['header_name'] ) ? substr( sanitize_text_field( is_scalar( $_POST['header_name'] ) ? wp_unslash( $_POST['header_name'] ) : '' ), 0, 100 ) : null; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce and capability verified above in this handler.
 
 		self::save_header_config( $header_id, $clean_config, $header_name );
 
@@ -1054,17 +1062,17 @@ class TopsyTap_Header_Builder_Admin {
 			wp_send_json_error( [ 'message' => __( 'Security verification failed.', 'topsytap' ) ], 403 );
 		}
 
-		$action    = isset( $_POST['header_action'] ) ? sanitize_key( is_scalar( $_POST['header_action'] ) ? wp_unslash( $_POST['header_action'] ) : '' ) : '';
-		$header_id = isset( $_POST['header_id'] ) ? sanitize_key( is_scalar( $_POST['header_id'] ) ? wp_unslash( $_POST['header_id'] ) : '' ) : '';
+		$action    = isset( $_POST['header_action'] ) ? sanitize_key( is_scalar( $_POST['header_action'] ) ? wp_unslash( $_POST['header_action'] ) : '' ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce and capability verified above in this handler.
+		$header_id = isset( $_POST['header_id'] ) ? sanitize_key( is_scalar( $_POST['header_id'] ) ? wp_unslash( $_POST['header_id'] ) : '' ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce and capability verified above in this handler.
 		$registry  = self::get_registry();
 
 		if ( 'create' === $action || 'create_from_preset' === $action ) {
 			$new_id = 'h' . substr( md5( uniqid( '', true ) ), 0, 8 );
-			$name   = isset( $_POST['header_name'] ) ? substr( sanitize_text_field( is_scalar( $_POST['header_name'] ) ? wp_unslash( $_POST['header_name'] ) : '' ), 0, 100 ) : '';
+			$name   = isset( $_POST['header_name'] ) ? substr( sanitize_text_field( is_scalar( $_POST['header_name'] ) ? wp_unslash( $_POST['header_name'] ) : '' ), 0, 100 ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce and capability verified above in this handler.
 			if ( 'create_from_preset' === $action ) {
 				// A preset always becomes a new header. The default
 				// header and assignments are left exactly as they are.
-				$preset_key = isset( $_POST['preset'] ) ? sanitize_key( is_scalar( $_POST['preset'] ) ? wp_unslash( $_POST['preset'] ) : '' ) : '';
+				$preset_key = isset( $_POST['preset'] ) ? sanitize_key( is_scalar( $_POST['preset'] ) ? wp_unslash( $_POST['preset'] ) : '' ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce and capability verified above in this handler.
 				$config     = TopsyTap_Header_Presets::config( $preset_key );
 				if ( null === $config ) {
 					wp_send_json_error( [ 'message' => __( 'Template not found.', 'topsytap' ) ], 404 );
@@ -1078,7 +1086,7 @@ class TopsyTap_Header_Builder_Admin {
 				if ( '' === $name ) {
 					$name = __( 'New Header', 'topsytap' );
 				}
-				$source = isset( $_POST['source_id'] ) ? sanitize_key( is_scalar( $_POST['source_id'] ) ? wp_unslash( $_POST['source_id'] ) : '' ) : '';
+				$source = isset( $_POST['source_id'] ) ? sanitize_key( is_scalar( $_POST['source_id'] ) ? wp_unslash( $_POST['source_id'] ) : '' ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce and capability verified above in this handler.
 				$config = ( $source && self::header_exists( $source ) ) ? self::get_header_config( $source ) : self::get_default_config();
 			}
 			// Keep header names unique so the manager list stays
@@ -1149,8 +1157,8 @@ class TopsyTap_Header_Builder_Admin {
 		}
 
 		if ( 'save_assignments' === $action ) {
-			$items_in = isset( $_POST['items'] ) && is_string( $_POST['items'] ) ? json_decode( wp_unslash( $_POST['items'] ), true ) : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-			$types_in = isset( $_POST['types'] ) && is_string( $_POST['types'] ) ? json_decode( wp_unslash( $_POST['types'] ), true ) : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			$items_in = isset( $_POST['items'] ) && is_string( $_POST['items'] ) ? json_decode( wp_unslash( $_POST['items'] ), true ) : []; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified in handler; JSON payload size-capped and sanitized after decoding.
+			$types_in = isset( $_POST['types'] ) && is_string( $_POST['types'] ) ? json_decode( wp_unslash( $_POST['types'] ), true ) : []; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified in handler; JSON payload size-capped and sanitized after decoding.
 			$assignments = get_option( 'topsytap_header_assignments', [ 'items' => [], 'types' => [] ] );
 			foreach ( (array) ( $assignments['items'] ?? [] ) as $object_id => $assigned ) {
 				if ( $assigned === $header_id ) {
@@ -1372,7 +1380,7 @@ class TopsyTap_Header_Builder_Admin {
 	 */
 	public function frontend_editor_body_class( $classes ) {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		if ( $screen && false !== strpos( (string) $screen->id, 'topsytap-frontend-editor' ) ) {
+		if ( $screen && in_array( (string) $screen->id, [ 'admin_page_topsytap-frontend-editor', 'topsytap_page_topsytap-frontend-editor' ], true ) ) {
 			$classes .= ' topsytap-fe-fullscreen';
 		}
 		return $classes;

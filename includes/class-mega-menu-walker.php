@@ -402,7 +402,7 @@ class TopsyTap_Nav_Walker extends Walker_Nav_Menu {
 			}
 		}
 
-		$title   = apply_filters( 'the_title', $item->title, $item->ID );
+		$title   = apply_filters( 'the_title', $item->title, $item->ID ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core WordPress filter, same as Walker_Nav_Menu.
 		$output .= '<div class="topsytap-link-row">';
 		$output .= '<a' . $attributes . '>' . $this->link_inner( $item, $title, (int) $depth ) . '</a>';
 

@@ -134,15 +134,15 @@ class TopsyTap_CPT_Manager {
 			return;
 		}
 
-		if ( isset( $_POST['topsytap_template_type'] ) ) {
-			$type = sanitize_key( wp_unslash( $_POST['topsytap_template_type'] ) );
+		if ( isset( $_POST['topsytap_template_type'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce and capability verified above in this handler.
+			$type = sanitize_key( wp_unslash( $_POST['topsytap_template_type'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce and capability verified above in this handler.
 			if ( in_array( $type, [ 'header', 'footer' ], true ) ) {
 				update_post_meta( $post_id, '_topsytap_template_type', $type );
 			}
 		}
 
-		if ( isset( $_POST['topsytap_display_status'] ) ) {
-			$status = sanitize_key( wp_unslash( $_POST['topsytap_display_status'] ) );
+		if ( isset( $_POST['topsytap_display_status'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce and capability verified above in this handler.
+			$status = sanitize_key( wp_unslash( $_POST['topsytap_display_status'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce and capability verified above in this handler.
 			if ( in_array( $status, [ 'entire_site', 'disabled' ], true ) ) {
 				update_post_meta( $post_id, '_topsytap_display_status', $status );
 			}
