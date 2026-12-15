@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-final class AuraHF_Social_Networks {
+final class TopsyTap_Social_Networks {
 
 	const MAX_SHOWN = 4;
 

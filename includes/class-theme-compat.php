@@ -5,22 +5,25 @@
  * suppression fallback for every other classic theme, so the site only
  * ever shows one header.
  *
- * @package AuraHF
+ * @package TopsyTap
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class AuraHF_Theme_Compat {
+class TopsyTap_Theme_Compat {
 
 	private $header_mode = 'visual';
 	private $header_id   = 0;
 	private $footer_id   = 0;
+	private $has_custom_header = false;
+	private $has_custom_footer = false;
 
 	public function __construct() {
 		add_action( 'wp', [ $this, 'setup_theme_hooks' ] );
 		add_action( 'wp_enqueue_scripts', [ $this, 'enqueue_footer_assets' ] );
+		add_action( 'wp_enqueue_scripts', [ $this, 'enqueue_suppression_css' ], 20 );
 	}
 
 	/**
@@ -35,13 +38,13 @@ class AuraHF_Theme_Compat {
 		if ( $this->footer_id <= 0 && ! $is_preview ) {
 			return;
 		}
-		wp_enqueue_style( 'ahf-frontend-footer', AHF_URL . 'assets/css/frontend-footer.css', [], AHF_VERSION );
-		wp_enqueue_script( 'ahf-frontend-footer', AHF_URL . 'assets/js/frontend-footer.js', [], AHF_VERSION, true );
+		wp_enqueue_style( 'topsytap-frontend-footer', TOPSYTAP_URL . 'assets/css/frontend-footer.css', [], TOPSYTAP_VERSION );
+		wp_enqueue_script( 'topsytap-frontend-footer', TOPSYTAP_URL . 'assets/js/frontend-footer.js', [], TOPSYTAP_VERSION, true );
 	}
 
 	private function get_active_template_id( $type ) {
 		$query = new WP_Query( [
-			'post_type'      => 'ahf_template',
+			'post_type'      => 'topsytap_template',
 			'post_status'    => 'publish',
 			'posts_per_page' => 1,
 			'fields'         => 'ids',
@@ -49,11 +52,11 @@ class AuraHF_Theme_Compat {
 			'meta_query'     => [
 				'relation' => 'AND',
 				[
-					'key'   => '_ahf_template_type',
+					'key'   => '_topsytap_template_type',
 					'value' => $type,
 				],
 				[
-					'key'   => '_ahf_display_status',
+					'key'   => '_topsytap_display_status',
 					'value' => 'entire_site',
 				],
 			],
@@ -67,7 +70,7 @@ class AuraHF_Theme_Compat {
 			return;
 		}
 
-		$config            = AuraHF_Header_Builder_Admin::get_config();
+		$config            = TopsyTap_Header_Builder_Admin::get_config();
 		// 0.0.10: the header always comes from the visual builder. The
 		// Elementor canvas header mode was removed with the templates UI.
 		$this->header_mode = 'visual';
@@ -75,19 +78,17 @@ class AuraHF_Theme_Compat {
 		$this->footer_id   = $this->get_active_template_id( 'footer' );
 
 		$has_custom_header = ( 'visual' === $this->header_mode ) || ( $this->header_id > 0 );
-		$has_custom_footer = ( $this->footer_id > 0 );
+		$has_custom_footer = ( $this->footer_id > 0 ) && class_exists( '\Elementor\Plugin' );
+		$this->has_custom_header = $has_custom_header;
+		$this->has_custom_footer = $has_custom_footer;
 
 		// An existing header built with Elementor Theme Builder (or the
 		// Header Footer Elementor plugin) is printed independently of the
 		// theme's own header hooks, so the per-theme takeover below cannot
 		// remove it. Suppress those wrappers on every theme while the
-		// AuraHF header is active, or the site shows two headers at once.
-		// The same applies to an Elementor-built footer once an AuraHF
+		// TopsyTap header is active, or the site shows two headers at once.
+		// The same applies to an Elementor-built footer once an TopsyTap
 		// footer is active.
-		if ( $has_custom_header || $has_custom_footer ) {
-			add_action( 'wp_head', [ $this, 'suppress_theme_header_css' ], 999 );
-		}
-
 		// Parent theme slug (automatically supports child themes)
 		$theme = get_template();
 
@@ -126,7 +127,13 @@ class AuraHF_Theme_Compat {
 				break;
 
 			case 'hello-elementor':
-				if ( $has_custom_header || $has_custom_footer ) {
+				// Hello Elementor has one combined header/footer
+				// switch. Only use it when TopsyTap replaces BOTH;
+				// otherwise the theme part TopsyTap does not replace
+				// must stay (fresh activation has no TopsyTap footer,
+				// so the theme footer must not disappear). The single
+				// replaced part is hidden by suppression CSS instead.
+				if ( $has_custom_header && $has_custom_footer ) {
 					add_filter( 'hello_elementor_header_footer', '__return_false' );
 				}
 				if ( $has_custom_header ) {
@@ -138,45 +145,57 @@ class AuraHF_Theme_Compat {
 				break;
 
 			default:
-				// Every other theme: the AuraHF header takes over completely,
+				// Every other theme: the TopsyTap header takes over completely,
 				// so the site never shows two headers at once.
 				if ( $has_custom_header ) {
 					if ( function_exists( 'wp_is_block_theme' ) && wp_is_block_theme() ) {
 						// Block themes build the header from a template part:
-						// swap that part for the AuraHF header.
+						// swap that part for the TopsyTap header.
 						add_filter( 'render_block', [ $this, 'replace_block_header_part' ], 10, 2 );
 					} else {
-						// Classic themes: print the AuraHF header at the top of
+						// Classic themes: print the TopsyTap header at the top of
 						// the body; the theme's own header wrappers are hidden
 						// by the suppression CSS registered above.
 						add_action( 'wp_body_open', [ $this, 'render_header' ], 20 );
 					}
 				}
 				if ( $has_custom_footer ) {
-					add_action( 'wp_footer', [ $this, 'render_footer' ], 5 );
+					if ( function_exists( 'wp_is_block_theme' ) && wp_is_block_theme() ) {
+						add_filter( 'render_block', [ $this, 'replace_block_footer_part' ], 10, 2 );
+					} else {
+						add_action( 'wp_footer', [ $this, 'render_footer' ], 5 );
+					}
 				}
 				break;
 		}
 	}
 
 	/**
-	 * Hide the previous header (and footer) wrappers while AuraHF owns
+	 * Hide the previous header (and footer) wrappers while TopsyTap owns
 	 * them: the theme's own header wrappers plus the Elementor Theme
 	 * Builder and Header Footer Elementor wrappers, which render outside
-	 * the theme hooks. The AuraHF header carries its own id and classes,
+	 * the theme hooks. The TopsyTap header carries its own id and classes,
 	 * so it never matches. Developers can adjust the lists with the
-	 * ahf_theme_header_selectors and ahf_theme_footer_selectors filters.
+	 * topsytap_theme_header_selectors and topsytap_theme_footer_selectors filters.
 	 */
-	public function suppress_theme_header_css() {
-		$selectors = apply_filters( 'ahf_theme_header_selectors', [
-			'#masthead',
-			'.site-header:not(.ahf-site-header)',
-			'#site-header',
-			'.elementor-location-header',
-			'.hfe-header',
-		] );
-		if ( $this->footer_id > 0 ) {
-			$footer_selectors = apply_filters( 'ahf_theme_footer_selectors', [
+	public function enqueue_suppression_css() {
+		if ( ! $this->has_custom_header && ! $this->has_custom_footer ) {
+			return;
+		}
+		$selectors = [];
+		if ( $this->has_custom_header ) {
+			$selectors = apply_filters( 'topsytap_theme_header_selectors', [
+				'#masthead',
+				'.site-header:not(.topsytap-site-header)',
+				'#site-header',
+				'.elementor-location-header',
+				'.hfe-header',
+			] );
+		}
+		if ( $this->has_custom_footer ) {
+			$footer_selectors = apply_filters( 'topsytap_theme_footer_selectors', [
+				'#site-footer',
+				'.site-footer:not(.topsytap-site-footer)',
 				'.elementor-location-footer',
 				'.hfe-footer',
 			] );
@@ -206,11 +225,13 @@ class AuraHF_Theme_Compat {
 			return;
 		}
 		$css = implode( ',', $clean_selectors ) . '{display:none!important}';
-		echo '<style id="ahf-theme-header-suppress">' . $css . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- selectors validated against a CSS-only character set above.
+		wp_register_style( 'topsytap-theme-suppress', false, [], TOPSYTAP_VERSION );
+		wp_enqueue_style( 'topsytap-theme-suppress' );
+		wp_add_inline_style( 'topsytap-theme-suppress', $css );
 	}
 
 	/**
-	 * Block themes: replace the header template part with the AuraHF header,
+	 * Block themes: replace the header template part with the TopsyTap header,
 	 * wherever the theme would have printed its own header.
 	 *
 	 * @param string $block_content The block content.
@@ -227,20 +248,39 @@ class AuraHF_Theme_Compat {
 		return $block_content;
 	}
 
+	/**
+	 * Block themes: replace the footer template part with the TopsyTap
+	 * footer, only while a TopsyTap footer is live. Without a live
+	 * footer the theme footer part renders untouched.
+	 *
+	 * @param string $block_content The block content.
+	 * @param array  $block         The block data.
+	 * @return string
+	 */
+	public function replace_block_footer_part( $block_content, $block ) {
+		if ( isset( $block['blockName'] ) && 'core/template-part' === $block['blockName']
+			&& isset( $block['attrs']['slug'] ) && 'footer' === $block['attrs']['slug'] ) {
+			ob_start();
+			$this->render_footer();
+			return ob_get_clean();
+		}
+		return $block_content;
+	}
+
 	public function render_header() {
 		if ( 'elementor' === $this->header_mode && $this->header_id > 0 && class_exists( '\Elementor\Plugin' ) ) {
-			echo '<header id="ahf-site-header" class="ahf-site-header ahf-elementor-header" role="banner">';
+			echo '<header id="topsytap-site-header" class="topsytap-site-header topsytap-elementor-header" role="banner">';
 			echo \Elementor\Plugin::instance()->frontend->get_builder_content_for_display( $this->header_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			echo '</header>';
 			return;
 		}
 
-		AuraHF_Header_Renderer::render_visual_header();
+		TopsyTap_Header_Renderer::render_visual_header();
 	}
 
 	public function render_footer() {
 		if ( $this->footer_id > 0 && class_exists( '\Elementor\Plugin' ) ) {
-			echo '<footer id="ahf-site-footer" class="ahf-site-footer ahf-main-footer" role="contentinfo">';
+			echo '<footer id="topsytap-site-footer" class="topsytap-site-footer topsytap-main-footer" role="contentinfo">';
 			echo \Elementor\Plugin::instance()->frontend->get_builder_content_for_display( $this->footer_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			echo '</footer>';
 		}

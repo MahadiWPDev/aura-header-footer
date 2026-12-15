@@ -1,110 +1,110 @@
 /**
- * AuraHF ready made footer presets (0.0.52).
+ * TopsyTap ready made footer presets (0.0.52).
  *
  * The presets are native Elementor sections, columns and widgets;
  * this sheet only styles the parts Elementor widgets cannot reach
  * on their own: the WordPress menu widget links inside a preset,
  * the bottom bar links, and the mobile-only accordion that the
- * frontend script builds from ahf-footer-accordion columns.
+ * frontend script builds from topsytap-footer-accordion columns.
  * Colors come from CSS variables per preset, so custom CSS can
  * retune a preset without touching Elementor:
- *   --ahf-footer-link, --ahf-footer-link-hover,
- *   --ahf-footer-border, --ahf-footer-toggle
+ *   --topsytap-footer-link, --topsytap-footer-link-hover,
+ *   --topsytap-footer-border, --topsytap-footer-toggle
  */
 
-.ahf-site-footer .ahf-footer-preset {
-	--ahf-footer-link: #cbd5e1;
-	--ahf-footer-link-hover: #38bdf8;
-	--ahf-footer-border: #1e293b;
-	--ahf-footer-toggle: #ffffff;
+.topsytap-site-footer .topsytap-footer-preset {
+	--topsytap-footer-link: #cbd5e1;
+	--topsytap-footer-link-hover: #38bdf8;
+	--topsytap-footer-border: #1e293b;
+	--topsytap-footer-toggle: #ffffff;
 }
 
-.ahf-site-footer .ahf-footer-preset--three {
-	--ahf-footer-link: #bfdbfe;
-	--ahf-footer-link-hover: #38bdf8;
-	--ahf-footer-border: #1e40af;
-	--ahf-footer-toggle: #ffffff;
+.topsytap-site-footer .topsytap-footer-preset--three {
+	--topsytap-footer-link: #bfdbfe;
+	--topsytap-footer-link-hover: #38bdf8;
+	--topsytap-footer-border: #1e40af;
+	--topsytap-footer-toggle: #ffffff;
 }
 
-.ahf-site-footer .ahf-footer-preset--centered {
-	--ahf-footer-link: #334155;
-	--ahf-footer-link-hover: #2563eb;
-	--ahf-footer-border: #e2e8f0;
-	--ahf-footer-toggle: #0f172a;
+.topsytap-site-footer .topsytap-footer-preset--centered {
+	--topsytap-footer-link: #334155;
+	--topsytap-footer-link-hover: #2563eb;
+	--topsytap-footer-border: #e2e8f0;
+	--topsytap-footer-toggle: #0f172a;
 }
 
 /* WordPress menu widget inside a preset column: a clean link
    list. Submenu items stay hidden, a footer column shows the
    top level only. */
-.ahf-site-footer .ahf-footer-menu ul,
-.ahf-site-footer .ahf-footer-menu li {
+.topsytap-site-footer .topsytap-footer-menu ul,
+.topsytap-site-footer .topsytap-footer-menu li {
 	list-style: none;
 	margin: 0;
 	padding: 0;
 }
 
-.ahf-site-footer .ahf-footer-menu .menu > li {
+.topsytap-site-footer .topsytap-footer-menu .menu > li {
 	margin-bottom: 10px;
 }
 
-.ahf-site-footer .ahf-footer-menu .menu > li:last-child {
+.topsytap-site-footer .topsytap-footer-menu .menu > li:last-child {
 	margin-bottom: 0;
 }
 
-.ahf-site-footer .ahf-footer-menu .sub-menu {
+.topsytap-site-footer .topsytap-footer-menu .sub-menu {
 	display: none;
 }
 
-.ahf-site-footer .ahf-footer-menu a,
-.ahf-site-footer .ahf-footer-links a,
-.ahf-site-footer .ahf-footer-contact a,
-.ahf-site-footer .ahf-footer-bottom a {
-	color: var(--ahf-footer-link);
+.topsytap-site-footer .topsytap-footer-menu a,
+.topsytap-site-footer .topsytap-footer-links a,
+.topsytap-site-footer .topsytap-footer-contact a,
+.topsytap-site-footer .topsytap-footer-bottom a {
+	color: var(--topsytap-footer-link);
 	text-decoration: none;
 	transition: color 0.2s ease;
 }
 
-.ahf-site-footer .ahf-footer-menu a:hover,
-.ahf-site-footer .ahf-footer-menu a:focus-visible,
-.ahf-site-footer .ahf-footer-links a:hover,
-.ahf-site-footer .ahf-footer-links a:focus-visible,
-.ahf-site-footer .ahf-footer-contact a:hover,
-.ahf-site-footer .ahf-footer-contact a:focus-visible,
-.ahf-site-footer .ahf-footer-bottom a:hover,
-.ahf-site-footer .ahf-footer-bottom a:focus-visible {
-	color: var(--ahf-footer-link-hover);
+.topsytap-site-footer .topsytap-footer-menu a:hover,
+.topsytap-site-footer .topsytap-footer-menu a:focus-visible,
+.topsytap-site-footer .topsytap-footer-links a:hover,
+.topsytap-site-footer .topsytap-footer-links a:focus-visible,
+.topsytap-site-footer .topsytap-footer-contact a:hover,
+.topsytap-site-footer .topsytap-footer-contact a:focus-visible,
+.topsytap-site-footer .topsytap-footer-bottom a:hover,
+.topsytap-site-footer .topsytap-footer-bottom a:focus-visible {
+	color: var(--topsytap-footer-link-hover);
 }
 
 /* Copyright bar stays slim (0.0.53): small vertical padding so
    the bar never makes the whole footer section tall. Applies to
    already-created preset footers too, desktop and mobile. */
-.ahf-site-footer .ahf-footer-bottom {
+.topsytap-site-footer .topsytap-footer-bottom {
 	padding-top: 10px !important;
 	padding-bottom: 10px !important;
 }
 
-.ahf-site-footer .ahf-footer-bottom .elementor-element-populated {
+.topsytap-site-footer .topsytap-footer-bottom .elementor-element-populated {
 	padding-top: 0 !important;
 	padding-bottom: 0 !important;
 }
 
-.ahf-site-footer .ahf-footer-bottom .elementor-widget-text-editor p {
+.topsytap-site-footer .topsytap-footer-bottom .elementor-widget-text-editor p {
 	margin-bottom: 0;
 }
 
 /* Centered preset: the menu runs as one centered row. */
-.ahf-site-footer .ahf-footer-menu--inline .menu {
+.topsytap-site-footer .topsytap-footer-menu--inline .menu {
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: center;
 	gap: 8px 28px;
 }
 
-.ahf-site-footer .ahf-footer-menu--inline .menu > li {
+.topsytap-site-footer .topsytap-footer-menu--inline .menu > li {
 	margin-bottom: 0;
 }
 
-.ahf-site-footer .ahf-footer-links--inline .elementor-icon-list-items {
+.topsytap-site-footer .topsytap-footer-links--inline .elementor-icon-list-items {
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: center;
@@ -114,35 +114,35 @@
 /* Accordion toggle: built by script on mobile only. The rule
    below is a safety net so a toggle can never show on desktop
    or tablet, where every column stays open. */
-.ahf-footer-accordion-toggle {
+.topsytap-footer-accordion-toggle {
 	display: none;
 }
 
 @media (max-width: 767px) {
-	.ahf-site-footer .ahf-footer-accordion {
-		border-bottom: 1px solid var(--ahf-footer-border);
+	.topsytap-site-footer .topsytap-footer-accordion {
+		border-bottom: 1px solid var(--topsytap-footer-border);
 		padding-top: 4px;
 		padding-bottom: 4px;
 	}
 
 	/* Elementor column gap padding would make each accordion row
 	   far taller than its heading; keep the rows compact. */
-	.ahf-site-footer .ahf-footer-preset .ahf-footer-accordion > .elementor-element-populated {
+	.topsytap-site-footer .topsytap-footer-preset .topsytap-footer-accordion > .elementor-element-populated {
 		padding-top: 0;
 		padding-bottom: 0;
 	}
 
-	.ahf-site-footer .ahf-footer-accordion:first-of-type {
-		border-top: 1px solid var(--ahf-footer-border);
+	.topsytap-site-footer .topsytap-footer-accordion:first-of-type {
+		border-top: 1px solid var(--topsytap-footer-border);
 	}
 
 	/* The script hides the original heading widget and puts this
 	   button in its place; the heading text lives on the button. */
-	.ahf-site-footer .ahf-footer-accordion-heading-hidden {
+	.topsytap-site-footer .topsytap-footer-accordion-heading-hidden {
 		display: none !important;
 	}
 
-	.ahf-site-footer .ahf-footer-accordion-toggle {
+	.topsytap-site-footer .topsytap-footer-accordion-toggle {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
@@ -155,7 +155,7 @@
 		background: transparent !important;
 		border: 0;
 		box-shadow: none;
-		color: var(--ahf-footer-toggle);
+		color: var(--topsytap-footer-toggle);
 		font: inherit;
 		font-size: 17px;
 		font-weight: 700;
@@ -165,18 +165,18 @@
 		-webkit-tap-highlight-color: transparent;
 	}
 
-	.ahf-site-footer .ahf-footer-accordion--center .ahf-footer-accordion-toggle {
+	.topsytap-site-footer .topsytap-footer-accordion--center .topsytap-footer-accordion-toggle {
 		justify-content: center;
 		text-align: center;
 	}
 
-	.ahf-site-footer .ahf-footer-accordion-toggle:focus-visible {
-		outline: 2px solid var(--ahf-footer-link-hover);
+	.topsytap-site-footer .topsytap-footer-accordion-toggle:focus-visible {
+		outline: 2px solid var(--topsytap-footer-link-hover);
 		outline-offset: 2px;
 		border-radius: 4px;
 	}
 
-	.ahf-site-footer .ahf-footer-accordion-chevron {
+	.topsytap-site-footer .topsytap-footer-accordion-chevron {
 		flex: 0 0 auto;
 		width: 9px;
 		height: 9px;
@@ -186,50 +186,50 @@
 		transition: transform 0.3s ease;
 	}
 
-	.ahf-site-footer .ahf-footer-accordion-toggle[aria-expanded="true"] .ahf-footer-accordion-chevron {
+	.topsytap-site-footer .topsytap-footer-accordion-toggle[aria-expanded="true"] .topsytap-footer-accordion-chevron {
 		transform: rotate(225deg);
 	}
 
-	.ahf-site-footer .ahf-footer-accordion-panel {
+	.topsytap-site-footer .topsytap-footer-accordion-panel {
 		overflow: hidden;
 		transition: height 0.35s ease;
 	}
 
-	.ahf-site-footer .ahf-footer-accordion-panel[hidden] {
+	.topsytap-site-footer .topsytap-footer-accordion-panel[hidden] {
 		display: none;
 	}
 
-	.ahf-site-footer .ahf-footer-accordion-panel-inner {
+	.topsytap-site-footer .topsytap-footer-accordion-panel-inner {
 		padding-bottom: 16px;
 	}
 
 	/* Inline menu folds back to a simple stacked list inside the
 	   open accordion. */
-	.ahf-site-footer .ahf-footer-menu--inline .menu {
+	.topsytap-site-footer .topsytap-footer-menu--inline .menu {
 		flex-direction: column;
 		align-items: flex-start;
 		gap: 0;
 	}
 
-	.ahf-site-footer .ahf-footer-menu--inline .menu > li {
+	.topsytap-site-footer .topsytap-footer-menu--inline .menu > li {
 		margin-bottom: 10px;
 	}
 
 	/* Copyright bar centers on mobile (0.0.53): the copyright
 	   text and the Privacy/Terms links sit at the middle point,
 	   never pushed to one side. Desktop keeps left/right. */
-	.ahf-site-footer .ahf-footer-bottom .elementor-column {
+	.topsytap-site-footer .topsytap-footer-bottom .elementor-column {
 		width: 100%;
 	}
 
-	.ahf-site-footer .ahf-footer-bottom .elementor-widget-text-editor {
+	.topsytap-site-footer .topsytap-footer-bottom .elementor-widget-text-editor {
 		text-align: center !important;
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.ahf-site-footer .ahf-footer-accordion-panel,
-	.ahf-site-footer .ahf-footer-accordion-chevron {
+	.topsytap-site-footer .topsytap-footer-accordion-panel,
+	.topsytap-site-footer .topsytap-footer-accordion-chevron {
 		transition: none;
 	}
 }

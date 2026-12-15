@@ -12,20 +12,20 @@
  * owner presses "Make live" on the Footer screen.
  *
  * Mobile accordion: link and contact columns carry the
- * ahf-footer-accordion class and their heading widget carries
- * ahf-footer-accordion-title. On screens up to 767px the frontend
+ * topsytap-footer-accordion class and their heading widget carries
+ * topsytap-footer-accordion-title. On screens up to 767px the frontend
  * script turns each such column into a press-to-open accordion;
  * on desktop and tablet everything stays open and the headings
  * are plain headings. The brand/logo column never accordions.
  *
- * @package AuraHF
+ * @package TopsyTap
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class AuraHF_Footer_Presets {
+class TopsyTap_Footer_Presets {
 
 	/**
 	 * Element id counter, reset for every built document so ids
@@ -43,16 +43,16 @@ class AuraHF_Footer_Presets {
 	public static function definitions() {
 		return [
 			'four_column' => [
-				'name' => __( 'Four Column', 'aura-hf' ),
-				'desc' => __( 'Logo and about text with social icons, quick links menu, services menu and contact info, plus a copyright bar. On mobile the link and contact columns fold into a tap-to-open accordion.', 'aura-hf' ),
+				'name' => __( 'Four Column', 'topsytap' ),
+				'desc' => __( 'Logo and about text with social icons, quick links menu, services menu and contact info, plus a copyright bar. On mobile the link and contact columns fold into a tap-to-open accordion.', 'topsytap' ),
 			],
 			'three_column' => [
-				'name' => __( 'Three Column', 'aura-hf' ),
-				'desc' => __( 'Logo and text on one side, two menu columns on the other, with social icons, contact line and a copyright bar. Menu columns become an accordion on mobile only.', 'aura-hf' ),
+				'name' => __( 'Three Column', 'topsytap' ),
+				'desc' => __( 'Logo and text on one side, two menu columns on the other, with social icons, contact line and a copyright bar. Menu columns become an accordion on mobile only.', 'topsytap' ),
 			],
 			'centered' => [
-				'name' => __( 'Centered Minimal', 'aura-hf' ),
-				'desc' => __( 'A light, centered footer: logo, short text, social icons, one menu row and copyright. The menu folds into an accordion on mobile only.', 'aura-hf' ),
+				'name' => __( 'Centered Minimal', 'topsytap' ),
+				'desc' => __( 'A light, centered footer: logo, short text, social icons, one menu row and copyright. The menu folds into an accordion on mobile only.', 'topsytap' ),
 			],
 		];
 	}
@@ -130,18 +130,19 @@ class AuraHF_Footer_Presets {
 	 */
 	public static function create( $key ) {
 		if ( ! self::exists( $key ) ) {
-			return new WP_Error( 'ahf_unknown_footer_preset', __( 'Unknown footer template.', 'aura-hf' ) );
+			return new WP_Error( 'topsytap_unknown_footer_preset', __( 'Unknown footer template.', 'topsytap' ) );
 		}
 
 		$definitions = self::definitions();
-		$base_title  = sprintf( __( '%s Footer', 'aura-hf' ), $definitions[ $key ]['name'] );
+		/* translators: %s: footer template name, for example Four Column. */
+		$base_title  = sprintf( __( '%s Footer', 'topsytap' ), $definitions[ $key ]['name'] );
 		$title       = $base_title;
 		$existing    = get_posts( [
-			'post_type'      => 'ahf_template',
+			'post_type'      => 'topsytap_template',
 			'post_status'    => [ 'publish', 'private', 'draft' ],
 			'posts_per_page' => -1,
 			'fields'         => 'ids',
-			'meta_key'       => '_ahf_template_type', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+			'meta_key'       => '_topsytap_template_type', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 			'meta_value'     => 'footer', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 		] );
 		$titles = [];
@@ -155,17 +156,17 @@ class AuraHF_Footer_Presets {
 		}
 
 		$post_id = wp_insert_post( [
-			'post_type'   => 'ahf_template',
+			'post_type'   => 'topsytap_template',
 			'post_title'  => $title,
 			'post_status' => 'publish',
 		], true );
 		if ( is_wp_error( $post_id ) || ! $post_id ) {
-			return is_wp_error( $post_id ) ? $post_id : new WP_Error( 'ahf_footer_create_failed', __( 'Could not create the footer.', 'aura-hf' ) );
+			return is_wp_error( $post_id ) ? $post_id : new WP_Error( 'topsytap_footer_create_failed', __( 'Could not create the footer.', 'topsytap' ) );
 		}
 
-		update_post_meta( $post_id, '_ahf_template_type', 'footer' );
-		update_post_meta( $post_id, '_ahf_display_status', 'disabled' );
-		update_post_meta( $post_id, '_ahf_footer_preset', $key );
+		update_post_meta( $post_id, '_topsytap_template_type', 'footer' );
+		update_post_meta( $post_id, '_topsytap_display_status', 'disabled' );
+		update_post_meta( $post_id, '_topsytap_footer_preset', $key );
 		update_post_meta( $post_id, '_elementor_edit_mode', 'builder' );
 		// Elementor stores the document as slashed JSON in postmeta;
 		// update_post_meta unslashes once, so slash before saving
@@ -264,7 +265,7 @@ class AuraHF_Footer_Presets {
 	}
 
 	private static function accordion_heading( $title, $color, $align = 'left' ) {
-		return self::heading( $title, $color, 17, 'ahf-footer-accordion-title', $align );
+		return self::heading( $title, $color, 17, 'topsytap-footer-accordion-title', $align );
 	}
 
 	private static function text( $html, $color, $size = 15, $align = 'left' ) {
@@ -293,7 +294,7 @@ class AuraHF_Footer_Presets {
 					'image_size'  => 'full',
 					'align'       => $align,
 					'width'       => [ 'unit' => 'px', 'size' => 170 ],
-					'css_classes' => 'ahf-footer-logo',
+					'css_classes' => 'topsytap-footer-logo',
 				] );
 			}
 		}
@@ -305,7 +306,7 @@ class AuraHF_Footer_Presets {
 			'typography_typography'  => 'custom',
 			'typography_font_size'   => [ 'unit' => 'px', 'size' => 26 ],
 			'typography_font_weight' => '800',
-			'css_classes'            => 'ahf-footer-logo',
+			'css_classes'            => 'topsytap-footer-logo',
 		] );
 	}
 
@@ -334,7 +335,7 @@ class AuraHF_Footer_Presets {
 			'icon_size'            => [ 'unit' => 'px', 'size' => 16 ],
 			'icon_padding'         => [ 'unit' => 'em', 'size' => 0.55 ],
 			'icon_spacing'         => [ 'unit' => 'px', 'size' => 10 ],
-			'css_classes'          => 'ahf-footer-socials',
+			'css_classes'          => 'topsytap-footer-socials',
 		] );
 	}
 
@@ -355,7 +356,7 @@ class AuraHF_Footer_Presets {
 					'title'    => '',
 					'nav_menu' => (int) $menu->term_id,
 				],
-				'css_classes' => 'ahf-footer-menu' . ( $inline ? ' ahf-footer-menu--inline' : '' ),
+				'css_classes' => 'topsytap-footer-menu' . ( $inline ? ' topsytap-footer-menu--inline' : '' ),
 			] );
 		}
 		$items = [];
@@ -373,7 +374,7 @@ class AuraHF_Footer_Presets {
 			'text_color'  => $color,
 			'icon_size'   => [ 'unit' => 'px', 'size' => 11 ],
 			'space_between' => [ 'unit' => 'px', 'size' => 10 ],
-			'css_classes' => 'ahf-footer-links' . ( $inline ? ' ahf-footer-links--inline' : '' ),
+			'css_classes' => 'topsytap-footer-links' . ( $inline ? ' topsytap-footer-links--inline' : '' ),
 		] );
 	}
 
@@ -381,7 +382,7 @@ class AuraHF_Footer_Presets {
 		$email = get_option( 'admin_email' );
 		$items = [
 			[
-				'text' => __( 'Your address, City, Country', 'aura-hf' ),
+				'text' => __( 'Your address, City, Country', 'topsytap' ),
 				'selected_icon' => [ 'value' => 'fas fa-map-marker-alt', 'library' => 'fa-solid' ],
 				'link' => [ 'url' => '', 'is_external' => '' ],
 				'_id'  => self::id(),
@@ -399,7 +400,7 @@ class AuraHF_Footer_Presets {
 				'_id'  => self::id(),
 			],
 			[
-				'text' => __( 'Mon - Sat: 9:00 AM - 6:00 PM', 'aura-hf' ),
+				'text' => __( 'Mon - Sat: 9:00 AM - 6:00 PM', 'topsytap' ),
 				'selected_icon' => [ 'value' => 'fas fa-clock', 'library' => 'fa-solid' ],
 				'link' => [ 'url' => '', 'is_external' => '' ],
 				'_id'  => self::id(),
@@ -411,7 +412,7 @@ class AuraHF_Footer_Presets {
 			'text_color'    => $color,
 			'icon_size'     => [ 'unit' => 'px', 'size' => 14 ],
 			'space_between' => [ 'unit' => 'px', 'size' => 12 ],
-			'css_classes'   => 'ahf-footer-contact',
+			'css_classes'   => 'topsytap-footer-contact',
 		] );
 	}
 
@@ -424,7 +425,7 @@ class AuraHF_Footer_Presets {
 			'button_text_color' => '#ffffff',
 			'border_radius'    => self::dimension( 999, 999, 999, 999 ),
 			'text_padding'     => self::dimension( 12, 26, 12, 26 ),
-			'css_classes'      => 'ahf-footer-cta',
+			'css_classes'      => 'topsytap-footer-cta',
 		] );
 	}
 
@@ -434,7 +435,7 @@ class AuraHF_Footer_Presets {
 		$left = self::text(
 			sprintf(
 				/* translators: 1: year, 2: site name. */
-				__( '&copy; %1$s %2$s. All rights reserved.', 'aura-hf' ),
+				__( '&copy; %1$s %2$s. All rights reserved.', 'topsytap' ),
 				$year,
 				esc_html( $name )
 			),
@@ -444,26 +445,26 @@ class AuraHF_Footer_Presets {
 		);
 		if ( $align_center ) {
 			return self::section(
-				'ahf-footer-preset ' . $preset_class . ' ahf-footer-bottom',
+				'topsytap-footer-preset ' . $preset_class . ' topsytap-footer-bottom',
 				$bg,
-				[ self::column( 100, 100, 'ahf-footer-col', [ $left ] ) ],
+				[ self::column( 100, 100, 'topsytap-footer-col', [ $left ] ) ],
 				10,
 				10,
 				$border_color
 			);
 		}
 		$right = self::text(
-			'<a href="#">' . esc_html__( 'Privacy Policy', 'aura-hf' ) . '</a> &nbsp;·&nbsp; <a href="#">' . esc_html__( 'Terms of Service', 'aura-hf' ) . '</a>',
+			'<a href="#">' . esc_html__( 'Privacy Policy', 'topsytap' ) . '</a> &nbsp;·&nbsp; <a href="#">' . esc_html__( 'Terms of Service', 'topsytap' ) . '</a>',
 			$color,
 			14,
 			'right'
 		);
 		return self::section(
-			'ahf-footer-preset ' . $preset_class . ' ahf-footer-bottom',
+			'topsytap-footer-preset ' . $preset_class . ' topsytap-footer-bottom',
 			$bg,
 			[
-				self::column( 60, 60, 'ahf-footer-col', [ $left ] ),
-				self::column( 40, 40, 'ahf-footer-col ahf-footer-bottom-links', [ $right ] ),
+				self::column( 60, 60, 'topsytap-footer-col', [ $left ] ),
+				self::column( 40, 40, 'topsytap-footer-col topsytap-footer-bottom-links', [ $right ] ),
 			],
 			10,
 			10,
@@ -483,7 +484,7 @@ class AuraHF_Footer_Presets {
 		$menus  = wp_get_nav_menus();
 		$menu_1 = ! empty( $menus[0] ) ? $menus[0] : null;
 		$menu_2 = ! empty( $menus[1] ) ? $menus[1] : null;
-		$about  = __( 'We help businesses grow with a fast, modern website and honest support. Edit this text in Elementor and make it yours.', 'aura-hf' );
+		$about  = __( 'We help businesses grow with a fast, modern website and honest support. Edit this text in Elementor and make it yours.', 'topsytap' );
 
 		switch ( $key ) {
 			case 'three_column':
@@ -492,26 +493,26 @@ class AuraHF_Footer_Presets {
 				$text    = '#bfdbfe';
 				$accent  = '#38bdf8';
 				$main    = self::section(
-					'ahf-footer-preset ahf-footer-preset--three ahf-footer-main',
+					'topsytap-footer-preset topsytap-footer-preset--three topsytap-footer-main',
 					$bg,
 					[
-						self::column( 40, 100, 'ahf-footer-col ahf-footer-brand', [
+						self::column( 40, 100, 'topsytap-footer-col topsytap-footer-brand', [
 							self::logo( $heading ),
 							self::text( esc_html( $about ), $text ),
 							self::socials( '#2563eb', '#ffffff' ),
 							self::contact_list( $text, $accent ),
 						] ),
-						self::column( 30, 50, 'ahf-footer-col ahf-footer-accordion', [
-							self::accordion_heading( __( 'Quick Links', 'aura-hf' ), $heading ),
-							self::menu_or_links( $menu_1, [ __( 'Home', 'aura-hf' ), __( 'About Us', 'aura-hf' ), __( 'Services', 'aura-hf' ), __( 'Blog', 'aura-hf' ), __( 'Contact', 'aura-hf' ) ], $text, $accent ),
+						self::column( 30, 50, 'topsytap-footer-col topsytap-footer-accordion', [
+							self::accordion_heading( __( 'Quick Links', 'topsytap' ), $heading ),
+							self::menu_or_links( $menu_1, [ __( 'Home', 'topsytap' ), __( 'About Us', 'topsytap' ), __( 'Services', 'topsytap' ), __( 'Blog', 'topsytap' ), __( 'Contact', 'topsytap' ) ], $text, $accent ),
 						] ),
-						self::column( 30, 50, 'ahf-footer-col ahf-footer-accordion', [
-							self::accordion_heading( __( 'Our Services', 'aura-hf' ), $heading ),
-							self::menu_or_links( $menu_2, [ __( 'Web Design', 'aura-hf' ), __( 'WooCommerce Store', 'aura-hf' ), __( 'Speed Optimization', 'aura-hf' ), __( 'Maintenance', 'aura-hf' ), __( 'Support', 'aura-hf' ) ], $text, $accent ),
+						self::column( 30, 50, 'topsytap-footer-col topsytap-footer-accordion', [
+							self::accordion_heading( __( 'Our Services', 'topsytap' ), $heading ),
+							self::menu_or_links( $menu_2, [ __( 'Web Design', 'topsytap' ), __( 'WooCommerce Store', 'topsytap' ), __( 'Speed Optimization', 'topsytap' ), __( 'Maintenance', 'topsytap' ), __( 'Support', 'topsytap' ) ], $text, $accent ),
 						] ),
 					]
 				);
-				return [ $main, self::copyright_bar( 'ahf-footer-preset--three', $bg, '#93c5fd', '#1e40af' ) ];
+				return [ $main, self::copyright_bar( 'topsytap-footer-preset--three', $bg, '#93c5fd', '#1e40af' ) ];
 
 			case 'centered':
 				$bg      = '#f8fafc';
@@ -519,10 +520,10 @@ class AuraHF_Footer_Presets {
 				$text    = '#475569';
 				$accent  = '#2563eb';
 				$main    = self::section(
-					'ahf-footer-preset ahf-footer-preset--centered ahf-footer-main',
+					'topsytap-footer-preset topsytap-footer-preset--centered topsytap-footer-main',
 					$bg,
 					[
-						self::column( 100, 100, 'ahf-footer-col ahf-footer-brand ahf-footer-brand--center', [
+						self::column( 100, 100, 'topsytap-footer-col topsytap-footer-brand topsytap-footer-brand--center', [
 							self::logo( $heading, 'center' ),
 							self::text( esc_html( $about ), $text, 15, 'center' ),
 							self::socials( '#2563eb', '#ffffff', 'center' ),
@@ -532,18 +533,18 @@ class AuraHF_Footer_Presets {
 					8
 				);
 				$links   = self::section(
-					'ahf-footer-preset ahf-footer-preset--centered ahf-footer-links-row',
+					'topsytap-footer-preset topsytap-footer-preset--centered topsytap-footer-links-row',
 					$bg,
 					[
-						self::column( 100, 100, 'ahf-footer-col ahf-footer-accordion', [
-							self::accordion_heading( __( 'Quick Links', 'aura-hf' ), $heading, 'center' ),
-							self::menu_or_links( $menu_1, [ __( 'Home', 'aura-hf' ), __( 'About Us', 'aura-hf' ), __( 'Services', 'aura-hf' ), __( 'Blog', 'aura-hf' ), __( 'Contact', 'aura-hf' ) ], $text, $accent, true ),
+						self::column( 100, 100, 'topsytap-footer-col topsytap-footer-accordion', [
+							self::accordion_heading( __( 'Quick Links', 'topsytap' ), $heading, 'center' ),
+							self::menu_or_links( $menu_1, [ __( 'Home', 'topsytap' ), __( 'About Us', 'topsytap' ), __( 'Services', 'topsytap' ), __( 'Blog', 'topsytap' ), __( 'Contact', 'topsytap' ) ], $text, $accent, true ),
 						] ),
 					],
 					8,
 					40
 				);
-				return [ $main, $links, self::copyright_bar( 'ahf-footer-preset--centered', $bg, '#64748b', '#e2e8f0', true ) ];
+				return [ $main, $links, self::copyright_bar( 'topsytap-footer-preset--centered', $bg, '#64748b', '#e2e8f0', true ) ];
 
 			case 'four_column':
 			default:
@@ -552,30 +553,30 @@ class AuraHF_Footer_Presets {
 				$text    = '#cbd5e1';
 				$accent  = '#38bdf8';
 				$main    = self::section(
-					'ahf-footer-preset ahf-footer-preset--four ahf-footer-main',
+					'topsytap-footer-preset topsytap-footer-preset--four topsytap-footer-main',
 					$bg,
 					[
-						self::column( 28, 50, 'ahf-footer-col ahf-footer-brand', [
+						self::column( 28, 50, 'topsytap-footer-col topsytap-footer-brand', [
 							self::logo( $heading ),
 							self::text( esc_html( $about ), $text ),
 							self::socials( '#1e293b', '#ffffff' ),
 						] ),
-						self::column( 22, 50, 'ahf-footer-col ahf-footer-accordion', [
-							self::accordion_heading( __( 'Quick Links', 'aura-hf' ), $heading ),
-							self::menu_or_links( $menu_1, [ __( 'Home', 'aura-hf' ), __( 'About Us', 'aura-hf' ), __( 'Services', 'aura-hf' ), __( 'Blog', 'aura-hf' ), __( 'Contact', 'aura-hf' ) ], $text, $accent ),
+						self::column( 22, 50, 'topsytap-footer-col topsytap-footer-accordion', [
+							self::accordion_heading( __( 'Quick Links', 'topsytap' ), $heading ),
+							self::menu_or_links( $menu_1, [ __( 'Home', 'topsytap' ), __( 'About Us', 'topsytap' ), __( 'Services', 'topsytap' ), __( 'Blog', 'topsytap' ), __( 'Contact', 'topsytap' ) ], $text, $accent ),
 						] ),
-						self::column( 22, 50, 'ahf-footer-col ahf-footer-accordion', [
-							self::accordion_heading( __( 'Our Services', 'aura-hf' ), $heading ),
-							self::menu_or_links( $menu_2, [ __( 'Web Design', 'aura-hf' ), __( 'WooCommerce Store', 'aura-hf' ), __( 'Speed Optimization', 'aura-hf' ), __( 'Maintenance', 'aura-hf' ), __( 'Support', 'aura-hf' ) ], $text, $accent ),
+						self::column( 22, 50, 'topsytap-footer-col topsytap-footer-accordion', [
+							self::accordion_heading( __( 'Our Services', 'topsytap' ), $heading ),
+							self::menu_or_links( $menu_2, [ __( 'Web Design', 'topsytap' ), __( 'WooCommerce Store', 'topsytap' ), __( 'Speed Optimization', 'topsytap' ), __( 'Maintenance', 'topsytap' ), __( 'Support', 'topsytap' ) ], $text, $accent ),
 						] ),
-						self::column( 28, 50, 'ahf-footer-col ahf-footer-accordion', [
-							self::accordion_heading( __( 'Contact Us', 'aura-hf' ), $heading ),
+						self::column( 28, 50, 'topsytap-footer-col topsytap-footer-accordion', [
+							self::accordion_heading( __( 'Contact Us', 'topsytap' ), $heading ),
 							self::contact_list( $text, $accent ),
-							self::button( __( 'Get a Quote', 'aura-hf' ), '#2563eb' ),
+							self::button( __( 'Get a Quote', 'topsytap' ), '#2563eb' ),
 						] ),
 					]
 				);
-				return [ $main, self::copyright_bar( 'ahf-footer-preset--four', $bg, '#94a3b8', '#1e293b' ) ];
+				return [ $main, self::copyright_bar( 'topsytap-footer-preset--four', $bg, '#94a3b8', '#1e293b' ) ];
 		}
 	}
 }

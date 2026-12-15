@@ -11,12 +11,12 @@
 	// so every move is visible live on the page. Visitors keep
 	// seeing the published header until Save is pressed.
 	document.addEventListener('DOMContentLoaded', function () {
-		const frame = document.getElementById('ahf-fe-frame');
-		const wrap = document.getElementById('ahf-fe-frame-wrap');
-		const pageSelect = document.getElementById('ahf-fe-page');
-		const status = document.getElementById('ahf-fe-status');
-		const exitLink = document.getElementById('ahf-fe-exit');
-		if (!frame || !wrap || typeof AuraHFFrontendEditorData === 'undefined') return;
+		const frame = document.getElementById('topsytap-fe-frame');
+		const wrap = document.getElementById('topsytap-fe-frame-wrap');
+		const pageSelect = document.getElementById('topsytap-fe-page');
+		const status = document.getElementById('topsytap-fe-status');
+		const exitLink = document.getElementById('topsytap-fe-exit');
+		if (!frame || !wrap || typeof TopsyTapFrontendEditorData === 'undefined') return;
 
 		// Desktop uses the exact available width, never scaled.
 		// Tablet and mobile keep their true widths, centered.
@@ -29,14 +29,14 @@
 		// Preview page picker: homepage, pages, recent posts and
 		// products. Switching page keeps editing the same header;
 		// the unsaved header is re-injected once the page loads.
-		(AuraHFFrontendEditorData.previewPages || []).forEach(function (page) {
+		(TopsyTapFrontendEditorData.previewPages || []).forEach(function (page) {
 			const opt = document.createElement('option');
 			opt.value = page.url;
 			opt.textContent = page.label;
 			pageSelect.appendChild(opt);
 		});
 		if (pageSelect.options.length) {
-			pageSelect.value = AuraHFFrontendEditorData.homeUrl;
+			pageSelect.value = TopsyTapFrontendEditorData.homeUrl;
 		}
 		pageSelect.addEventListener('change', function () {
 			frameLoaded = false;
@@ -73,8 +73,8 @@
 
 		// Bottom drawer collapse/expand: collapsing reveals the
 		// full page, expanding brings the editor back up.
-		const drawer = document.getElementById('ahf-fe-drawer');
-		const drawerToggle = document.getElementById('ahf-fe-drawer-toggle');
+		const drawer = document.getElementById('topsytap-fe-drawer');
+		const drawerToggle = document.getElementById('topsytap-fe-drawer-toggle');
 		if (drawer && drawerToggle) {
 			drawerToggle.addEventListener('click', function () {
 				const collapsed = drawer.classList.toggle('is-collapsed');
@@ -88,10 +88,10 @@
 		function hideAdminBar() {
 			const doc = frame.contentDocument;
 			if (!doc || !doc.head) return;
-			let chrome = doc.getElementById('ahf-fe-chrome-css');
+			let chrome = doc.getElementById('topsytap-fe-chrome-css');
 			if (!chrome) {
 				chrome = doc.createElement('style');
-				chrome.id = 'ahf-fe-chrome-css';
+				chrome.id = 'topsytap-fe-chrome-css';
 				chrome.textContent = '#wpadminbar{display:none!important}html{margin-top:0!important}';
 				doc.head.appendChild(chrome);
 			}
@@ -103,12 +103,12 @@
 			hideAdminBar();
 
 			// Replace the published dynamic CSS with the unsaved one.
-			const publishedCss = doc.getElementById('ahf-frontend-header-inline-css');
+			const publishedCss = doc.getElementById('topsytap-frontend-header-inline-css');
 			if (publishedCss) publishedCss.remove();
-			let style = doc.getElementById('ahf-fe-preview-css');
+			let style = doc.getElementById('topsytap-fe-preview-css');
 			if (!style) {
 				style = doc.createElement('style');
-				style.id = 'ahf-fe-preview-css';
+				style.id = 'topsytap-fe-preview-css';
 				doc.head.appendChild(style);
 			}
 			style.textContent = css || '';
@@ -117,7 +117,7 @@
 			holder.innerHTML = html;
 			const newHeader = holder.firstElementChild;
 			if (!newHeader) return;
-			const oldHeader = doc.querySelector('#ahf-site-header, .ahf-site-header');
+			const oldHeader = doc.querySelector('#topsytap-site-header, .topsytap-site-header');
 			if (oldHeader) {
 				oldHeader.replaceWith(newHeader);
 			} else {
@@ -126,19 +126,19 @@
 
 			// Re-bind sticky, drawer, dropdown and mega menu behavior
 			// on the swapped-in header.
-			if (frame.contentWindow && typeof frame.contentWindow.AuraHFInitHeader === 'function') {
-				frame.contentWindow.AuraHFInitHeader();
+			if (frame.contentWindow && typeof frame.contentWindow.TopsyTapInitHeader === 'function') {
+				frame.contentWindow.TopsyTapInitHeader();
 			}
 		}
 
 		function refreshPreview() {
-			if (!frameLoaded || !window.AuraHFBuilder) return;
+			if (!frameLoaded || !window.TopsyTapBuilder) return;
 			const seq = ++refreshSeq;
 			const fd = new FormData();
-			fd.append('action', 'ahf_preview_header');
-			fd.append('nonce', AuraHFFrontendEditorData.nonce);
-			fd.append('config', JSON.stringify(window.AuraHFBuilder.getState()));
-			fetch(AuraHFFrontendEditorData.ajaxUrl, {
+			fd.append('action', 'topsytap_preview_header');
+			fd.append('nonce', TopsyTapFrontendEditorData.nonce);
+			fd.append('config', JSON.stringify(window.TopsyTapBuilder.getState()));
+			fetch(TopsyTapFrontendEditorData.ajaxUrl, {
 				method: 'POST',
 				credentials: 'same-origin',
 				body: fd
@@ -148,7 +148,7 @@
 				if (seq !== refreshSeq) return;
 				if (data && data.success) {
 					injectPreview(data.data.html, data.data.css);
-					setStatus(window.AuraHFBuilder.isDirty()
+					setStatus(window.TopsyTapBuilder.isDirty()
 						? 'Unsaved changes: preview only, visitors still see the published header.'
 						: 'Live preview: changes show on the real page before you save.');
 				} else {
@@ -174,7 +174,7 @@
 			refreshPreview();
 		});
 
-		document.addEventListener('ahf-builder-change', function (e) {
+		document.addEventListener('topsytap-builder-change', function (e) {
 			const next = (e.detail && e.detail.device) || 'desktop';
 			if (next !== device) {
 				device = next;
@@ -183,7 +183,7 @@
 			scheduleRefresh();
 		});
 
-		document.addEventListener('ahf-builder-saved', function () {
+		document.addEventListener('topsytap-builder-saved', function () {
 			scheduleRefresh();
 			window.setTimeout(function () {
 				setStatus('Saved and published. The live site now shows this header.');
@@ -194,12 +194,12 @@
 		// an explicit confirm; the published header is untouched.
 		if (exitLink) {
 			exitLink.addEventListener('click', function (e) {
-				if (window.AuraHFBuilder && window.AuraHFBuilder.isDirty()) {
+				if (window.TopsyTapBuilder && window.TopsyTapBuilder.isDirty()) {
 					if (!window.confirm('You have unsaved changes. Leave the frontend editor and discard them? The published header stays as it is.')) {
 						e.preventDefault();
 						return;
 					}
-					window.AuraHFBuilder.allowLeave();
+					window.TopsyTapBuilder.allowLeave();
 				}
 			});
 		}

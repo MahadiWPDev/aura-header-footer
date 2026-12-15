@@ -1,26 +1,26 @@
 <p align="center">
-  <img src="assets/images/aurahf-lockup.svg" alt="AuraHF" width="320">
+  <img src="assets/images/topsytap-lockup.svg" alt="TopsyTap" width="320">
 </p>
 
-# AuraHF - All in One Header & Footer Builder for WordPress
+# TopsyTap
 
-**AuraHF** is an open-source, lightweight, security-hardened WordPress plugin combining a **visual 3-row Header Builder** with an **Elementor-designed Footer** and a built-in **Auto AI CSS Prompt Generator**.
+**TopsyTap** is an open-source, lightweight, security-hardened WordPress plugin combining a **visual 3-row Header Builder** with an **Elementor-designed Footer** and a built-in **AI Prompt generator**.
 
 Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePress, and Kadence**) complete, update-safe header and footer customization without layout breakage.
 
-**Current version:** 0.0.53 · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
+**Current version:** 1.0.1 (dev builds were numbered 0.0.x; 1.0.1 is the WordPress.org submission build) · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
 
-## Why AuraHF Exists
+## Why TopsyTap Exists
 
-Most free WordPress themes lock the header down to a logo, a menu and not much else. The builders that go further are usually tied to a single theme, heavy, or thin on WooCommerce support. AuraHF was built to be the opposite: one small plugin that gives almost any theme a proper visual header builder, an Elementor-designed footer, real WooCommerce elements, and an AI prompt generator that describes your actual built header, so an AI assistant can write exact CSS for it.
+Most free WordPress themes lock the header down to a logo, a menu and not much else. The builders that go further are usually tied to a single theme, heavy, or thin on WooCommerce support. TopsyTap was built to be the opposite: one small plugin that gives almost any theme a proper visual header builder, an Elementor-designed footer, real WooCommerce elements, and an AI prompt generator that describes your actual built header, so an AI assistant can write exact CSS for it.
 
-AuraHF is under active development. New versions land step by step, each one tested on a real WordPress install before it is published here. The full history of what changed in every version is in the changelog below.
+TopsyTap is under active development. New versions land step by step, each one tested on a real WordPress install before it is published here. The full history of what changed in every version is in the changelog below.
 
 ## Inspired by WoodMart
 
-The builder experience in AuraHF, three rows with left, center and right zones and small element chips that you arrange inside them, was **inspired by the header builder of the WoodMart theme by xtemos**, which set the standard for how friendly a header builder can feel.
+The builder experience in TopsyTap, three rows with left, center and right zones and small element chips that you arrange inside them, was **inspired by the header builder of the WoodMart theme by xtemos**, which set the standard for how friendly a header builder can feel.
 
-AuraHF is an independent project. It is not affiliated with or endorsed by xtemos or WoodMart, it contains no WoodMart code, and every line was written from scratch for WordPress and Elementor. The inspiration is the design and the workflow only, and it is credited here with respect.
+TopsyTap is an independent project. It is not affiliated with or endorsed by xtemos or WoodMart, it contains no WoodMart code, and every line was written from scratch for WordPress and Elementor. The inspiration is the design and the workflow only, and it is credited here with respect.
 
 ## Key Features
 
@@ -34,7 +34,7 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
   - **Header Settings Popup:** Make it overlap, Make it boxed, Full width header and Header dropdowns dark toggles, plus the sticky options under their own tab.
   - **Sticky Header Engine:** Enable sticky behavior on the Main Header with custom background and blur. Sticky Header Height is Same as header by default, so the sticky header keeps exactly the normal header size with no jump; choose Custom size to make the sticky header smaller or bigger in pixels.
   - **Transparent Header (optional, off by default):** Turn it on in header Settings and the header blends transparently over the hero at the top of the page, with a chosen text color for readability. On scroll it smoothly becomes the solid configured background and sticks; back at the top it returns to transparent. The sticky size choice still applies in the solid state.
-  - **Frontend Editor with Live Preview:** "Edit on frontend" (in the builder toolbar and beside every header in the manager) takes over the full display: the WordPress dashboard steps aside, the real page shows at its exact size with the header in place, and the same builder slides in as a bottom off-canvas drawer that can collapse to reveal the full page. A Preview page picker chooses which page to look at (homepage, any page, recent posts and products), the device switcher previews desktop at exact width and tablet and mobile at their true widths, and every change shows live on the real page before saving. Unsaved work is preview-only: visitors keep seeing the published header until Save publishes it for everyone, and the Back button returns to the AuraHF builder, asking before discarding unsaved changes.
+  - **Frontend Editor with Live Preview:** "Edit on frontend" (in the builder toolbar and beside every header in the manager) takes over the full display: the WordPress dashboard steps aside, the real page shows at its exact size with the header in place, and the same builder slides in as a bottom off-canvas drawer that can collapse to reveal the full page. A Preview page picker chooses which page to look at (homepage, any page, recent posts and products), the device switcher previews desktop at exact width and tablet and mobile at their true widths, and every change shows live on the real page before saving. Unsaved work is preview-only: visitors keep seeing the published header until Save publishes it for everyone, and the Back button returns to the TopsyTap builder, asking before discarding unsaved changes.
 - **Multiple Headers, One Manager:**
   - Build as many headers as the site needs. The **Header** screen lists them all with search by name, Add new header, Edit, Duplicate, Set as default (gold star) and Delete (the default header cannot be deleted).
   - **Export and Import:** Any header can be exported to a JSON file and imported again, handy for moving a design between sites.
@@ -44,9 +44,8 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
   - **Templates:** Four ready made header presets (Base, eCommerce, Double Menu, Minimal), each with a drawn preview of its layout. Picking one creates a brand new header from the preset and opens it in the builder; existing headers, the default header and assignments are never touched. Every preset already has its own desktop, tablet and mobile layout.
   - **Header:** The multiple headers manager described above.
   - **Footer:** Every footer design in one list with a Live badge, plus three ready made footer templates (Four Column, Three Column, Centered Minimal). Using a template creates a new switched-off footer and opens it in Elementor, fully customizable (logo, text, menus, social icons, contact info, colors, copyright bar); the live footer never changes until you press Make live, and exactly one footer is live at a time. On mobile only, the menu and contact columns of a ready made template fold into a tap-to-open accordion; on desktop and tablet everything stays open.
-  - **Custom CSS & AI Prompt:** The header and footer custom CSS editors and their AI prompt generators.
-- **Full Theme Header Takeover, One Header Only:**
-  - While the plugin is active and a header is published, the theme's own header steps aside completely. Hello Elementor, Astra, GeneratePress and Kadence are replaced through their own header hooks, block themes have their header template part swapped out, and other classic themes have their header hidden while the AuraHF header takes the top of the page. Deactivate the plugin and the theme header returns.
+  - **- **Full Theme Header Takeover, One Header Only:**
+  - While the plugin is active and a header is published, the theme's own header steps aside completely. Hello Elementor, Astra, GeneratePress and Kadence are replaced through their own header hooks, block themes have their header template part swapped out, and other classic themes have their header hidden while the TopsyTap header takes the top of the page. Deactivate the plugin and the theme header returns.
 - **16 Built-in Header Elements:**
   - Site Logo (a separate logo element, image and width per device)
   - Primary Navigation with Hover Effects and Mega Menu design modes, set per top-level item in Appearance > Menus: standard dropdown, Built-in columns built from the menu itself (each child with sub-items becomes a column, no Elementor needed), or an Elementor template panel. Panel width is Contained or Full width of header.
@@ -66,12 +65,11 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
   - My Account Link (WooCommerce My Account page, or WordPress profile/login)
   - Custom Text (short rich text with color and font size controls)
 - **Dynamic CSS Generation:**
-  - The plugin generates CSS from your saved layout: one rule set per element instance (`.ahf-el-{id}`), printed inline with the header stylesheet. Only the per-logo mobile widths sit inside `@media (max-width: 1024px)`, because the same logo instance serves both breakpoints.
+  - The plugin generates CSS from your saved layout: one rule set per element instance (`.topsytap-el-{id}`), printed inline with the header stylesheet. Only the per-logo mobile widths sit inside `@media (max-width: 1024px)`, because the same logo instance serves both breakpoints.
 - **Auto AI Design Prompt Generator (Header & Footer):**
   - The header prompt is built from your actual saved layout: which rows are enabled, which elements sit in which zones, the fixed CSS class map, the breakpoints, and the **actual generated dynamic CSS** for the current header, plus your current custom CSS. One copy button copies the whole prompt.
-  - A separate **Footer** section provides a footer-only Custom CSS editor (printed after the header CSS with its own style marker) and a footer AI prompt describing the footer wrapper (`.ahf-site-footer`), the active Elementor footer template, and how its content is built in Elementor with containers.
-  - Copy a prompt into any AI assistant, describe your desired design or reference site, and paste the resulting CSS into the matching XSS-sanitized editor.
-- **Native Elementor Widgets (`AuraHF Elements`):**
+  - A separate **Footer** section provides a footer-only   - Copy a prompt into any AI assistant, describe your desired design or reference site, and paste the resulting CSS into the matching XSS-sanitized editor.
+- **Native Elementor Widgets (`TopsyTap Elements`):**
   - `Smart Mega Menu`
   - `Smart Call Button`
   - `Adaptive Logo & Socials`
@@ -83,14 +81,20 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 
 ## Installation
 
-1. Download the `aura-header-footer` folder or release `.zip` archive from GitHub.
+1. Download the `topsytap` folder or release `.zip` archive from GitHub.
 2. In your WordPress Admin Dashboard, navigate to **Plugins > Add New > Upload Plugin**.
 3. Upload the `.zip` file, click **Install Now**, and **Activate** the plugin.
-4. Open **AuraHF > Header** and click **Edit** on the Main Header to design your visual header in the builder.
-5. For the footer, open **AuraHF > Footer** and pick a ready made template (or **Create blank footer**); it opens in the Elementor editor, ready to customize. Press **Make live** on the Footer screen when the design is ready.
-6. Optional: open **AuraHF > Custom CSS & AI Prompt** to copy a ready made prompt describing your header or footer, and paste CSS from any AI assistant into the matching editor.
-
+4. Open **TopsyTap > Header** and click **Edit** on the Main Header to design your visual header in the builder.
+5. For the footer, open **TopsyTap > Footer** and pick a ready made template (or **Create blank footer**); it opens in the Elementor editor, ready to customize. Press **Make live** on the Footer screen when the design is ready.
+6. Optional: open **TopsyTap > AI Prompt** to copy a design prompt for your AI assistant.
 ## Changelog
+
+### 1.0.1
+- Renamed to **TopsyTap** (slug `topsytap`) for WordPress.org review: a unique, distinctive name that does not lock the plugin into header and footer only as it grows into a wider layout toolkit.
+- Removed the Custom CSS boxes and all stored-CSS output. Extra CSS belongs in Appearance > Customize > Additional CSS. The AI Prompt page stays and only generates copyable prompt text.
+- Every style and script now loads through `wp_enqueue_style` / `wp_enqueue_script` with inline CSS/JS attached to enqueued handles; no printed style or script tags.
+- All prefixes are now `topsytap_` / `TOPSYTAP_` / `TopsyTap_`. Existing headers, footers, assignments, templates and mega menu settings migrate automatically on first load, so a Replace update keeps every design exactly as it was.
+- Hello Elementor: the theme footer stays visible until a TopsyTap footer is made live, and returns when it is switched off. The same applies in reverse for the header.
 
 ### 0.0.53
 - Verified external code review (Google AI Studio read the full 0.0.51 code including JavaScript). Most findings were already handled by the 0.0.48/0.0.49 security hardening and earlier work, so nothing was rewritten blindly. Three real improvements applied: the generated header CSS is now cached in a transient keyed by a hash of the saved settings, so it regenerates only when settings change and can never serve stale styles; sticky header scroll handling is coalesced into one update per animation frame for smoother scrolling; and the mobile drawer now moves keyboard focus to its close button when opened and returns focus to the burger button when closed. Footer preset copyright bars now center the copyright text and Privacy/Terms links on mobile instead of pushing them to one side; desktop layout is unchanged. Existing headers, footers and assignments render exactly as before.
@@ -99,18 +103,16 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 - Ready made footer templates. The Footer screen now lists every footer design with a Live / Not live badge and offers three ready made templates with drawn previews: **Four Column** (logo and about text with social icons, quick links menu, services menu, contact info with a call to action button, copyright bar), **Three Column** (logo and text on one side, two menu columns on the other, social icons and contact line), and **Centered Minimal** (light centered logo, text, social icons, one menu row and copyright). Each template is built from native Elementor sections, columns and widgets and uses the site's real menus and logo where they exist, so after applying one everything is customizable in Elementor: text, menus, logo, colors. Applying a template always creates a brand new switched-off footer and opens it in Elementor; the live footer is never changed until the owner presses **Make live**, exactly one footer is live at a time, and switched-off designs can be deleted. On mobile only (767px and below) the menu and contact columns of a ready made template automatically fold into a tap-to-open accordion with smooth animation and proper aria-expanded state; on desktop and tablet everything stays open and the headings are plain headings. The brand/logo column never accordions, and without JavaScript the columns simply stay open.
 
 ### 0.0.51
-- Sticky header design is now per device, the same way widget settings already work. Desktop, tablet and mobile each have their own sticky settings: enabled, background color, text color (Automatic keeps the device row text color), height (Same as header or a custom size), animation, animation speed, blur and shadow. Changing the sticky color or design on Mobile no longer changes Desktop or Tablet, and the other way around. In the builder, Settings > Sticky header edits the device selected in the device toggle and is labeled with that device, for example "Sticky header (Mobile)", with an option to also apply the same sticky settings to the other two devices when saving. Existing headers keep rendering exactly as before: the old shared sticky design becomes the starting design for all three devices until one device is edited. The transparent header still becomes solid and sticky on every device, keeping each device row background on scroll, and the sticky logo swap still works per device. The generic `--ahf-sticky-bg`, `--ahf-sticky-height` and `--ahf-sticky-duration` CSS variables now resolve to the device being viewed, and per-device variables (`--ahf-sticky-desktop-bg`, `--ahf-sticky-tablet-bg`, `--ahf-sticky-mobile-bg`, and matching height/duration/text variables) are available for custom CSS.
+- Sticky header design is now per device, the same way widget settings already work. Desktop, tablet and mobile each have their own sticky settings: enabled, background color, text color (Automatic keeps the device row text color), height (Same as header or a custom size), animation, animation speed, blur and shadow. Changing the sticky color or design on Mobile no longer changes Desktop or Tablet, and the other way around. In the builder, Settings > Sticky header edits the device selected in the device toggle and is labeled with that device, for example "Sticky header (Mobile)", with an option to also apply the same sticky settings to the other two devices when saving. Existing headers keep rendering exactly as before: the old shared sticky design becomes the starting design for all three devices until one device is edited. The transparent header still becomes solid and sticky on every device, keeping each device row background on scroll, and the sticky logo swap still works per device. The generic `--topsytap-sticky-bg`, `--topsytap-sticky-height` and `--topsytap-sticky-duration` CSS variables now resolve to the device being viewed, and per-device variables (`--topsytap-sticky-desktop-bg`, `--topsytap-sticky-tablet-bg`, `--topsytap-sticky-mobile-bg`, and matching height/duration/text variables) are available for custom CSS.
 
 ### 0.0.50
 - Menu panels are hover-driven and can no longer get stuck or overlap. Clicking a submenu item inside a mega menu used to leave keyboard focus inside the panel, so :focus-within kept it open after the mouse moved away, and hovering the next menu opened its panel on top; a caret click also pinned the panel open with a class nothing cleared. Now, on hover devices, a dropdown or mega panel stays open only while the cursor is inside the item or its panel (with a short close delay for diagonal movement), moving to the next item closes the previous one immediately, a caret click toggles the panel closed until the cursor leaves instead of pinning it, Escape closes, and nested press-to-expand items reset when the panel closes. Keyboard focus still opens panels and keeps them while tabbing; touch devices keep tap-to-open with only one panel open at a time and tap-elsewhere to close. The categories dropdown follows the same leave-to-close rule, and the mobile drawer is unchanged.
 - No more thin white line under the header. Every row carried the light default border color (#e2e8f0), which showed as a white strip under a blue or dark header in both normal and sticky states. Row Border color is now Automatic by default: a subtle light line on light rows, and the row background itself on dark or colored rows, so the header bottom edge is clean. Choosing a border color explicitly in row settings still keeps exactly that color.
 
 ### 0.0.49
-- Residual security cleanup from the 0.0.48 audit. Custom CSS now strips @import in every CSS-escaped spelling as well (for example @\69mport), with its whole statement, while normal external background/font url(...) references keep working for users trusted with edit_css. Renderer class fragments (menu hover style, button style, drawer id, social network, menu image position) are allowlisted or passed through sanitize_html_class at output, so a poisoned stored config cannot inject extra classes. Text element HTML is only stored rich for users with the unfiltered_html capability; a multisite site admin without it keeps basic formatting only, no links, images or styles. Crafted JSON or imports carrying arrays where scalars belong now sanitize cleanly instead of raising PHP warnings. Mega menu links opening in a new tab always carry rel="noopener", merged with any existing XFN values. Telephone links go through esc_url, the footer action post id is unslashed and type-checked, theme suppression selectors keep the ">" child combinator through a CSS-only character validation instead of HTML escaping, and the header registry is no longer written to the database on a frontend read. No design or behavior change for administrators.
-
+- Residual security cleanup from the 0.0.48 audit. 
 ### 0.0.48
-- Security hardening after a full audit against WordPress plugin security practice. Header/footer templates are now administrator-only (the template post type previously used plain post capabilities, so an author could publish a template and switch it to the whole site) and are no longer exposed through the REST API. Saving Custom CSS now requires the edit_css capability, the same one WordPress requires for Customizer CSS, so multisite site admins cannot store sitewide CSS. The builder nonce and configuration are never localized for users without manage_options. Import accepts only .json files up to 1 MB, builder save/preview payloads are capped at 512 KB, assignment lists, elements per zone, label/text lengths and Custom CSS length are capped, and assignment content types must be real post types. Mega menu and Elementor Template elements only accept real Elementor library templates. Row and sticky colors are re-validated at output, the export download sends a nosniff header, and every plugin directory carries a silence index.php. No design or behavior change for administrators: existing headers render exactly as before.
-
+- Security hardening after a full audit against WordPress plugin security practice. Header/footer templates are now administrator-only (the template post type previously used plain post capabilities, so an author could publish a template and switch it to the whole site) and are no longer exposed through the REST API. Saving 
 ### 0.0.47
 - Submenu text can no longer disappear: on a blue header bar with white menu text, the white dropdown panel inherited that white and submenu items were invisible until hovered. The menu settings now carry a clearly labeled **Submenu Text Color** option right under Text Color and Hover Color in the Main Menu and Categories settings (the Mobile Hamburger keeps its Drawer & Submenu Text Color), and its Automatic default is contrast aware. Automatic keeps the same selected menu color at every submenu level when that color reads well on the dropdown background, and falls back to a strong dark color on light panels or white on dark panels when it would not, so submenu text is always readable. Choosing a Submenu Text Color explicitly still wins at every submenu depth, in mega menu columns, categories and the mobile drawer, and hover and active colors behave as before. Saved colors from the previous Dropdown Text Color setting carry over unchanged.
 
@@ -128,13 +130,13 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 - Mobile Menu Style is now also in the Mobile Hamburger element settings, where owners look for it: From Right, From Left, From Bottom, Slide Down and Popup, clearly labeled under the menu picker. It is the same single header setting as Header Settings > General, shown in both places, so changing it in one place is reflected in the other and the two can never disagree. Existing headers keep their current style (From Right unless changed).
 
 ### 0.0.42
-- Minimum PHP version back to 7.4. AuraHF again requires PHP 7.4 or later (0.0.40 had raised it to 8.1), so the plugin installs and updates on PHP 7.4 sites. The code was checked for PHP 8.0+ only syntax and functions and none were found, so no feature changes were needed for this version.
+- Minimum PHP version back to 7.4. TopsyTap again requires PHP 7.4 or later (0.0.40 had raised it to 8.1), so the plugin installs and updates on PHP 7.4 sites. The code was checked for PHP 8.0+ only syntax and functions and none were found, so no feature changes were needed for this version.
 
 ### 0.0.41
 - Fixed the sticky header looking half-open for logged-in users. The stuck header was fixed to the very top of the viewport, so its top part stayed hidden behind the WordPress admin bar. It now sits exactly below the admin bar (32px on desktop, 46px on smaller screens, and back to the viewport top on phones where the admin bar scrolls away), fully open, for every sticky animation. Logged-out visitors are unchanged.
 
 ### 0.0.40
-- Minimum PHP version raised to 8.1. AuraHF now requires PHP 8.1 or later (previously 7.4), matching the current supported PHP branches; WordPress will block activation and updates on older PHP versions until the server is upgraded. No feature changes in this version.
+- Minimum PHP version raised to 8.1. TopsyTap now requires PHP 8.1 or later (previously 7.4), matching the current supported PHP branches; WordPress will block activation and updates on older PHP versions until the server is upgraded. No feature changes in this version.
 
 ### 0.0.39
 - Transparent Header system, ready for the future and off by default: a Transparent Header switch in header Settings (General tab) with a transparent text color choice. When on, the header blends transparently over the hero at the top of the page; on scroll it smoothly becomes the solid configured background and sticks, and scrolling back to the top returns it to transparent. Existing headers are unchanged until the switch is turned on.
@@ -163,7 +165,7 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 ### 0.0.34
 - Frontend editor is now full screen, WoodMart style: clicking "Edit on frontend" takes over the whole display. The WordPress dashboard sidebar and admin bar disappear for that moment, the page and header show at their exact full size (desktop is no longer scaled down), and the builder slides in as a bottom off-canvas drawer.
 - The drawer collapses to a slim bar to reveal the full page and expands back up when you want to edit. Tablet and mobile previews keep their true 900 and 390 pixel widths, centered.
-- A clear Back button in the top bar returns to the AuraHF builder and the WordPress dashboard. Leaving with unsaved changes still asks before discarding them, and Save still publishes to the whole website for all visitors. Live preview, preview page picker and the no-leak guarantee for unsaved work are unchanged.
+- A clear Back button in the top bar returns to the TopsyTap builder and the WordPress dashboard. Leaving with unsaved changes still asks before discarding them, and Save still publishes to the whole website for all visitors. Live preview, preview page picker and the no-leak guarantee for unsaved work are unchanged.
 
 ### 0.0.33
 - Mega menu image design refined: new "Image with Mega Menu" switch on the top-level item in Appearance > Menus (Built-in columns mode). Off is the normal mega menu, clean columns only. On adds a slim, tall image area on the right side of the panel.
@@ -215,7 +217,7 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 - Sticky header animation choices in Settings, Sticky header: Slide down, Hide on scroll down and show on scroll up, Shrink smoothly, and Fade in.
 
 ### 0.0.24
-- The previous header now really disappears. A header built with Elementor Theme Builder (or the Header Footer Elementor plugin) used to stay on the page next to the AuraHF header, because it renders outside the theme's header hooks. Its wrappers are now suppressed on every theme while the AuraHF header is active, and the same applies to an Elementor-built footer once an AuraHF footer is active.
+- The previous header now really disappears. A header built with Elementor Theme Builder (or the Header Footer Elementor plugin) used to stay on the page next to the TopsyTap header, because it renders outside the theme's header hooks. Its wrappers are now suppressed on every theme while the TopsyTap header is active, and the same applies to an Elementor-built footer once an TopsyTap footer is active.
 - Fixed: hovering the menu no longer paints every menu item with the hover color. Only the item under the cursor changes now.
 - Fixed: a freshly placed Social Icons element shows its icons right away. It used to render an empty, invisible bar until every profile URL was typed in by hand.
 
@@ -231,21 +233,21 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 - Search bar styling is now sealed off from the active theme. Some themes paint every button and input on the page with their own borders and colors, which leaked into the header search box and showed a colored box around the search icon. The search field, input and icon button now carry their own complete styling, so the search bar looks the same clean way on every theme.
 
 ### 0.0.20
-- One header only, on any theme. While AuraHF is active and a header is published in the builder, the theme's own header is fully taken over, so the two never show together. Hello Elementor, Astra, GeneratePress and Kadence hand their header spot over through their own hooks, block themes get their header template part swapped for the AuraHF header, and every other classic theme has its header wrappers hidden while the AuraHF header prints at the top of the page. Deactivate the plugin and the theme header comes straight back.
+- One header only, on any theme. While TopsyTap is active and a header is published in the builder, the theme's own header is fully taken over, so the two never show together. Hello Elementor, Astra, GeneratePress and Kadence hand their header spot over through their own hooks, block themes get their header template part swapped for the TopsyTap header, and every other classic theme has its header wrappers hidden while the TopsyTap header prints at the top of the page. Deactivate the plugin and the theme header comes straight back.
 
 ### 0.0.19
-- New tagline: the plugin is now **AuraHF - All in One Header & Footer Builder**, in the plugin name and this README. The name says what the plugin is growing into: the header builder, the footer builder and the mega menu tools, all in one place.
+- New tagline: the plugin is now **TopsyTap - All in One Header & Footer Builder**, in the plugin name and this README. The name says what the plugin is growing into: the header builder, the footer builder and the mega menu tools, all in one place.
 - The README header now shows the clean lockup without a tagline line, so no old wording stays baked into the logo image.
 
 ### 0.0.18
 - New sidebar menu icon, drawn as a simple vector glyph in the style of the logo (the blue A with the green swoosh), the same way the built in WordPress menu icons are made, so it stays crisp and clear at menu size.
-- The sidebar menu name is now just AuraHF, so it fits on one line instead of wrapping.
+- The sidebar menu name is now just TopsyTap, so it fits on one line instead of wrapping.
 
 ### 0.0.17
 - The WordPress sidebar menu icon is now a transparent glyph in the style of the logo, with no white box around it, so it sits in the admin menu the same way the built in WordPress icons do. The logos inside the plugin screens and the builder are unchanged.
 
 ### 0.0.16
-- The small logo used on the plugin screens and inside the Header Builder no longer carries the tagline line; it is just the symbol and the AuraHF name, so it stays clean at small sizes. The full logo at the top of this README is unchanged.
+- The small logo used on the plugin screens and inside the Header Builder no longer carries the tagline line; it is just the symbol and the TopsyTap name, so it stays clean at small sizes. The full logo at the top of this README is unchanged.
 
 ### 0.0.15
 - The Header Builder shows the colorful logo again, the same lockup as the plugin screens. The dark rounded variant stays in the plugin as a small compressed alternate asset, ready to use.
@@ -257,19 +259,16 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 - Two logo variants, each where it reads best: the colorful logo stays in the WordPress dashboard (admin menu icon and the plugin screens, where its colors stand out), and the dark rounded logo now sits inside the Header Builder as its badge, a compact dark tile that stays sharp next to the builder title.
 
 ### 0.0.12
-- The final AuraHF logo artwork (the 4K master) now ships with the plugin, as optimized images: the symbol in the WordPress admin menu, the full lockup at the top of the Header Builder and on the Templates, Header, Footer and Custom CSS & AI Prompt screens, and the full logo at the top of this README.
-
+- The final TopsyTap logo artwork (the 4K master) now ships with the plugin, as optimized images: the symbol in the WordPress admin menu, the full lockup at the top of the Header Builder and on the Templates, Header, Footer and 
 ### 0.0.11
-- The official AuraHF logo is now part of the plugin: it sits in the WordPress admin menu as the menu icon (symbol version), at the top of the Header Builder, and on the Templates, Header, Footer and Custom CSS & AI Prompt screens. It also tops this README.
-
+- The official TopsyTap logo is now part of the plugin: it sits in the WordPress admin menu as the menu icon (symbol version), at the top of the Header Builder, and on the Templates, Header, Footer and 
 ### 0.0.10
-- Simpler menu: one top level Aura Header/Footer menu with exactly four entries: Templates, Header, Footer and Custom CSS & AI Prompt. The Elementor Templates list and Add New Template screens are gone, and so is the Elementor canvas header engine: the visual builder is the header engine.
-- Templates is new: ready made header designs will be added there in the next update; the screen already shows the first four presets (Base, eCommerce, Double Menu, Minimal) as coming soon.
+- Simpler menu: one top level TopsyTap Header/Footer menu with exactly four entries: Templates, Header, Footer and - Templates is new: ready made header designs will be added there in the next update; the screen already shows the first four presets (Base, eCommerce, Double Menu, Minimal) as coming soon.
 - Footer is new as its own page: create the site footer, open it in Elementor, or switch it off, all from one card. Existing footers keep working exactly as before.
 - The Header Builder screen no longer sits in the menu; it opens from the Header list through Edit, like other builders.
 
 ### 0.0.09
-- Multiple headers: a new Headers manager (Aura Header/Footer, Headers) lists every saved header with search by name, Add new header, Edit, Duplicate, Set as default (gold star), Delete, Export to a JSON file and Import header from one. The layout you already had becomes the Main Header, untouched.
+- Multiple headers: a new Headers manager (TopsyTap Header/Footer, Headers) lists every saved header with search by name, Add new header, Edit, Duplicate, Set as default (gold star), Delete, Export to a JSON file and Import header from one. The layout you already had becomes the Main Header, untouched.
 - The builder now edits one header at a time: a top strip with a back arrow to the manager, an editable header name, and a Default header badge (or a Set as default button). Saving stores the layout under that header only.
 - Header assignments: from the manager, a header can be assigned to specific pages, posts or products, or to a whole content type (Pages, Posts, Products). A specific item wins over a content type, which wins over the site default header.
 
@@ -318,8 +317,7 @@ AuraHF is an independent project. It is not affiliated with or endorsed by xtemo
 - Per-element style settings: text color, hover color, font size, icon size and spacing, stored per element instance.
 - Dynamic CSS generator emits per-instance rules from the saved layout, with mobile rules inside `@media (max-width: 1024px)`, attached to the frontend header stylesheet.
 - Header AI prompt includes the actual layout structure, the fixed class map, the breakpoints, the real generated dynamic CSS and the current custom CSS.
-- Footer section on the Custom CSS page: separate footer Custom CSS editor (option `ahf_footer_custom_css`) and a footer AI prompt describing the footer wrapper and the active Elementor footer template.
-- Elementor header and footer templates, plus theme compatibility for Hello Elementor, Astra, GeneratePress and Kadence.
+- Footer section on the - Elementor header and footer templates, plus theme compatibility for Hello Elementor, Astra, GeneratePress and Kadence.
 
 ## License
 

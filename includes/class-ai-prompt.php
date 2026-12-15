@@ -1,35 +1,49 @@
 <?php
 /**
- * XSS-Safe Custom CSS Studio & Dynamic Auto AI Design Prompt Generator.
+ * Auto AI Design Prompt Generator.
  *
  * The header prompt is generated from the actual saved builder layout and
  * embeds the real dynamic CSS the plugin generates for that layout, so an
- * AI assistant edits true code instead of guessing class names. The same
- * page carries a separate footer CSS editor and footer AI prompt.
+ * AI assistant edits true code instead of guessing class names. The page
+ * only generates prompt text to copy; it accepts and outputs no CSS.
+ * Owners who want extra CSS use the WordPress Customizer Additional CSS.
  *
- * @package AuraHF
+ * @package TopsyTap
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class AuraHF_AI_Prompt {
+class TopsyTap_AI_Prompt {
 
 	public function __construct() {
 		add_action( 'admin_menu', [ $this, 'register_submenu' ], 15 );
-		add_action( 'wp_head', [ $this, 'output_custom_css' ], 999 );
+		add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_copy_script' ] );
 	}
 
 	public function register_submenu() {
 		add_submenu_page(
-			'aura-hf',
-			__( 'Custom CSS & AI Prompt', 'aura-hf' ),
-			__( 'Custom CSS & AI Prompt', 'aura-hf' ),
+			'topsytap',
+			__( 'AI Prompt', 'topsytap' ),
+			__( 'AI Prompt', 'topsytap' ),
 			'manage_options',
-			'ahf-custom-css',
+			'topsytap-ai-prompt',
 			[ $this, 'render_settings_page' ]
 		);
+	}
+
+	/**
+	 * Copy-button script, enqueued only on the AI Prompt page.
+	 *
+	 * @param string $hook Current admin page hook.
+	 */
+	public function enqueue_copy_script( $hook ) {
+		if ( 'topsytap_page_topsytap-ai-prompt' !== $hook ) {
+			return;
+		}
+		wp_enqueue_style( 'topsytap-admin-builder', TOPSYTAP_URL . 'assets/css/admin-builder.css', [], TOPSYTAP_VERSION );
+		wp_enqueue_script( 'topsytap-ai-prompt', TOPSYTAP_URL . 'assets/js/admin-ai-prompt.js', [], TOPSYTAP_VERSION, true );
 	}
 
 	/**
@@ -82,8 +96,8 @@ class AuraHF_AI_Prompt {
 			'mobile'  => 'Mobile (767px and below)',
 		];
 		foreach ( $device_names as $device => $device_label ) {
-			$lines[] = '- Device layout: ' . $device_label . ' (wrapper class .ahf-device-' . $device . ')';
-			$device_sticky = AuraHF_Security::sanitize_sticky_settings(
+			$lines[] = '- Device layout: ' . $device_label . ' (wrapper class .topsytap-device-' . $device . ')';
+			$device_sticky = TopsyTap_Security::sanitize_sticky_settings(
 				$config['devices'][ $device ]['sticky'] ?? null,
 				is_array( $config['sticky'] ?? null ) ? $config['sticky'] : []
 			);
@@ -94,9 +108,9 @@ class AuraHF_AI_Prompt {
 				. ', height ' . ( 'custom' === $device_sticky['height_mode'] ? $device_sticky['height'] . 'px custom' : 'same as header' )
 				. ', blur ' . ( ! empty( $device_sticky['blur'] ) ? 'on' : 'off' )
 				. ', shadow ' . $device_sticky['shadow']
-				. '. CSS variables: --ahf-sticky-' . $device . '-bg, --ahf-sticky-' . $device . '-height, --ahf-sticky-' . $device . '-duration'
-				. ( '' !== $device_sticky['text_color'] ? ', --ahf-sticky-' . $device . '-text' : '' )
-				. '; the generic --ahf-sticky-bg/-height/-duration variables resolve to the current device.';
+				. '. CSS variables: --topsytap-sticky-' . $device . '-bg, --topsytap-sticky-' . $device . '-height, --topsytap-sticky-' . $device . '-duration'
+				. ( '' !== $device_sticky['text_color'] ? ', --topsytap-sticky-' . $device . '-text' : '' )
+				. '; the generic --topsytap-sticky-bg/-height/-duration variables resolve to the current device.';
 			foreach ( $row_names as $row_key => $row_label ) {
 				$row = $config['devices'][ $device ]['rows'][ $row_key ] ?? null;
 				if ( empty( $row ) || empty( $row['enabled'] ) ) {
@@ -114,7 +128,7 @@ class AuraHF_AI_Prompt {
 					$placed = [];
 					foreach ( $items as $item ) {
 						$type     = $item['type'] ?? '';
-						$placed[] = ( $names[ $type ] ?? $type ) . ' (instance class .ahf-el-' . sanitize_key( $item['id'] ?? '' ) . ')';
+						$placed[] = ( $names[ $type ] ?? $type ) . ' (instance class .topsytap-el-' . sanitize_key( $item['id'] ?? '' ) . ')';
 					}
 					$lines[] = '    - ' . ucfirst( $zone ) . ' zone: ' . implode( ', ', $placed );
 				}
@@ -124,50 +138,48 @@ class AuraHF_AI_Prompt {
 		return implode( "\n", $lines );
 	}
 
-	private function build_dynamic_ai_prompt( $current_css ) {
-		$config     = AuraHF_Header_Builder_Admin::get_config();
+	private function build_dynamic_ai_prompt() {
+		$config     = TopsyTap_Header_Builder_Admin::get_config();
 		$structure  = $this->describe_layout_structure( $config );
-		$dynamic_css = AuraHF_Dynamic_CSS::generate( $config );
+		$dynamic_css = TopsyTap_Dynamic_CSS::generate( $config );
 
-		return "You are a senior WordPress & CSS UI architect. Customize the styling of my AuraHF header using ONLY clean, modern, responsive CSS. Never rename or remove the classes listed below, and never break the flexbox alignment or the mobile drawer behavior.\n\n"
+		return "You are a senior WordPress & CSS UI architect. Customize the styling of my TopsyTap header using ONLY clean, modern, responsive CSS. Never rename or remove the classes listed below, and never break the flexbox alignment or the mobile drawer behavior.\n\n"
 			. "### How This Header Is Structured (my actual saved layout):\n"
 			. $structure . "\n\n"
 			. "### Fixed CSS Class Architecture (Do Not Alter Class Names):\n"
-			. "- Outer Site Header Wrapper: `.ahf-site-header`\n"
-			. "- Sticky Header Active State: `.ahf-site-header.is-stuck`\n"
-			. "- Header Rows: `.ahf-top-bar`, `.ahf-main-header`, `.ahf-bottom-header` (each also `.ahf-header-row`)\n"
-			. "- Row Inner Container: `.ahf-header-row .ahf-container`\n"
-			. "- Zone Containers: `.ahf-zone-left`, `.ahf-zone-center`, `.ahf-zone-right`\n"
-			. "- Every element also carries a unique instance class `.ahf-el-{id}` (listed in the structure above). Use instance classes when a change must affect only one element.\n"
-			. "- Brand Logo: `.ahf-brand-logo`, logo image `.ahf-brand-logo img`, text fallback `.ahf-site-title-text`\n"
-			. "- Primary Menu List: `.ahf-nav-menu`\n"
-			. "- Top-Level Menu Links: `.ahf-nav-menu > li > .ahf-link-row > a`\n"
-			. "- Mega Menu Dropdown Panel: `.ahf-mega-menu-panel` (Built-in columns mode adds `.ahf-mega-panel-columns`, columns `.ahf-mega-column`, headings `.ahf-mega-column-heading`, links `.ahf-mega-column-link`, featured image `.ahf-mega-featured`; full width adds `.ahf-mega-panel-full`)\n"
-			. "- Categories Menu: `.ahf-categories-menu`, trigger `.ahf-categories-trigger`, panel `.ahf-categories-dropdown`\n"
-			. "- Smart Call Button: `.ahf-call-btn`, phone text `.ahf-call-text`, icon `.ahf-call-icon`. Display is the owner choice per device layout: `.ahf-call-icon-only` is the round icon button, `.ahf-call-with-number` shows icon plus number (unset defaults to number on desktop, icon only on tablet/mobile)\n"
-			. "- Search Form: `.ahf-search-form`, input `.ahf-search-input`\n"
-			. "- Social Icons Bar: `.ahf-social-bar`, links `.ahf-social-link` plus a per-network class `.ahf-social-{network}` (facebook, instagram, youtube, linkedin, x, tiktok, whatsapp, telegram, pinterest, threads, snapchat, reddit, twitch, discord, github, dribbble, behance, spotify, vimeo, email, phone, website). The owner enables each network in the element settings and at most four icons are shown, the first four enabled in that order\n"
-			. "- CTA Button: `.ahf-cta-btn`\n"
-			. "- Spacer: `.ahf-spacer` (fixed pixel width set by the dynamic CSS below)\n"
-			. "- Divider: `.ahf-divider` (vertical line, height and color set by the dynamic CSS below)\n"
-			. "- Icon Links (shared): `.ahf-icon-link`, icon `.ahf-icon-link-icon`, label `.ahf-icon-link-label`\n"
-			. "- WooCommerce Cart Link: `.ahf-cart-link`, live count badge `.ahf-cart-count`, subtotal `.ahf-cart-subtotal`\n"
-			. "- Wishlist Link: `.ahf-wishlist-link`, count `.ahf-wishlist-count`\n"
-			. "- Compare Link: `.ahf-compare-link`, count `.ahf-compare-count`\n"
-			. "- My Account Link: `.ahf-account-link`\n"
-			. "- Custom Text Element: `.ahf-text-element`\n"
-			. "- Mobile Hamburger Button: `.ahf-mobile-toggle`, optional label `.ahf-toggle-label`\n"
-			. "- Every widget also carries owner settings for typography (weight, letter spacing, transform), hover effect, entrance animation, shadow and transition speed, emitted in the dynamic CSS below scoped to its instance class; keep those rules when editing. Logo variants: `.ahf-logo-img-main`, `.ahf-logo-img-sticky` (shown while stuck), `.ahf-logo-img-transparent` (shown over the hero). CTA icon `.ahf-cta-icon`, text link `.ahf-text-link`.\n"
-			. "- Mobile Off-Canvas Drawer: `.ahf-mobile-drawer`\n\n"
+			. "- Outer Site Header Wrapper: `.topsytap-site-header`\n"
+			. "- Sticky Header Active State: `.topsytap-site-header.is-stuck`\n"
+			. "- Header Rows: `.topsytap-top-bar`, `.topsytap-main-header`, `.topsytap-bottom-header` (each also `.topsytap-header-row`)\n"
+			. "- Row Inner Container: `.topsytap-header-row .topsytap-container`\n"
+			. "- Zone Containers: `.topsytap-zone-left`, `.topsytap-zone-center`, `.topsytap-zone-right`\n"
+			. "- Every element also carries a unique instance class `.topsytap-el-{id}` (listed in the structure above). Use instance classes when a change must affect only one element.\n"
+			. "- Brand Logo: `.topsytap-brand-logo`, logo image `.topsytap-brand-logo img`, text fallback `.topsytap-site-title-text`\n"
+			. "- Primary Menu List: `.topsytap-nav-menu`\n"
+			. "- Top-Level Menu Links: `.topsytap-nav-menu > li > .topsytap-link-row > a`\n"
+			. "- Mega Menu Dropdown Panel: `.topsytap-mega-menu-panel` (Built-in columns mode adds `.topsytap-mega-panel-columns`, columns `.topsytap-mega-column`, headings `.topsytap-mega-column-heading`, links `.topsytap-mega-column-link`, featured image `.topsytap-mega-featured`; full width adds `.topsytap-mega-panel-full`)\n"
+			. "- Categories Menu: `.topsytap-categories-menu`, trigger `.topsytap-categories-trigger`, panel `.topsytap-categories-dropdown`\n"
+			. "- Smart Call Button: `.topsytap-call-btn`, phone text `.topsytap-call-text`, icon `.topsytap-call-icon`. Display is the owner choice per device layout: `.topsytap-call-icon-only` is the round icon button, `.topsytap-call-with-number` shows icon plus number (unset defaults to number on desktop, icon only on tablet/mobile)\n"
+			. "- Search Form: `.topsytap-search-form`, input `.topsytap-search-input`\n"
+			. "- Social Icons Bar: `.topsytap-social-bar`, links `.topsytap-social-link` plus a per-network class `.topsytap-social-{network}` (facebook, instagram, youtube, linkedin, x, tiktok, whatsapp, telegram, pinterest, threads, snapchat, reddit, twitch, discord, github, dribbble, behance, spotify, vimeo, email, phone, website). The owner enables each network in the element settings and at most four icons are shown, the first four enabled in that order\n"
+			. "- CTA Button: `.topsytap-cta-btn`\n"
+			. "- Spacer: `.topsytap-spacer` (fixed pixel width set by the dynamic CSS below)\n"
+			. "- Divider: `.topsytap-divider` (vertical line, height and color set by the dynamic CSS below)\n"
+			. "- Icon Links (shared): `.topsytap-icon-link`, icon `.topsytap-icon-link-icon`, label `.topsytap-icon-link-label`\n"
+			. "- WooCommerce Cart Link: `.topsytap-cart-link`, live count badge `.topsytap-cart-count`, subtotal `.topsytap-cart-subtotal`\n"
+			. "- Wishlist Link: `.topsytap-wishlist-link`, count `.topsytap-wishlist-count`\n"
+			. "- Compare Link: `.topsytap-compare-link`, count `.topsytap-compare-count`\n"
+			. "- My Account Link: `.topsytap-account-link`\n"
+			. "- Custom Text Element: `.topsytap-text-element`\n"
+			. "- Mobile Hamburger Button: `.topsytap-mobile-toggle`, optional label `.topsytap-toggle-label`\n"
+			. "- Every widget also carries owner settings for typography (weight, letter spacing, transform), hover effect, entrance animation, shadow and transition speed, emitted in the dynamic CSS below scoped to its instance class; keep those rules when editing. Logo variants: `.topsytap-logo-img-main`, `.topsytap-logo-img-sticky` (shown while stuck), `.topsytap-logo-img-transparent` (shown over the hero). CTA icon `.topsytap-cta-icon`, text link `.topsytap-text-link`.\n"
+			. "- Mobile Off-Canvas Drawer: `.topsytap-mobile-drawer`\n\n"
 			. "### Responsive Breakpoints:\n"
-			. "- Desktop, tablet and mobile each have their own separate layout and settings. All three are in the page, wrapped in `.ahf-device-desktop`, `.ahf-device-tablet` and `.ahf-device-mobile`, and CSS shows exactly one per breakpoint: desktop at 1025px and above, tablet between 768px and 1024px, mobile at 767px and below. Scope a rule with the device wrapper class when it must affect only one device, because the same instance class can exist in all three.\n"
-			. "- At or below 1024px (`@media (max-width: 1024px)`) the mobile hamburger (`.ahf-mobile-toggle`) appears. The smart call button follows its per-device Display setting, it no longer auto-shrinks.\n\n"
+			. "- Desktop, tablet and mobile each have their own separate layout and settings. All three are in the page, wrapped in `.topsytap-device-desktop`, `.topsytap-device-tablet` and `.topsytap-device-mobile`, and CSS shows exactly one per breakpoint: desktop at 1025px and above, tablet between 768px and 1024px, mobile at 767px and below. Scope a rule with the device wrapper class when it must affect only one device, because the same instance class can exist in all three.\n"
+			. "- At or below 1024px (`@media (max-width: 1024px)`) the mobile hamburger (`.topsytap-mobile-toggle`) appears. The smart call button follows its per-device Display setting, it no longer auto-shrinks.\n\n"
 			. "### The Actual CSS This Plugin Generates For My Current Header (edit this real code, do not invent selectors):\n"
 			. "```css\n" . ( '' !== trim( $dynamic_css ) ? $dynamic_css : '/* No per-element dynamic CSS is generated for the current layout. */' ) . "\n```\n\n"
-			. "### My Current Custom CSS (already active on the site):\n"
-			. "```css\n" . ( ! empty( $current_css ) ? $current_css : '/* No custom CSS applied yet */' ) . "\n```\n\n"
 			. "### My Design Request:\n"
-			. "[Describe your target design, color palette, hover effects, or the reference website here. Return ONLY the complete modified CSS, ready to paste into the Custom CSS box.]";
+			. "[Describe your target design, color palette, hover effects, or the reference website here. Return ONLY the complete CSS, ready to paste into Appearance > Customize > Additional CSS in WordPress.]";
 	}
 
 	/**
@@ -177,7 +189,7 @@ class AuraHF_AI_Prompt {
 	 */
 	private function get_active_footer_template() {
 		$query = new WP_Query( [
-			'post_type'      => 'ahf_template',
+			'post_type'      => 'topsytap_template',
 			'post_status'    => 'publish',
 			'posts_per_page' => 1,
 			'fields'         => 'ids',
@@ -185,11 +197,11 @@ class AuraHF_AI_Prompt {
 			'meta_query'     => [
 				'relation' => 'AND',
 				[
-					'key'   => '_ahf_template_type',
+					'key'   => '_topsytap_template_type',
 					'value' => 'footer',
 				],
 				[
-					'key'   => '_ahf_display_status',
+					'key'   => '_topsytap_display_status',
 					'value' => 'entire_site',
 				],
 			],
@@ -206,34 +218,32 @@ class AuraHF_AI_Prompt {
 		];
 	}
 
-	private function build_footer_ai_prompt( $current_footer_css ) {
+	private function build_footer_ai_prompt() {
 		$template = $this->get_active_footer_template();
 
 		if ( $template ) {
 			$template_line = '- Active footer template: "' . $template['title'] . '" (Elementor template ID ' . $template['id'] . '), displayed on the entire site.';
 		} else {
-			$template_line = '- No active entire-site footer template right now. The site theme footer is used until an AuraHF footer template is published with display rule "Entire Site".';
+			$template_line = '- No active entire-site footer template right now. The site theme footer is used until a TopsyTap footer template is published with display rule "Entire Site".';
 		}
 
-		return "You are a senior WordPress & CSS UI architect. Customize the styling of my AuraHF footer using ONLY clean, modern, responsive CSS. Never rename or remove the classes listed below.\n\n"
+		return "You are a senior WordPress & CSS UI architect. Customize the styling of my TopsyTap footer using ONLY clean, modern, responsive CSS. Never rename or remove the classes listed below.\n\n"
 			. "### How This Footer Is Structured:\n"
-			. "- The footer is printed inside a wrapper element: `<footer id=\"ahf-site-footer\" class=\"ahf-site-footer ahf-main-footer\">`.\n"
+			. "- The footer is printed inside a wrapper element: `<footer id=\"topsytap-site-footer\" class=\"topsytap-site-footer topsytap-main-footer\">`.\n"
 			. $template_line . "\n"
-			. "- The content inside the wrapper is a full Elementor template. It is designed in the Elementor editor with containers and columns, exactly like a normal Elementor section: the user arranges containers, sets how many columns each container holds, and places widgets inside. Elementor generates its own element classes inside the template; the stable AuraHF selectors you may rely on are the wrapper classes above.\n"
-			. "- Footer custom CSS (the box next to this prompt) is printed in wp_head after the header custom CSS, inside a style tag marked `ahf-footer-custom-css`, so footer rules can build on header rules.\n\n"
+			. "- The content inside the wrapper is a full Elementor template. It is designed in the Elementor editor with containers and columns, exactly like a normal Elementor section: the user arranges containers, sets how many columns each container holds, and places widgets inside. Elementor generates its own element classes inside the template; the stable TopsyTap selectors you may rely on are the wrapper classes above.\n"
+			. "- Extra CSS belongs in Appearance > Customize > Additional CSS in WordPress; TopsyTap itself stores and prints no user CSS.\n\n"
 			. "### Fixed CSS Class Architecture (Do Not Alter Class Names):\n"
-			. "- Footer Wrapper: `#ahf-site-footer`, `.ahf-site-footer`, `.ahf-main-footer`\n"
-			. "- Anything inside the wrapper belongs to the active Elementor template; target it as `#ahf-site-footer .your-selector` to raise specificity safely.\n"
-			. "- Ready made footer templates (Four Column, Three Column, Centered Minimal) add stable classes you may style: `.ahf-footer-preset` with `.ahf-footer-preset--four`, `.ahf-footer-preset--three` or `.ahf-footer-preset--centered`, plus `.ahf-footer-main`, `.ahf-footer-bottom`, `.ahf-footer-col`, `.ahf-footer-brand`, `.ahf-footer-logo`, `.ahf-footer-socials`, `.ahf-footer-menu`, `.ahf-footer-contact` and `.ahf-footer-cta`. Preset link colors come from the CSS variables `--ahf-footer-link`, `--ahf-footer-link-hover`, `--ahf-footer-border` and `--ahf-footer-toggle` set on `.ahf-footer-preset`.\n"
-			. "- Preset menu and contact columns carry `.ahf-footer-accordion` with an `.ahf-footer-accordion-title` heading. At or below 767px only, AuraHF turns each such column into a tap-to-open accordion (`.ahf-footer-accordion-toggle`, `.ahf-footer-accordion-panel`); on desktop and tablet every column stays open and headings are plain headings. Never hide accordion content with your own CSS above 767px.\n\n"
+			. "- Footer Wrapper: `#topsytap-site-footer`, `.topsytap-site-footer`, `.topsytap-main-footer`\n"
+			. "- Anything inside the wrapper belongs to the active Elementor template; target it as `#topsytap-site-footer .your-selector` to raise specificity safely.\n"
+			. "- Ready made footer templates (Four Column, Three Column, Centered Minimal) add stable classes you may style: `.topsytap-footer-preset` with `.topsytap-footer-preset--four`, `.topsytap-footer-preset--three` or `.topsytap-footer-preset--centered`, plus `.topsytap-footer-main`, `.topsytap-footer-bottom`, `.topsytap-footer-col`, `.topsytap-footer-brand`, `.topsytap-footer-logo`, `.topsytap-footer-socials`, `.topsytap-footer-menu`, `.topsytap-footer-contact` and `.topsytap-footer-cta`. Preset link colors come from the CSS variables `--topsytap-footer-link`, `--topsytap-footer-link-hover`, `--topsytap-footer-border` and `--topsytap-footer-toggle` set on `.topsytap-footer-preset`.\n"
+			. "- Preset menu and contact columns carry `.topsytap-footer-accordion` with an `.topsytap-footer-accordion-title` heading. At or below 767px only, TopsyTap turns each such column into a tap-to-open accordion (`.topsytap-footer-accordion-toggle`, `.topsytap-footer-accordion-panel`); on desktop and tablet every column stays open and headings are plain headings. Never hide accordion content with your own CSS above 767px.\n\n"
 			. "### Responsive Breakpoints:\n"
 			. "- Desktop layout applies above 1024px.\n"
 			. "- Mobile layout applies at or below 1024px: `@media (max-width: 1024px)`.\n"
 			. "- Small mobile adjustments may use `@media (max-width: 767px)`.\n\n"
-			. "### My Current Footer Custom CSS (already active on the site):\n"
-			. "```css\n" . ( ! empty( $current_footer_css ) ? $current_footer_css : '/* No footer custom CSS applied yet */' ) . "\n```\n\n"
 			. "### My Design Request:\n"
-			. "[Describe your target footer design, colors, spacing, or the reference website here. Return ONLY the complete CSS, ready to paste into the Footer Custom CSS box.]";
+			. "[Describe your target footer design, colors, spacing, or the reference website here. Return ONLY the complete CSS, ready to paste into Appearance > Customize > Additional CSS in WordPress.]";
 	}
 
 	public function render_settings_page() {
@@ -241,123 +251,37 @@ class AuraHF_AI_Prompt {
 			return;
 		}
 
-		// Custom CSS gate (0.0.48): saving CSS requires the edit_css
-		// capability, the same one core requires for Customizer CSS.
-		// Single site administrators have it; multisite site admins
-		// do not, so they cannot store sitewide CSS.
-		$saved_header_notice = false;
-		if ( isset( $_POST['ahf_save_css_submit'] ) && AuraHF_Security::verify_request( 'ahf_css_nonce', 'ahf_save_custom_css', 'edit_css' ) ) {
-			$raw_css       = isset( $_POST['ahf_custom_css'] ) ? wp_unslash( $_POST['ahf_custom_css'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-			$sanitized_css = AuraHF_Security::sanitize_css( $raw_css );
-			update_option( 'ahf_global_custom_css', $sanitized_css );
-			$saved_header_notice = true;
-		}
+		$ai_prompt        = $this->build_dynamic_ai_prompt();
+		$footer_ai_prompt = $this->build_footer_ai_prompt();
 
-		$saved_footer_notice = false;
-		if ( isset( $_POST['ahf_save_footer_css_submit'] ) && AuraHF_Security::verify_request( 'ahf_footer_css_nonce', 'ahf_save_footer_custom_css', 'edit_css' ) ) {
-			$raw_footer_css       = isset( $_POST['ahf_footer_custom_css'] ) ? wp_unslash( $_POST['ahf_footer_custom_css'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-			$sanitized_footer_css = AuraHF_Security::sanitize_css( $raw_footer_css );
-			update_option( 'ahf_footer_custom_css', $sanitized_footer_css );
-			$saved_footer_notice = true;
-		}
-
-		$current_css        = get_option( 'ahf_global_custom_css', '' );
-		$current_footer_css = get_option( 'ahf_footer_custom_css', '' );
-		$ai_prompt          = $this->build_dynamic_ai_prompt( $current_css );
-		$footer_ai_prompt   = $this->build_footer_ai_prompt( $current_footer_css );
-
-		$editor_style = 'width:100%; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13px; line-height:1.55; background:#0f172a; color:#e2e8f0; padding:14px; border-radius:6px; border:1px solid #334155;';
-		$prompt_style = 'width:100%; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px; line-height:1.5; background:#f8fafc; color:#1e293b; padding:14px; border-radius:6px; border:1px solid #cbd5e1;';
-		$card_style   = 'background:#fff; padding:22px; border:1px solid #cbd5e1; border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,0.05);';
 		?>
 		<div class="wrap">
-			<img src="<?php echo esc_url( AHF_URL . 'assets/images/aurahf-lockup.svg' ); ?>" alt="AuraHF" style="height:64px;width:auto;display:block;margin:14px 0 6px;">
-			<h1><?php esc_html_e( 'AuraHF — Custom CSS Studio & Auto AI Design Prompt', 'aura-hf' ); ?></h1>
+			<img src="<?php echo esc_url( TOPSYTAP_URL . 'assets/images/topsytap-lockup.svg' ); ?>" alt="TopsyTap" class="topsytap-page-logo" style="margin:14px 0 6px;">
+			<h1><?php esc_html_e( 'AI Prompt', 'topsytap' ); ?></h1>
+			<p style="color:#475569; max-width:760px;"><?php esc_html_e( 'Copy a prompt into your AI assistant to get design ideas for your header or footer. Each prompt describes your actual saved layout. If the assistant gives you CSS, paste it in Appearance > Customize > Additional CSS.', 'topsytap' ); ?></p>
 
-			<?php if ( $saved_header_notice ) : ?>
-				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Header custom CSS sanitized and saved successfully.', 'aura-hf' ); ?></p></div>
-			<?php endif; ?>
-			<?php if ( $saved_footer_notice ) : ?>
-				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Footer custom CSS sanitized and saved successfully.', 'aura-hf' ); ?></p></div>
-			<?php endif; ?>
-
-			<h2 style="margin-top:24px;"><?php esc_html_e( 'Header', 'aura-hf' ); ?></h2>
-			<div style="display:grid; grid-template-columns: 1fr 1fr; gap:24px; margin-top:12px;">
-				<div style="<?php echo esc_attr( $card_style ); ?>">
-					<h3 style="margin-top:0;"><?php esc_html_e( '1. Header Custom CSS Editor (XSS-Protected)', 'aura-hf' ); ?></h3>
-					<p style="color:#475569;"><?php esc_html_e( 'Paste the CSS generated by your AI assistant below. All HTML tags and unsafe expressions are automatically stripped before saving.', 'aura-hf' ); ?></p>
-					<form method="post">
-						<?php wp_nonce_field( 'ahf_save_custom_css', 'ahf_css_nonce' ); ?>
-						<textarea name="ahf_custom_css" rows="20" style="<?php echo esc_attr( $editor_style ); ?>" placeholder=".ahf-main-header { box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); }"><?php echo esc_textarea( $current_css ); ?></textarea>
-						<p style="margin-bottom:0;">
-							<button type="submit" name="ahf_save_css_submit" class="button button-primary button-large"><?php esc_html_e( 'Save Header Custom CSS', 'aura-hf' ); ?></button>
-						</p>
-					</form>
-				</div>
-
-				<div style="<?php echo esc_attr( $card_style ); ?>">
-					<h3 style="margin-top:0;"><?php esc_html_e( '2. Auto-Generated AI Prompt (Header)', 'aura-hf' ); ?></h3>
-					<p style="color:#475569;"><?php esc_html_e( 'Copy this prompt into your AI assistant. It contains your actual header structure, the fixed class map, the breakpoints, and the real CSS the plugin generates for your current header.', 'aura-hf' ); ?></p>
-					<textarea id="ahf-ai-prompt-box" rows="20" readonly style="<?php echo esc_attr( $prompt_style ); ?>"><?php echo esc_textarea( $ai_prompt ); ?></textarea>
+			<div class="topsytap-ai-grid">
+				<div class="topsytap-ai-card">
+					<h2><?php esc_html_e( 'Header AI Prompt', 'topsytap' ); ?></h2>
+					<p><?php esc_html_e( 'Contains your actual header structure, the fixed class map, the breakpoints, and the real CSS the plugin generates for your current header.', 'topsytap' ); ?></p>
+					<textarea id="topsytap-ai-prompt-box" rows="20" readonly class="topsytap-ai-prompt-box"><?php echo esc_textarea( $ai_prompt ); ?></textarea>
 					<p style="margin-bottom:0;">
-						<button type="button" class="button button-secondary button-large ahf-copy-btn" data-target="ahf-ai-prompt-box" data-status="ahf-copy-status"><?php esc_html_e( 'Copy Header AI Prompt', 'aura-hf' ); ?></button>
-						<span id="ahf-copy-status" style="margin-left:12px; color:#16a34a; font-weight:600;"></span>
+						<button type="button" class="button button-primary button-large topsytap-copy-btn" data-target="topsytap-ai-prompt-box" data-status="topsytap-copy-status"><?php esc_html_e( 'Copy Header AI Prompt', 'topsytap' ); ?></button>
+						<span id="topsytap-copy-status" class="topsytap-copy-status"></span>
 					</p>
 				</div>
-			</div>
 
-			<h2 style="margin-top:32px;"><?php esc_html_e( 'Footer', 'aura-hf' ); ?></h2>
-			<div style="display:grid; grid-template-columns: 1fr 1fr; gap:24px; margin-top:12px;">
-				<div style="<?php echo esc_attr( $card_style ); ?>">
-					<h3 style="margin-top:0;"><?php esc_html_e( '3. Footer Custom CSS Editor (XSS-Protected)', 'aura-hf' ); ?></h3>
-					<p style="color:#475569;"><?php esc_html_e( 'CSS for the footer only. It is printed on the site after the header custom CSS, inside a style tag marked ahf-footer-custom-css.', 'aura-hf' ); ?></p>
-					<form method="post">
-						<?php wp_nonce_field( 'ahf_save_footer_custom_css', 'ahf_footer_css_nonce' ); ?>
-						<textarea name="ahf_footer_custom_css" rows="16" style="<?php echo esc_attr( $editor_style ); ?>" placeholder=".ahf-site-footer { letter-spacing: 0.01em; }"><?php echo esc_textarea( $current_footer_css ); ?></textarea>
-						<p style="margin-bottom:0;">
-							<button type="submit" name="ahf_save_footer_css_submit" class="button button-primary button-large"><?php esc_html_e( 'Save Footer Custom CSS', 'aura-hf' ); ?></button>
-						</p>
-					</form>
-				</div>
-
-				<div style="<?php echo esc_attr( $card_style ); ?>">
-					<h3 style="margin-top:0;"><?php esc_html_e( '4. Auto-Generated AI Prompt (Footer)', 'aura-hf' ); ?></h3>
-					<p style="color:#475569;"><?php esc_html_e( 'Copy this prompt into your AI assistant to restyle the footer. It explains the footer wrapper and how the Elementor footer template inside it is built.', 'aura-hf' ); ?></p>
-					<textarea id="ahf-footer-ai-prompt-box" rows="16" readonly style="<?php echo esc_attr( $prompt_style ); ?>"><?php echo esc_textarea( $footer_ai_prompt ); ?></textarea>
+				<div class="topsytap-ai-card">
+					<h2><?php esc_html_e( 'Footer AI Prompt', 'topsytap' ); ?></h2>
+					<p><?php esc_html_e( 'Explains the footer wrapper and how the Elementor footer template inside it is built, so an AI assistant can suggest footer styling.', 'topsytap' ); ?></p>
+					<textarea id="topsytap-footer-ai-prompt-box" rows="20" readonly class="topsytap-ai-prompt-box"><?php echo esc_textarea( $footer_ai_prompt ); ?></textarea>
 					<p style="margin-bottom:0;">
-						<button type="button" class="button button-secondary button-large ahf-copy-btn" data-target="ahf-footer-ai-prompt-box" data-status="ahf-footer-copy-status"><?php esc_html_e( 'Copy Footer AI Prompt', 'aura-hf' ); ?></button>
-						<span id="ahf-footer-copy-status" style="margin-left:12px; color:#16a34a; font-weight:600;"></span>
+						<button type="button" class="button button-primary button-large topsytap-copy-btn" data-target="topsytap-footer-ai-prompt-box" data-status="topsytap-footer-copy-status"><?php esc_html_e( 'Copy Footer AI Prompt', 'topsytap' ); ?></button>
+						<span id="topsytap-footer-copy-status" class="topsytap-copy-status"></span>
 					</p>
 				</div>
 			</div>
 		</div>
-
-		<script>
-		document.querySelectorAll('.ahf-copy-btn').forEach(function (btn) {
-			btn.addEventListener('click', function () {
-				const box = document.getElementById(btn.getAttribute('data-target'));
-				const status = document.getElementById(btn.getAttribute('data-status'));
-				if (!box || !status) return;
-				box.select();
-				navigator.clipboard.writeText(box.value).then(function () {
-					status.textContent = 'Prompt copied to clipboard!';
-					setTimeout(function () { status.textContent = ''; }, 3000);
-				});
-			});
-		});
-		</script>
 		<?php
-	}
-
-	public function output_custom_css() {
-		$css = get_option( 'ahf_global_custom_css', '' );
-		if ( ! empty( $css ) ) {
-			echo "\n<style id=\"ahf-global-custom-css\">\n" . AuraHF_Security::sanitize_css( $css ) . "\n</style>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		}
-
-		$footer_css = get_option( 'ahf_footer_custom_css', '' );
-		if ( ! empty( $footer_css ) ) {
-			echo "\n<style id=\"ahf-footer-custom-css\">\n/* AuraHF Footer Custom CSS */\n" . AuraHF_Security::sanitize_css( $footer_css ) . "\n</style>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		}
 	}
 }

@@ -27,7 +27,7 @@
 		li.querySelectorAll('.is-submenu-open').forEach(function (el) {
 			el.classList.remove('is-submenu-open');
 		});
-		li.querySelectorAll('.ahf-submenu-toggle').forEach(function (btn) {
+		li.querySelectorAll('.topsytap-submenu-toggle').forEach(function (btn) {
 			btn.setAttribute('aria-expanded', 'false');
 		});
 		if (blurPointerFocus && lastInput === 'pointer' && li.contains(document.activeElement)) {
@@ -36,26 +36,26 @@
 	}
 
 	function closeOtherMenuItems(current) {
-		document.querySelectorAll('.ahf-nav-menu > li.ahf-has-dropdown').forEach(function (li) {
-			if (li !== current && !li.closest('.ahf-mobile-drawer')) {
+		document.querySelectorAll('.topsytap-nav-menu > li.topsytap-has-dropdown').forEach(function (li) {
+			if (li !== current && !li.closest('.topsytap-mobile-drawer')) {
 				closeMenuItem(li, true);
-				li.classList.remove('ahf-panel-suppressed');
+				li.classList.remove('topsytap-panel-suppressed');
 			}
 		});
-		document.querySelectorAll('.ahf-categories-menu.is-open').forEach(function (el) {
+		document.querySelectorAll('.topsytap-categories-menu.is-open').forEach(function (el) {
 			el.classList.remove('is-open');
-			const btn = el.querySelector('.ahf-categories-trigger');
+			const btn = el.querySelector('.topsytap-categories-trigger');
 			if (btn) btn.setAttribute('aria-expanded', 'false');
 		});
 	}
 
 	function closeAllMenuPanels() {
-		document.querySelectorAll('.ahf-nav-menu > li.ahf-has-dropdown').forEach(function (li) {
-			if (!li.closest('.ahf-mobile-drawer')) closeMenuItem(li, true);
+		document.querySelectorAll('.topsytap-nav-menu > li.topsytap-has-dropdown').forEach(function (li) {
+			if (!li.closest('.topsytap-mobile-drawer')) closeMenuItem(li, true);
 		});
-		document.querySelectorAll('.ahf-categories-menu.is-open').forEach(function (el) {
+		document.querySelectorAll('.topsytap-categories-menu.is-open').forEach(function (el) {
 			el.classList.remove('is-open');
-			const btn = el.querySelector('.ahf-categories-trigger');
+			const btn = el.querySelector('.topsytap-categories-trigger');
 			if (btn) btn.setAttribute('aria-expanded', 'false');
 		});
 	}
@@ -65,10 +65,10 @@
 	// keep a second call from binding anything twice.
 	function initHeader() {
 		// 1. Sticky Header Observer
-		const siteHeader = document.querySelector('.ahf-site-header.ahf-is-sticky-enabled');
-		if (siteHeader && !siteHeader.dataset.ahfStickyBound) {
-			siteHeader.dataset.ahfStickyBound = '1';
-			const triggerOffset = siteHeader.classList.contains('ahf-transparent-header') ? 24 : 90;
+		const siteHeader = document.querySelector('.topsytap-site-header.topsytap-is-sticky-enabled');
+		if (siteHeader && !siteHeader.dataset.topsytapStickyBound) {
+			siteHeader.dataset.topsytapStickyBound = '1';
+			const triggerOffset = siteHeader.classList.contains('topsytap-transparent-header') ? 24 : 90;
 			// Per-device sticky (0.0.51): enabled and the smart
 			// animation are decided by the device being viewed, so
 			// a mobile-only sticky design never sticks on desktop.
@@ -80,8 +80,8 @@
 			let lastY = window.scrollY;
 			function onScroll() {
 				const device = currentDevice();
-				const enabled = siteHeader.classList.contains('ahf-sticky-' + device + '-enabled');
-				const smart = siteHeader.classList.contains('ahf-sticky-anim-' + device + '-smart');
+				const enabled = siteHeader.classList.contains('topsytap-sticky-' + device + '-enabled');
+				const smart = siteHeader.classList.contains('topsytap-sticky-anim-' + device + '-smart');
 				const y = window.scrollY;
 				if (!enabled) {
 					siteHeader.classList.remove('is-stuck');
@@ -122,10 +122,10 @@
 		// 2. Categories Dropdown Toggle. Hover devices: the panel
 		// closes when the cursor leaves, like the main menu (0.0.50).
 		// Touch: tap toggles, tap elsewhere closes, one panel only.
-		document.querySelectorAll('.ahf-categories-menu').forEach(function (catBox) {
-			const btn = catBox.querySelector('.ahf-categories-trigger');
-			if (!btn || catBox.dataset.ahfBound) return;
-			catBox.dataset.ahfBound = '1';
+		document.querySelectorAll('.topsytap-categories-menu').forEach(function (catBox) {
+			const btn = catBox.querySelector('.topsytap-categories-trigger');
+			if (!btn || catBox.dataset.topsytapBound) return;
+			catBox.dataset.topsytapBound = '1';
 			btn.addEventListener('click', function (e) {
 				e.stopPropagation();
 				const willOpen = !catBox.classList.contains('is-open');
@@ -161,15 +161,15 @@
 					// Close every panel. If the mouse is still over an
 					// item, suppress its hover panel until the cursor
 					// leaves, so Escape does not instantly reopen it.
-					document.querySelectorAll('.ahf-nav-menu > li.ahf-has-dropdown').forEach(function (li) {
-						if (li.closest('.ahf-mobile-drawer')) return;
+					document.querySelectorAll('.topsytap-nav-menu > li.topsytap-has-dropdown').forEach(function (li) {
+						if (li.closest('.topsytap-mobile-drawer')) return;
 						if (li.matches(':hover') || li.contains(document.activeElement)) {
-							li.classList.add('ahf-panel-suppressed');
+							li.classList.add('topsytap-panel-suppressed');
 						}
 						closeMenuItem(li, false);
 						if (li.contains(document.activeElement)) document.activeElement.blur();
 					});
-					document.querySelectorAll('.ahf-categories-menu.is-open').forEach(function (el) {
+					document.querySelectorAll('.topsytap-categories-menu.is-open').forEach(function (el) {
 						el.classList.remove('is-open');
 					});
 				}
@@ -177,7 +177,7 @@
 			document.addEventListener('click', function (e) {
 				// Tap/click outside any menu closes touch-opened
 				// panels and releases pointer focus (0.0.50).
-				if (!e.target.closest || !e.target.closest('.ahf-nav-menu, .ahf-categories-menu')) {
+				if (!e.target.closest || !e.target.closest('.topsytap-nav-menu, .topsytap-categories-menu')) {
 					closeAllMenuPanels();
 				}
 			});
@@ -188,16 +188,16 @@
 		// category image) crossfades the slim right-side image to
 		// that category image, with caption and link target.
 		// Leaving the panel fades back to the resting image.
-		document.querySelectorAll('.ahf-mega-panel-columns').forEach(function (panel) {
-			if (panel.dataset.ahfBound) return;
-			panel.dataset.ahfBound = '1';
-			const featured = panel.querySelector('.ahf-mega-featured');
+		document.querySelectorAll('.topsytap-mega-panel-columns').forEach(function (panel) {
+			if (panel.dataset.topsytapBound) return;
+			panel.dataset.topsytapBound = '1';
+			const featured = panel.querySelector('.topsytap-mega-featured');
 			if (!featured) return;
-			const layers = featured.querySelectorAll('.ahf-mega-featured-img');
-			const caption = featured.querySelector('.ahf-mega-featured-caption');
+			const layers = featured.querySelectorAll('.topsytap-mega-featured-img');
+			const caption = featured.querySelector('.topsytap-mega-featured-caption');
 			if (!layers.length) return;
 			const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-			let currentSrc = featured.getAttribute('data-ahf-default-image') || '';
+			let currentSrc = featured.getAttribute('data-topsytap-default-image') || '';
 
 			function show(src, title, url) {
 				if (!src || src === currentSrc) {
@@ -205,7 +205,7 @@
 					return;
 				}
 				currentSrc = src;
-				const active = featured.querySelector('.ahf-mega-featured-img.is-active') || layers[0];
+				const active = featured.querySelector('.topsytap-mega-featured-img.is-active') || layers[0];
 				const next = layers[0] === active && layers[1] ? layers[1] : layers[0];
 				function activate() {
 					next.alt = title || '';
@@ -236,14 +236,14 @@
 				if (url) featured.href = url;
 			}
 
-			panel.querySelectorAll('[data-ahf-mega-image]').forEach(function (link) {
-				const src = link.getAttribute('data-ahf-mega-image');
+			panel.querySelectorAll('[data-topsytap-mega-image]').forEach(function (link) {
+				const src = link.getAttribute('data-topsytap-mega-image');
 				if (src) {
 					const preload = new Image();
 					preload.src = src;
 				}
 				function swap() {
-					show(src, link.getAttribute('data-ahf-mega-title') || '', link.getAttribute('data-ahf-mega-url') || link.href);
+					show(src, link.getAttribute('data-topsytap-mega-title') || '', link.getAttribute('data-topsytap-mega-url') || link.href);
 				}
 				link.addEventListener('mouseenter', swap);
 				link.addEventListener('focus', swap);
@@ -251,9 +251,9 @@
 
 			panel.addEventListener('mouseleave', function () {
 				show(
-					featured.getAttribute('data-ahf-default-image'),
-					featured.getAttribute('data-ahf-default-title') || '',
-					featured.getAttribute('data-ahf-default-url')
+					featured.getAttribute('data-topsytap-default-image'),
+					featured.getAttribute('data-topsytap-default-title') || '',
+					featured.getAttribute('data-topsytap-default-url')
 				);
 			});
 		});
@@ -264,27 +264,27 @@
 		// pinned by a click, panels never overlap, and moving to the
 		// next item closes the previous one immediately. A short
 		// close delay keeps diagonal cursor movement forgiving.
-		document.querySelectorAll('.ahf-nav-menu > li.ahf-has-dropdown').forEach(function (li) {
-			if (li.closest('.ahf-mobile-drawer') || li.dataset.ahfHoverBound) return;
-			li.dataset.ahfHoverBound = '1';
+		document.querySelectorAll('.topsytap-nav-menu > li.topsytap-has-dropdown').forEach(function (li) {
+			if (li.closest('.topsytap-mobile-drawer') || li.dataset.topsytapHoverBound) return;
+			li.dataset.topsytapHoverBound = '1';
 			li.addEventListener('mouseenter', function () {
 				if (!hoverCapable()) return;
 				const timer = closeTimers.get(li);
 				if (timer) { clearTimeout(timer); closeTimers.delete(li); }
-				li.classList.remove('ahf-panel-suppressed');
+				li.classList.remove('topsytap-panel-suppressed');
 				closeOtherMenuItems(li);
 			});
 			li.addEventListener('mouseleave', function () {
 				if (!hoverCapable()) return;
 				const timer = setTimeout(function () {
 					closeTimers.delete(li);
-					li.classList.remove('ahf-panel-suppressed');
+					li.classList.remove('topsytap-panel-suppressed');
 					closeMenuItem(li, true);
 				}, 180);
 				closeTimers.set(li, timer);
 			});
 			li.addEventListener('focusin', function () {
-				if ('keyboard' === lastInput) li.classList.remove('ahf-panel-suppressed');
+				if ('keyboard' === lastInput) li.classList.remove('topsytap-panel-suppressed');
 			});
 			li.addEventListener('focusout', function (e) {
 				// Keyboard focus leaving the item resets any nested
@@ -305,17 +305,17 @@
 		// press-to-expand-below behavior inside the open panel, and
 		// the whole panel closing resets them. Touch devices: tap
 		// toggles the panel, only one panel open at a time.
-		document.querySelectorAll('.ahf-nav-menu .ahf-submenu-toggle, .ahf-cat-list .ahf-submenu-toggle').forEach(function (btn) {
-			if (btn.closest('.ahf-mobile-drawer') || btn.dataset.ahfBound) return;
-			btn.dataset.ahfBound = '1';
+		document.querySelectorAll('.topsytap-nav-menu .topsytap-submenu-toggle, .topsytap-cat-list .topsytap-submenu-toggle').forEach(function (btn) {
+			if (btn.closest('.topsytap-mobile-drawer') || btn.dataset.topsytapBound) return;
+			btn.dataset.topsytapBound = '1';
 			btn.addEventListener('click', function (e) {
 				e.preventDefault();
 				e.stopPropagation();
 				const li = btn.closest('li');
 				if (!li) return;
-				const isTopLevel = li.parentElement && li.parentElement.classList.contains('ahf-nav-menu');
+				const isTopLevel = li.parentElement && li.parentElement.classList.contains('topsytap-nav-menu');
 				if (isTopLevel && hoverCapable()) {
-					const suppressed = li.classList.toggle('ahf-panel-suppressed');
+					const suppressed = li.classList.toggle('topsytap-panel-suppressed');
 					if (suppressed) closeMenuItem(li, false);
 					btn.setAttribute('aria-expanded', suppressed ? 'false' : 'true');
 					return;
@@ -332,36 +332,36 @@
 		// open follows the item's own page. Same behavior as the
 		// mobile drawer. Top-level items keep navigating on click
 		// (hover already opens their panel).
-		document.querySelectorAll('.ahf-nav-menu ul.sub-menu li.ahf-has-dropdown > .ahf-link-row > a, .ahf-cat-list li.ahf-has-dropdown > .ahf-link-row > a').forEach(function (link) {
-			if (link.closest('.ahf-mobile-drawer') || link.dataset.ahfBound) return;
-			link.dataset.ahfBound = '1';
+		document.querySelectorAll('.topsytap-nav-menu ul.sub-menu li.topsytap-has-dropdown > .topsytap-link-row > a, .topsytap-cat-list li.topsytap-has-dropdown > .topsytap-link-row > a').forEach(function (link) {
+			if (link.closest('.topsytap-mobile-drawer') || link.dataset.topsytapBound) return;
+			link.dataset.topsytapBound = '1';
 			link.addEventListener('click', function (e) {
 				const li = link.closest('li');
 				if (!li || li.classList.contains('is-submenu-open')) return;
 				e.preventDefault();
 				e.stopPropagation();
 				li.classList.add('is-submenu-open');
-				const btn = li.querySelector(':scope > .ahf-link-row > .ahf-submenu-toggle');
+				const btn = li.querySelector(':scope > .topsytap-link-row > .topsytap-submenu-toggle');
 				if (btn) btn.setAttribute('aria-expanded', 'true');
 			});
 		});
 
 		// 5. Mobile Off-Canvas Hamburger Drawer
-		document.querySelectorAll('.ahf-mobile-toggle').forEach(function (toggleBtn) {
-			if (toggleBtn.dataset.ahfBound) return;
-			toggleBtn.dataset.ahfBound = '1';
+		document.querySelectorAll('.topsytap-mobile-toggle').forEach(function (toggleBtn) {
+			if (toggleBtn.dataset.topsytapBound) return;
+			toggleBtn.dataset.topsytapBound = '1';
 			const drawerId = toggleBtn.getAttribute('aria-controls');
 			const drawer   = drawerId ? document.getElementById(drawerId) : null;
-			const overlay  = drawerId ? document.querySelector('.ahf-drawer-overlay[data-drawer="' + drawerId + '"]') : null;
-			const closeBtn = drawer ? drawer.querySelector('.ahf-drawer-close') : null;
+			const overlay  = drawerId ? document.querySelector('.topsytap-drawer-overlay[data-drawer="' + drawerId + '"]') : null;
+			const closeBtn = drawer ? drawer.querySelector('.topsytap-drawer-close') : null;
 
 			if (!drawer) return;
 
 			function openDrawer() {
-				if (drawer.classList.contains('ahf-drawer-dropdown') || drawer.classList.contains('ahf-drawer-popup')) {
-					const header = drawer.closest('#ahf-site-header');
+				if (drawer.classList.contains('topsytap-drawer-dropdown') || drawer.classList.contains('topsytap-drawer-popup')) {
+					const header = drawer.closest('#topsytap-site-header');
 					if (header) {
-						const gap = drawer.classList.contains('ahf-drawer-popup') ? 8 : 0;
+						const gap = drawer.classList.contains('topsytap-drawer-popup') ? 8 : 0;
 						const top = Math.max(0, header.getBoundingClientRect().bottom) + gap;
 						drawer.style.top = top + 'px';
 						drawer.style.maxHeight = Math.max(160, window.innerHeight - top - 12) + 'px';
@@ -395,22 +395,22 @@
 				}
 			});
 
-			drawer.querySelectorAll('li.ahf-has-dropdown > .ahf-link-row > a').forEach(function (link) {
-				if (link.dataset.ahfBound) return;
-				link.dataset.ahfBound = '1';
+			drawer.querySelectorAll('li.topsytap-has-dropdown > .topsytap-link-row > a').forEach(function (link) {
+				if (link.dataset.topsytapBound) return;
+				link.dataset.topsytapBound = '1';
 				link.addEventListener('click', function (e) {
 					const li = link.closest('li');
 					if (!li || li.classList.contains('is-submenu-open')) return;
 					e.preventDefault();
 					li.classList.add('is-submenu-open');
-					const btn = li.querySelector(':scope > .ahf-link-row > .ahf-submenu-toggle');
+					const btn = li.querySelector(':scope > .topsytap-link-row > .topsytap-submenu-toggle');
 					if (btn) btn.setAttribute('aria-expanded', 'true');
 				});
 			});
 
-			drawer.querySelectorAll('.ahf-submenu-toggle').forEach(function (subBtn) {
-				if (subBtn.dataset.ahfBound) return;
-				subBtn.dataset.ahfBound = '1';
+			drawer.querySelectorAll('.topsytap-submenu-toggle').forEach(function (subBtn) {
+				if (subBtn.dataset.topsytapBound) return;
+				subBtn.dataset.topsytapBound = '1';
 				subBtn.addEventListener('click', function (e) {
 					e.preventDefault();
 					const li = subBtn.closest('li');
@@ -422,6 +422,6 @@
 		});
 	}
 
-	window.AuraHFInitHeader = initHeader;
+	window.TopsyTapInitHeader = initHeader;
 	document.addEventListener('DOMContentLoaded', initHeader);
 })();

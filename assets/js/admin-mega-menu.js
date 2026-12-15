@@ -1,4 +1,4 @@
-/* AuraHF mega menu fields on Appearance > Menus (0.0.31).
+/* TopsyTap mega menu fields on Appearance > Menus (0.0.31).
    Shows only the rows the chosen mode uses, and wires the media
    library picker for menu item images. Menu items are added and
    expanded by core AJAX, so everything is delegated. */
@@ -9,14 +9,14 @@
 		var mode = select.value;
 		var box = select.closest('.menu-item-settings') || select.parentNode;
 		if (!box) return;
-		box.querySelectorAll('[data-ahf-mega-row]').forEach(function (row) {
-			var kind = row.getAttribute('data-ahf-mega-row');
+		box.querySelectorAll('[data-topsytap-mega-row]').forEach(function (row) {
+			var kind = row.getAttribute('data-topsytap-mega-row');
 			var show = false;
 			if (kind === 'template') show = mode === 'template';
 			if (kind === 'width') show = mode === 'template' || mode === 'columns';
 			if (kind === 'image-toggle') show = mode === 'columns';
 			if (kind === 'image') {
-				var toggle = box.querySelector('.ahf-mega-image-enabled-toggle');
+				var toggle = box.querySelector('.topsytap-mega-image-enabled-toggle');
 				show = mode === 'columns' && (!toggle || toggle.checked);
 			}
 			row.style.display = show ? '' : 'none';
@@ -24,23 +24,23 @@
 	}
 
 	function syncAll() {
-		document.querySelectorAll('.ahf-mega-mode-select').forEach(syncModeRows);
+		document.querySelectorAll('.topsytap-mega-mode-select').forEach(syncModeRows);
 	}
 
-	$(document).on('change', '.ahf-mega-mode-select', function () {
+	$(document).on('change', '.topsytap-mega-mode-select', function () {
 		syncModeRows(this);
 	});
 
 	// "Image with Mega Menu" switch shows/hides the resting image.
-	$(document).on('change', '.ahf-mega-image-enabled-toggle', function () {
+	$(document).on('change', '.topsytap-mega-image-enabled-toggle', function () {
 		var box = this.closest('.menu-item-settings');
-		var select = box ? box.querySelector('.ahf-mega-mode-select') : null;
+		var select = box ? box.querySelector('.topsytap-mega-mode-select') : null;
 		if (select) syncModeRows(select);
 	});
 
 	// Core expands a menu item by toggling classes; resync after any
 	// click inside the menu list so newly revealed fields match.
-	$(document).on('click', '#menu-to-edit .item-edit, #menu-to-edit .ahf-mega-mode-select', function () {
+	$(document).on('click', '#menu-to-edit .item-edit, #menu-to-edit .topsytap-mega-mode-select', function () {
 		setTimeout(syncAll, 50);
 	});
 
@@ -50,12 +50,12 @@
 	function pickerParts(input) {
 		var wrap = input.closest('p') || input.parentNode;
 		return {
-			preview: wrap ? wrap.querySelector('.ahf-mega-image-preview') : null,
-			remove: wrap ? wrap.querySelector('.ahf-mega-image-remove') : null
+			preview: wrap ? wrap.querySelector('.topsytap-mega-image-preview') : null,
+			remove: wrap ? wrap.querySelector('.topsytap-mega-image-remove') : null
 		};
 	}
 
-	$(document).on('click', '.ahf-mega-image-choose', function (e) {
+	$(document).on('click', '.topsytap-mega-image-choose', function (e) {
 		e.preventDefault();
 		activeInput = document.getElementById(this.getAttribute('data-target'));
 		if (!activeInput || !window.wp || !wp.media) return;
@@ -86,7 +86,7 @@
 		frame.open();
 	});
 
-	$(document).on('click', '.ahf-mega-image-remove', function (e) {
+	$(document).on('click', '.topsytap-mega-image-remove', function (e) {
 		e.preventDefault();
 		var input = document.getElementById(this.getAttribute('data-target'));
 		if (!input) return;

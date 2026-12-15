@@ -3,22 +3,22 @@
  * Dynamic CSS generator: builds per-element CSS from the saved builder layout.
  *
  * Method: the builder stores a tree of rows, zones and element instances.
- * Every rendered element carries a unique instance class (.ahf-el-{id}), so
+ * Every rendered element carries a unique instance class (.topsytap-el-{id}), so
  * this generator can emit precise rules for each instance from its saved
  * settings. Since 0.0.29 every device has its own layout, and the
  * same element id can exist in all three, so every rule is scoped to
- * its device variant (.ahf-device-desktop, .ahf-device-tablet,
- * .ahf-device-mobile). That keeps a mobile-only style change from
+ * its device variant (.topsytap-device-desktop, .topsytap-device-tablet,
+ * .topsytap-device-mobile). That keeps a mobile-only style change from
  * leaking into the desktop header.
  *
- * @package AuraHF
+ * @package TopsyTap
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class AuraHF_Dynamic_CSS {
+class TopsyTap_Dynamic_CSS {
 
 	/**
 	 * Generate the complete dynamic stylesheet for a builder configuration.
@@ -34,15 +34,15 @@ class AuraHF_Dynamic_CSS {
 		// passed in explicitly always generate fresh.
 		$cache_key = '';
 		if ( null === $config || ! is_array( $config ) ) {
-			$config    = AuraHF_Header_Builder_Admin::get_config();
-			$cache_key = 'ahf_dynamic_css_' . md5( AHF_VERSION . wp_json_encode( $config ) );
+			$config    = TopsyTap_Header_Builder_Admin::get_config();
+			$cache_key = 'topsytap_dynamic_css_' . md5( TOPSYTAP_VERSION . wp_json_encode( $config ) );
 			$cached    = get_transient( $cache_key );
 			if ( is_string( $cached ) ) {
 				return $cached;
 			}
 		}
 
-		$config = AuraHF_Header_Builder_Admin::migrate_config( $config );
+		$config = TopsyTap_Header_Builder_Admin::migrate_config( $config );
 		$devices = $config['devices'] ?? [];
 		if ( empty( $devices ) || ! is_array( $devices ) ) {
 			return '';
@@ -51,7 +51,7 @@ class AuraHF_Dynamic_CSS {
 		$rules   = [];
 		$general = is_array( $config['general'] ?? null ) ? $config['general'] : [];
 
-		foreach ( AuraHF_Header_Builder_Admin::device_keys() as $device ) {
+		foreach ( TopsyTap_Header_Builder_Admin::device_keys() as $device ) {
 			$device_in = is_array( $devices[ $device ] ?? null ) ? $devices[ $device ] : [];
 			$rows      = is_array( $device_in['rows'] ?? null ) ? $device_in['rows'] : [];
 			foreach ( [ 'top_bar', 'main_header', 'bottom_header' ] as $row_key ) {
@@ -85,7 +85,7 @@ class AuraHF_Dynamic_CSS {
 			return '';
 		}
 
-		$css = "/* AuraHF dynamic CSS: generated from the saved Header Builder layout. */\n";
+		$css = "/* TopsyTap dynamic CSS: generated from the saved Header Builder layout. */\n";
 		$css .= implode( "\n", $rules );
 
 		if ( '' !== $cache_key ) {
@@ -119,7 +119,7 @@ class AuraHF_Dynamic_CSS {
 		// ID-scoped theme-seal rules in frontend-header.css (search
 		// form, categories trigger, burger toggle), which otherwise
 		// outranked the per-element rules (0.0.45).
-		$selector = '#ahf-site-header .ahf-device-' . sanitize_key( $device ) . ' .ahf-el-' . sanitize_key( $element['id'] );
+		$selector = '#topsytap-site-header .topsytap-device-' . sanitize_key( $device ) . ' .topsytap-el-' . sanitize_key( $element['id'] );
 
 		$declarations = [];
 		$link_color   = '';
@@ -144,7 +144,7 @@ class AuraHF_Dynamic_CSS {
 		// color, plus thickness, line style and opacity (0.0.45).
 		if ( 'divider' === $type ) {
 			$height    = max( 8, min( 120, absint( $settings['divider_height'] ?? 24 ) ) );
-			$color     = AuraHF_Security::sanitize_color_value( $settings['divider_color'] ?? '', '' );
+			$color     = TopsyTap_Security::sanitize_color_value( $settings['divider_color'] ?? '', '' );
 			$thickness = max( 0, min( 10, absint( $settings['divider_thickness'] ?? 0 ) ) );
 			$style     = in_array( $settings['divider_style'] ?? '', [ 'dashed', 'dotted' ], true ) ? $settings['divider_style'] : '';
 			$opacity   = max( 0, min( 100, absint( $settings['opacity'] ?? 0 ) ) );
@@ -174,7 +174,7 @@ class AuraHF_Dynamic_CSS {
 			return $selector . ' { ' . implode( '; ', $decl ) . '; }';
 		}
 
-		$text_color = AuraHF_Security::sanitize_color_value( $settings['text_color'] ?? '', '' );
+		$text_color = TopsyTap_Security::sanitize_color_value( $settings['text_color'] ?? '', '' );
 		if ( '' !== $text_color ) {
 			$declarations[] = 'color: ' . $text_color;
 			$link_color     = $text_color;
@@ -201,7 +201,7 @@ class AuraHF_Dynamic_CSS {
 			$rules[] = $selector . ' a, ' . $selector . ' button { color: ' . $link_color . '; }';
 		}
 
-		$hover = AuraHF_Security::sanitize_color_value( $settings['hover_color'] ?? '', '' );
+		$hover = TopsyTap_Security::sanitize_color_value( $settings['hover_color'] ?? '', '' );
 		if ( '' !== $hover ) {
 			$hover_color = $hover;
 			// Only the hovered link or button takes the hover color. The
@@ -216,7 +216,7 @@ class AuraHF_Dynamic_CSS {
 			// Menu elements need selectors at least as specific as the
 			// built-in menu hover rules in frontend-header.css. The
 			// generic "a:hover" rule above (0,3,1) lost to the top-level
-			// rule ".ahf-nav-menu > li:hover > .ahf-link-row > a"
+			// rule ".topsytap-nav-menu > li:hover > .topsytap-link-row > a"
 			// (0,3,2), the dropdown and categories rules, and the pill
 			// rule (0,4,2), so the owner's hover color saved and was
 			// emitted but the accent blue (or pill white) always won
@@ -227,14 +227,14 @@ class AuraHF_Dynamic_CSS {
 			// item is not hovered.
 			if ( in_array( $type, [ 'main_menu', 'categories_menu', 'mobile_burger' ], true ) ) {
 				$menu_hover = [
-					$selector . ' .ahf-nav-menu > li:hover > .ahf-link-row > a',
-					$selector . ' .ahf-nav-menu ul.sub-menu li:hover > .ahf-link-row > a',
-					$selector . ' .ahf-nav-menu ul.sub-menu li a:hover',
-					$selector . ' .ahf-mega-menu-panel a:hover',
-					$selector . ' .ahf-cat-list > li:hover > .ahf-link-row > a',
-					$selector . ' .ahf-cat-list ul.sub-menu li:hover > .ahf-link-row > a',
-					$selector . ' .ahf-mobile-nav-list li > .ahf-link-row > a:hover',
-					$selector . ' .ahf-mobile-nav-list ul.sub-menu li a:hover',
+					$selector . ' .topsytap-nav-menu > li:hover > .topsytap-link-row > a',
+					$selector . ' .topsytap-nav-menu ul.sub-menu li:hover > .topsytap-link-row > a',
+					$selector . ' .topsytap-nav-menu ul.sub-menu li a:hover',
+					$selector . ' .topsytap-mega-menu-panel a:hover',
+					$selector . ' .topsytap-cat-list > li:hover > .topsytap-link-row > a',
+					$selector . ' .topsytap-cat-list ul.sub-menu li:hover > .topsytap-link-row > a',
+					$selector . ' .topsytap-mobile-nav-list li > .topsytap-link-row > a:hover',
+					$selector . ' .topsytap-mobile-nav-list ul.sub-menu li a:hover',
 				];
 				$hover_selectors .= ', ' . implode( ', ', $menu_hover );
 			}
@@ -242,7 +242,7 @@ class AuraHF_Dynamic_CSS {
 			if ( 'main_menu' === $type ) {
 				// The underline bar follows the chosen hover color too,
 				// instead of staying on the row accent.
-				$rules[] = $selector . '.ahf-hover-underline .ahf-nav-menu > li:hover > .ahf-link-row > a::after { background-color: ' . $hover_color . '; }';
+				$rules[] = $selector . '.topsytap-hover-underline .topsytap-nav-menu > li:hover > .topsytap-link-row > a::after { background-color: ' . $hover_color . '; }';
 			}
 		}
 
@@ -261,7 +261,7 @@ class AuraHF_Dynamic_CSS {
 			$gap       = 'custom' === $gap_key
 				? max( 0, min( 80, absint( $settings['menu_gap_custom'] ?? 20 ) ) )
 				: ( $gap_map[ $gap_key ] ?? 20 );
-			$rules[]   = $selector . ' .ahf-nav-menu { justify-content: ' . ( $align_map[ $align ] ?? 'flex-start' ) . '; column-gap: ' . $gap . 'px; }';
+			$rules[]   = $selector . ' .topsytap-nav-menu { justify-content: ' . ( $align_map[ $align ] ?? 'flex-start' ) . '; column-gap: ' . $gap . 'px; }';
 		}
 
 		// ===== Widget settings completeness (0.0.45) =====
@@ -272,17 +272,17 @@ class AuraHF_Dynamic_CSS {
 		// The widget's own text-bearing part, for typography that
 		// must beat the built-in component rules.
 		$text_targets = [
-			'logo'            => $selector . ' .ahf-site-title-text',
-			'main_menu'       => $selector . ' .ahf-nav-menu > li > .ahf-link-row > a',
-			'categories_menu' => $selector . ' .ahf-categories-trigger',
+			'logo'            => $selector . ' .topsytap-site-title-text',
+			'main_menu'       => $selector . ' .topsytap-nav-menu > li > .topsytap-link-row > a',
+			'categories_menu' => $selector . ' .topsytap-categories-trigger',
 			'call_button'     => $selector,
-			'search'          => $selector . ' .ahf-search-input',
+			'search'          => $selector . ' .topsytap-search-input',
 			'cta_button'      => $selector,
-			'mobile_burger'   => $selector . ' .ahf-mobile-toggle',
-			'cart'            => $selector . ' .ahf-icon-link-label, ' . $selector . ' .ahf-cart-subtotal',
-			'wishlist'        => $selector . ' .ahf-icon-link-label',
-			'compare'         => $selector . ' .ahf-icon-link-label',
-			'account'         => $selector . ' .ahf-icon-link-label',
+			'mobile_burger'   => $selector . ' .topsytap-mobile-toggle',
+			'cart'            => $selector . ' .topsytap-icon-link-label, ' . $selector . ' .topsytap-cart-subtotal',
+			'wishlist'        => $selector . ' .topsytap-icon-link-label',
+			'compare'         => $selector . ' .topsytap-icon-link-label',
+			'account'         => $selector . ' .topsytap-icon-link-label',
 			'text'            => $selector,
 			'elementor_block' => $selector,
 			'socials'         => $selector,
@@ -334,8 +334,8 @@ class AuraHF_Dynamic_CSS {
 			'call_button'     => $selector,
 			'cta_button'      => $selector,
 			'search'          => $selector,
-			'categories_menu' => $selector . ' .ahf-categories-trigger',
-			'mobile_burger'   => $selector . ' .ahf-mobile-toggle',
+			'categories_menu' => $selector . ' .topsytap-categories-trigger',
+			'mobile_burger'   => $selector . ' .topsytap-mobile-toggle',
 			'text'            => $selector,
 			'elementor_block' => $selector,
 			'logo'            => $selector . ' img',
@@ -343,11 +343,11 @@ class AuraHF_Dynamic_CSS {
 		$box_target = $box_targets[ $type ] ?? '';
 		if ( '' !== $box_target ) {
 			$box = [];
-			$bg  = AuraHF_Security::sanitize_color_value( $settings['bg_color'] ?? '', '' );
+			$bg  = TopsyTap_Security::sanitize_color_value( $settings['bg_color'] ?? '', '' );
 			if ( '' !== $bg ) {
 				$box[] = 'background-color: ' . $bg;
 			}
-			$border_color = AuraHF_Security::sanitize_color_value( $settings['border_color'] ?? '', '' );
+			$border_color = TopsyTap_Security::sanitize_color_value( $settings['border_color'] ?? '', '' );
 			$border_width = max( 0, min( 6, absint( $settings['border_width'] ?? 0 ) ) );
 			if ( '' !== $border_color ) {
 				$box[] = 'border-color: ' . $border_color;
@@ -375,7 +375,7 @@ class AuraHF_Dynamic_CSS {
 			if ( ! empty( $box ) ) {
 				$rules[] = $box_target . ' { ' . implode( '; ', $box ) . '; }';
 			}
-			$bg_hover = AuraHF_Security::sanitize_color_value( $settings['bg_hover_color'] ?? '', '' );
+			$bg_hover = TopsyTap_Security::sanitize_color_value( $settings['bg_hover_color'] ?? '', '' );
 			if ( '' !== $bg_hover && 'logo' !== $type ) {
 				$hover_target = in_array( $type, [ 'call_button', 'cta_button' ], true )
 					? $selector . ':hover'
@@ -383,7 +383,7 @@ class AuraHF_Dynamic_CSS {
 				if ( 'search' === $type ) {
 					// For search the hover background paints the submit
 					// button, which is the part the cursor acts on.
-					$hover_target = $selector . ' .ahf-search-submit:hover';
+					$hover_target = $selector . ' .topsytap-search-submit:hover';
 				}
 				$rules[] = $hover_target . ' { background-color: ' . $bg_hover . '; }';
 			}
@@ -401,15 +401,15 @@ class AuraHF_Dynamic_CSS {
 
 		// Menus: active item color and dropdown panel.
 		if ( in_array( $type, [ 'main_menu', 'categories_menu', 'mobile_burger' ], true ) ) {
-			$active = AuraHF_Security::sanitize_color_value( $settings['active_color'] ?? '', '' );
+			$active = TopsyTap_Security::sanitize_color_value( $settings['active_color'] ?? '', '' );
 			if ( '' !== $active ) {
-				$rules[] = $selector . ' .ahf-nav-menu > li.current-menu-item > .ahf-link-row > a, '
-					. $selector . ' .ahf-cat-list > li.current-menu-item > .ahf-link-row > a, '
-					. $selector . ' .ahf-mobile-nav-list > li.current-menu-item > .ahf-link-row > a { color: ' . $active . '; }';
+				$rules[] = $selector . ' .topsytap-nav-menu > li.current-menu-item > .topsytap-link-row > a, '
+					. $selector . ' .topsytap-cat-list > li.current-menu-item > .topsytap-link-row > a, '
+					. $selector . ' .topsytap-mobile-nav-list > li.current-menu-item > .topsytap-link-row > a { color: ' . $active . '; }';
 			}
-			$panel = $selector . ' ul.sub-menu, ' . $selector . ' .ahf-mega-menu-panel, ' . $selector . ' .ahf-categories-dropdown';
+			$panel = $selector . ' ul.sub-menu, ' . $selector . ' .topsytap-mega-menu-panel, ' . $selector . ' .topsytap-categories-dropdown';
 			$panel_decl = [];
-			$dropdown_bg = AuraHF_Security::sanitize_color_value( $settings['dropdown_bg'] ?? '', '' );
+			$dropdown_bg = TopsyTap_Security::sanitize_color_value( $settings['dropdown_bg'] ?? '', '' );
 			if ( '' !== $dropdown_bg ) {
 				$panel_decl[] = 'background-color: ' . $dropdown_bg;
 			}
@@ -439,15 +439,15 @@ class AuraHF_Dynamic_CSS {
 			// submenu vanished (0.0.47): when contrast is too low,
 			// Automatic falls back to a strong dark color on light
 			// panels or white on dark panels.
-			$submenu_selectors = $selector . ' ul.sub-menu li a, ' . $selector . ' ul.sub-menu .ahf-submenu-toggle, '
-				. $selector . ' .ahf-mega-menu-panel a, ' . $selector . ' .ahf-mega-column-heading, '
-				. $selector . ' .ahf-cat-list li a, ' . $selector . ' .ahf-mobile-nav-list li a';
-			$dropdown_color = AuraHF_Security::sanitize_color_value( $settings['dropdown_color'] ?? '', '' );
+			$submenu_selectors = $selector . ' ul.sub-menu li a, ' . $selector . ' ul.sub-menu .topsytap-submenu-toggle, '
+				. $selector . ' .topsytap-mega-menu-panel a, ' . $selector . ' .topsytap-mega-column-heading, '
+				. $selector . ' .topsytap-cat-list li a, ' . $selector . ' .topsytap-mobile-nav-list li a';
+			$dropdown_color = TopsyTap_Security::sanitize_color_value( $settings['dropdown_color'] ?? '', '' );
 			if ( '' !== $dropdown_color ) {
 				$rules[] = $submenu_selectors . ' { color: ' . $dropdown_color . '; opacity: 1; }';
 			} elseif ( 'mobile_burger' !== $type ) {
 				$inherited = '' !== $text_color ? $text_color
-					: AuraHF_Security::sanitize_color_value( $context['row_text'] ?? '', '#0f172a' );
+					: TopsyTap_Security::sanitize_color_value( $context['row_text'] ?? '', '#0f172a' );
 				$panel_bg  = '' !== $dropdown_bg ? $dropdown_bg
 					: ( ! empty( $context['dropdowns_dark'] ) ? '#111827' : '#ffffff' );
 				$readable  = self::readable_fallback( $inherited, $panel_bg );
@@ -455,13 +455,13 @@ class AuraHF_Dynamic_CSS {
 					$rules[] = $submenu_selectors . ' { color: ' . $readable . '; opacity: 1; }';
 				}
 			}
-			$dropdown_hover_bg = AuraHF_Security::sanitize_color_value( $settings['dropdown_hover_bg'] ?? '', '' );
+			$dropdown_hover_bg = TopsyTap_Security::sanitize_color_value( $settings['dropdown_hover_bg'] ?? '', '' );
 			if ( '' !== $dropdown_hover_bg ) {
-				$rules[] = $selector . ' ul.sub-menu li a:hover, ' . $selector . ' .ahf-cat-list li a:hover { background-color: ' . $dropdown_hover_bg . '; }';
+				$rules[] = $selector . ' ul.sub-menu li a:hover, ' . $selector . ' .topsytap-cat-list li a:hover { background-color: ' . $dropdown_hover_bg . '; }';
 			}
 			$submenu_size = max( 0, min( 30, absint( $settings['submenu_font_size'] ?? 0 ) ) );
 			if ( $submenu_size > 0 ) {
-				$rules[] = $selector . ' ul.sub-menu li a, ' . $selector . ' .ahf-cat-list li a { font-size: ' . $submenu_size . 'px; }';
+				$rules[] = $selector . ' ul.sub-menu li a, ' . $selector . ' .topsytap-cat-list li a { font-size: ' . $submenu_size . 'px; }';
 			}
 		}
 
@@ -469,11 +469,11 @@ class AuraHF_Dynamic_CSS {
 		if ( 'search' === $type ) {
 			$search_width = max( 0, min( 800, absint( $settings['search_width'] ?? 0 ) ) );
 			if ( $search_width > 0 ) {
-				$rules[] = $selector . ' .ahf-search-input { width: ' . $search_width . 'px; flex: none; }';
+				$rules[] = $selector . ' .topsytap-search-input { width: ' . $search_width . 'px; flex: none; }';
 			}
-			$placeholder = AuraHF_Security::sanitize_color_value( $settings['placeholder_color'] ?? '', '' );
+			$placeholder = TopsyTap_Security::sanitize_color_value( $settings['placeholder_color'] ?? '', '' );
 			if ( '' !== $placeholder ) {
-				$rules[] = $selector . ' .ahf-search-input::placeholder { color: ' . $placeholder . '; opacity: 1; }';
+				$rules[] = $selector . ' .topsytap-search-input::placeholder { color: ' . $placeholder . '; opacity: 1; }';
 			}
 		}
 
@@ -485,7 +485,7 @@ class AuraHF_Dynamic_CSS {
 			}
 			$box_size = max( 0, min( 80, absint( $settings['icon_box_size'] ?? 0 ) ) );
 			if ( $box_size > 0 ) {
-				$rules[] = $selector . ' .ahf-social-link { width: ' . $box_size . 'px; height: ' . $box_size . 'px; }';
+				$rules[] = $selector . ' .topsytap-social-link { width: ' . $box_size . 'px; height: ' . $box_size . 'px; }';
 			}
 		}
 
@@ -496,11 +496,11 @@ class AuraHF_Dynamic_CSS {
 				$rules[] = $selector . ' { gap: ' . $gap . 'px; }';
 			}
 			$badge = [];
-			$badge_bg = AuraHF_Security::sanitize_color_value( $settings['badge_bg'] ?? '', '' );
+			$badge_bg = TopsyTap_Security::sanitize_color_value( $settings['badge_bg'] ?? '', '' );
 			if ( '' !== $badge_bg ) {
 				$badge[] = 'background-color: ' . $badge_bg;
 			}
-			$badge_color = AuraHF_Security::sanitize_color_value( $settings['badge_color'] ?? '', '' );
+			$badge_color = TopsyTap_Security::sanitize_color_value( $settings['badge_color'] ?? '', '' );
 			if ( '' !== $badge_color ) {
 				$badge[] = 'color: ' . $badge_color;
 			}
@@ -511,19 +511,19 @@ class AuraHF_Dynamic_CSS {
 				$badge[] = 'font-size: ' . max( 9, (int) round( $badge_size * 0.6 ) ) . 'px';
 			}
 			if ( ! empty( $badge ) ) {
-				$rules[] = $selector . ' .ahf-cart-count, ' . $selector . ' .ahf-wishlist-count, '
-					. $selector . ' .ahf-compare-count { ' . implode( '; ', $badge ) . '; }';
+				$rules[] = $selector . ' .topsytap-cart-count, ' . $selector . ' .topsytap-wishlist-count, '
+					. $selector . ' .topsytap-compare-count { ' . implode( '; ', $badge ) . '; }';
 			}
 		}
 
 		// Burger drawer surface.
 		if ( 'mobile_burger' === $type ) {
 			$drawer = [];
-			$drawer_bg = AuraHF_Security::sanitize_color_value( $settings['drawer_bg'] ?? '', '' );
+			$drawer_bg = TopsyTap_Security::sanitize_color_value( $settings['drawer_bg'] ?? '', '' );
 			if ( '' !== $drawer_bg ) {
 				$drawer[] = 'background-color: ' . $drawer_bg;
 			}
-			$drawer_color = AuraHF_Security::sanitize_color_value( $settings['drawer_color'] ?? '', '' );
+			$drawer_color = TopsyTap_Security::sanitize_color_value( $settings['drawer_color'] ?? '', '' );
 			if ( '' !== $drawer_color ) {
 				$drawer[] = 'color: ' . $drawer_color;
 			}
@@ -533,21 +533,21 @@ class AuraHF_Dynamic_CSS {
 				$drawer[] = 'max-width: 94vw';
 			}
 			if ( ! empty( $drawer ) ) {
-				$rules[] = $selector . ' .ahf-mobile-drawer { ' . implode( '; ', $drawer ) . '; }';
+				$rules[] = $selector . ' .topsytap-mobile-drawer { ' . implode( '; ', $drawer ) . '; }';
 			}
 			if ( '' !== $drawer_color ) {
-				$rules[] = $selector . ' .ahf-mobile-nav-list li a { color: ' . $drawer_color . '; opacity: 1; }';
-			} elseif ( '' === AuraHF_Security::sanitize_color_value( $settings['dropdown_color'] ?? '', '' ) ) {
+				$rules[] = $selector . ' .topsytap-mobile-nav-list li a { color: ' . $drawer_color . '; opacity: 1; }';
+			} elseif ( '' === TopsyTap_Security::sanitize_color_value( $settings['dropdown_color'] ?? '', '' ) ) {
 				// Drawer Automatic (0.0.47): same readable-color guard
 				// as the dropdown, so white menu text on a colored bar
 				// never lands invisible on the white drawer.
 				$inherited = '' !== $text_color ? $text_color
-					: AuraHF_Security::sanitize_color_value( $context['row_text'] ?? '', '#0f172a' );
+					: TopsyTap_Security::sanitize_color_value( $context['row_text'] ?? '', '#0f172a' );
 				$drawer_panel_bg = '' !== $drawer_bg ? $drawer_bg
 					: ( ! empty( $context['dropdowns_dark'] ) ? '#111827' : '#ffffff' );
 				$readable = self::readable_fallback( $inherited, $drawer_panel_bg );
 				if ( '' !== $readable ) {
-					$rules[] = $selector . ' .ahf-mobile-nav-list li a, ' . $selector . ' .ahf-mobile-nav-list .ahf-submenu-toggle { color: ' . $readable . '; opacity: 1; }';
+					$rules[] = $selector . ' .topsytap-mobile-nav-list li a, ' . $selector . ' .topsytap-mobile-nav-list .topsytap-submenu-toggle { color: ' . $readable . '; opacity: 1; }';
 				}
 			}
 		}
@@ -556,13 +556,13 @@ class AuraHF_Dynamic_CSS {
 		// and transition speed on the widget's interactive part.
 		$effect_targets = [
 			'logo'            => $selector . ' a',
-			'main_menu'       => $selector . ' .ahf-nav-menu > li > .ahf-link-row > a',
-			'categories_menu' => $selector . ' .ahf-categories-trigger',
+			'main_menu'       => $selector . ' .topsytap-nav-menu > li > .topsytap-link-row > a',
+			'categories_menu' => $selector . ' .topsytap-categories-trigger',
 			'call_button'     => $selector,
 			'search'          => $selector,
-			'socials'         => $selector . ' .ahf-social-link',
+			'socials'         => $selector . ' .topsytap-social-link',
 			'cta_button'      => $selector,
-			'mobile_burger'   => $selector . ' .ahf-mobile-toggle',
+			'mobile_burger'   => $selector . ' .topsytap-mobile-toggle',
 			'elementor_block' => $selector,
 			'cart'            => $selector,
 			'wishlist'        => $selector,
@@ -589,7 +589,7 @@ class AuraHF_Dynamic_CSS {
 			}
 			$entrance = $settings['entrance_anim'] ?? '';
 			if ( in_array( $entrance, [ 'fade', 'slide-up', 'zoom' ], true ) ) {
-				$anim_names = [ 'fade' => 'ahfEntranceFade', 'slide-up' => 'ahfEntranceSlideUp', 'zoom' => 'ahfEntranceZoom' ];
+				$anim_names = [ 'fade' => 'topsytapEntranceFade', 'slide-up' => 'topsytapEntranceSlideUp', 'zoom' => 'topsytapEntranceZoom' ];
 				// Fill backwards only: a forwards fill would keep
 				// overriding the hover transform after the entrance.
 				$rules[] = $selector . ' { animation: ' . $anim_names[ $entrance ] . ' 0.6s ease backwards; }';
@@ -602,12 +602,12 @@ class AuraHF_Dynamic_CSS {
 					'strong' => '0 16px 40px rgba(15, 23, 42, 0.28)',
 				];
 				if ( in_array( $type, [ 'main_menu', 'categories_menu' ], true ) ) {
-					$rules[] = $selector . ' ul.sub-menu, ' . $selector . ' .ahf-mega-menu-panel, '
-						. $selector . ' .ahf-categories-dropdown { box-shadow: ' . $shadows[ $shadow ] . '; }';
+					$rules[] = $selector . ' ul.sub-menu, ' . $selector . ' .topsytap-mega-menu-panel, '
+						. $selector . ' .topsytap-categories-dropdown { box-shadow: ' . $shadows[ $shadow ] . '; }';
 				} elseif ( 'mobile_burger' === $type ) {
-					$rules[] = $selector . ' .ahf-mobile-drawer { box-shadow: ' . $shadows[ $shadow ] . '; }';
+					$rules[] = $selector . ' .topsytap-mobile-drawer { box-shadow: ' . $shadows[ $shadow ] . '; }';
 				} elseif ( in_array( $type, [ 'cart', 'wishlist', 'compare', 'account' ], true ) ) {
-					$rules[] = $selector . ' .ahf-icon-link-icon { box-shadow: ' . $shadows[ $shadow ] . '; }';
+					$rules[] = $selector . ' .topsytap-icon-link-icon { box-shadow: ' . $shadows[ $shadow ] . '; }';
 				} else {
 					$rules[] = $effect_target . ' { box-shadow: ' . $shadows[ $shadow ] . '; }';
 				}

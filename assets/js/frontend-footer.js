@@ -1,9 +1,9 @@
 /**
- * AuraHF footer preset accordion, mobile only (0.0.52).
+ * TopsyTap footer preset accordion, mobile only (0.0.52).
  *
  * Ready made footer presets mark link and contact columns with
- * the ahf-footer-accordion class and their heading widget with
- * ahf-footer-accordion-title. On desktop and tablet nothing here
+ * the topsytap-footer-accordion class and their heading widget with
+ * topsytap-footer-accordion-title. On desktop and tablet nothing here
  * runs: every column stays open and the headings are plain
  * headings. At 767px and below each marked column becomes an
  * accordion: the heading turns into a press-to-open button and
@@ -24,9 +24,9 @@
 	}
 
 	function buildColumn(column) {
-		if (column.getAttribute('data-ahf-accordion-built') === '1') return;
+		if (column.getAttribute('data-topsytap-accordion-built') === '1') return;
 		var wrap = column.querySelector(':scope > .elementor-widget-wrap') || column;
-		var heading = wrap.querySelector(':scope > .ahf-footer-accordion-title');
+		var heading = wrap.querySelector(':scope > .topsytap-footer-accordion-title');
 		if (!heading) return;
 
 		var titleEl = heading.querySelector('.elementor-heading-title') || heading;
@@ -34,18 +34,18 @@
 		if (!title) return;
 
 		uid++;
-		var panelId = 'ahf-footer-panel-' + uid;
-		var buttonId = 'ahf-footer-toggle-' + uid;
+		var panelId = 'topsytap-footer-panel-' + uid;
+		var buttonId = 'topsytap-footer-toggle-' + uid;
 
 		var panel = document.createElement('div');
-		panel.className = 'ahf-footer-accordion-panel';
+		panel.className = 'topsytap-footer-accordion-panel';
 		panel.id = panelId;
 		panel.setAttribute('role', 'region');
 		panel.setAttribute('aria-labelledby', buttonId);
 		panel.hidden = true;
 
 		var inner = document.createElement('div');
-		inner.className = 'ahf-footer-accordion-panel-inner';
+		inner.className = 'topsytap-footer-accordion-panel-inner';
 		panel.appendChild(inner);
 
 		// Everything after the heading widget folds into the panel.
@@ -59,7 +59,7 @@
 
 		var button = document.createElement('button');
 		button.type = 'button';
-		button.className = 'ahf-footer-accordion-toggle';
+		button.className = 'topsytap-footer-accordion-toggle';
 		button.id = buttonId;
 		button.setAttribute('aria-expanded', 'false');
 		button.setAttribute('aria-controls', panelId);
@@ -67,22 +67,22 @@
 		var label = document.createElement('span');
 		label.textContent = title;
 		var chevron = document.createElement('span');
-		chevron.className = 'ahf-footer-accordion-chevron';
+		chevron.className = 'topsytap-footer-accordion-chevron';
 		chevron.setAttribute('aria-hidden', 'true');
 		button.appendChild(label);
 		button.appendChild(chevron);
 
 		if (heading.classList.contains('elementor-align-center')) {
-			column.classList.add('ahf-footer-accordion--center');
+			column.classList.add('topsytap-footer-accordion--center');
 		}
-		heading.classList.add('ahf-footer-accordion-heading-hidden');
+		heading.classList.add('topsytap-footer-accordion-heading-hidden');
 		wrap.insertBefore(button, heading);
 
 		button.addEventListener('click', function () {
 			toggle(button, panel);
 		});
 
-		column.setAttribute('data-ahf-accordion-built', '1');
+		column.setAttribute('data-topsytap-accordion-built', '1');
 		built.push({ column: column, wrap: wrap, heading: heading, button: button, panel: panel, inner: inner });
 	}
 
@@ -129,16 +129,16 @@
 			}
 			item.panel.remove();
 			item.button.remove();
-			item.heading.classList.remove('ahf-footer-accordion-heading-hidden');
-			item.column.classList.remove('ahf-footer-accordion--center');
-			item.column.removeAttribute('data-ahf-accordion-built');
+			item.heading.classList.remove('topsytap-footer-accordion-heading-hidden');
+			item.column.classList.remove('topsytap-footer-accordion--center');
+			item.column.removeAttribute('data-topsytap-accordion-built');
 		});
 		built = [];
 	}
 
 	function sync() {
 		if (mq.matches) {
-			document.querySelectorAll('.ahf-site-footer .ahf-footer-accordion').forEach(buildColumn);
+			document.querySelectorAll('.topsytap-site-footer .topsytap-footer-accordion').forEach(buildColumn);
 		} else if (built.length) {
 			destroyAll();
 		}
@@ -155,5 +155,5 @@
 		mq.addListener(sync);
 	}
 
-	window.AuraHFFooterAccordion = { refresh: sync };
+	window.TopsyTapFooterAccordion = { refresh: sync };
 })();

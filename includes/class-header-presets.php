@@ -10,14 +10,14 @@
  * never touched. The designs are original, drawn from common header
  * patterns; no third party assets or code.
  *
- * @package AuraHF
+ * @package TopsyTap
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class AuraHF_Header_Presets {
+class TopsyTap_Header_Presets {
 
 	/**
 	 * The four presets shown on the Templates screen, in order.
@@ -27,20 +27,20 @@ class AuraHF_Header_Presets {
 	public static function definitions() {
 		return [
 			'base'        => [
-				'name' => __( 'Base', 'aura-hf' ),
-				'desc' => __( 'Top bar with a welcome line and social icons, logo left, menu in the middle, search, account and cart on the right.', 'aura-hf' ),
+				'name' => __( 'Base', 'topsytap' ),
+				'desc' => __( 'Top bar with a welcome line and social icons, logo left, menu in the middle, search, account and cart on the right.', 'topsytap' ),
 			],
 			'ecommerce'   => [
-				'name' => __( 'eCommerce', 'aura-hf' ),
-				'desc' => __( 'Announcement bar, a wide product search in the middle, full shop tools, and a categories and menu row underneath.', 'aura-hf' ),
+				'name' => __( 'eCommerce', 'topsytap' ),
+				'desc' => __( 'Announcement bar, a wide product search in the middle, full shop tools, and a categories and menu row underneath.', 'topsytap' ),
 			],
 			'double_menu' => [
-				'name' => __( 'Double Menu', 'aura-hf' ),
-				'desc' => __( 'Two menu rows: a utility menu on top, logo with call and action buttons in the middle, main menu underneath.', 'aura-hf' ),
+				'name' => __( 'Double Menu', 'topsytap' ),
+				'desc' => __( 'Two menu rows: a utility menu on top, logo with call and action buttons in the middle, main menu underneath.', 'topsytap' ),
 			],
 			'minimal'     => [
-				'name' => __( 'Minimal', 'aura-hf' ),
-				'desc' => __( 'One clean row only: logo on the left, menu on the right. Nothing else.', 'aura-hf' ),
+				'name' => __( 'Minimal', 'topsytap' ),
+				'desc' => __( 'One clean row only: logo on the left, menu on the right. Nothing else.', 'topsytap' ),
 			],
 		];
 	}
@@ -378,10 +378,10 @@ class AuraHF_Header_Presets {
 		// Start from the normal new-header defaults so sticky and
 		// general settings match every other header, then swap in
 		// the preset device layouts.
-		$config            = AuraHF_Header_Builder_Admin::get_default_config();
+		$config            = TopsyTap_Header_Builder_Admin::get_default_config();
 		$config['devices'] = $devices;
 		$config['rows']    = $devices['desktop']['rows'];
 
-		return AuraHF_Security::sanitize_builder_config( $config );
+		return TopsyTap_Security::sanitize_builder_config( $config );
 	}
 }

@@ -1,24 +1,31 @@
 /**
- * AuraHF Headers manager: search filter and header actions.
+ * TopsyTap Headers manager: search filter and header actions.
  */
 (function () {
 	'use strict';
 
 	function post(action, fields) {
 		const fd = new FormData();
-		fd.append('action', 'ahf_header_action');
-		fd.append('nonce', AuraHFHeadersData.nonce);
+		fd.append('action', 'topsytap_header_action');
+		fd.append('nonce', TopsyTapHeadersData.nonce);
 		fd.append('header_action', action);
 		Object.keys(fields || {}).forEach(function (k) { fd.append(k, fields[k]); });
-		return fetch(AuraHFHeadersData.ajaxUrl, { method: 'POST', body: fd }).then(function (r) { return r.json(); });
+		return fetch(TopsyTapHeadersData.ajaxUrl, { method: 'POST', body: fd }).then(function (r) { return r.json(); });
 	}
 
 	document.addEventListener('DOMContentLoaded', function () {
-		const search = document.getElementById('ahf-headers-search');
+		const importFile = document.getElementById('topsytap-import-file');
+		if (importFile) {
+			importFile.addEventListener('change', function () {
+				if (importFile.files && importFile.files.length && importFile.form) importFile.form.submit();
+			});
+		}
+
+		const search = document.getElementById('topsytap-headers-search');
 		if (search) {
 			search.addEventListener('input', function () {
 				const q = search.value.trim().toLowerCase();
-				document.querySelectorAll('.ahf-header-row-item').forEach(function (row) {
+				document.querySelectorAll('.topsytap-header-row-item').forEach(function (row) {
 					row.style.display = !q || row.getAttribute('data-name').indexOf(q) !== -1 ? '' : 'none';
 				});
 			});
@@ -27,7 +34,7 @@
 		// Templates screen (0.0.30): a preset always creates a new
 		// header and opens it in the builder. Nothing existing is
 		// overwritten, so no confirmation is needed.
-		document.querySelectorAll('.ahf-preset-use').forEach(function (btn) {
+		document.querySelectorAll('.topsytap-preset-use').forEach(function (btn) {
 			btn.addEventListener('click', function () {
 				if (btn.disabled) return;
 				const original = btn.textContent;
@@ -49,7 +56,7 @@
 			});
 		});
 
-		const addBtn = document.getElementById('ahf-add-header');
+		const addBtn = document.getElementById('topsytap-add-header');
 		if (addBtn) {
 			addBtn.addEventListener('click', function () {
 				const name = window.prompt('Name for the new header:', 'New Header');
@@ -87,20 +94,20 @@
 
 		// Back way out of the assign panel: the close button returns the
 		// row to its initial state without saving.
-		document.querySelectorAll('.ahf-assign-close').forEach(function (btn) {
+		document.querySelectorAll('.topsytap-assign-close').forEach(function (btn) {
 			btn.addEventListener('click', function () {
 				const panel = document.getElementById('assign-' + btn.getAttribute('data-id'));
 				if (panel) panel.hidden = true;
 			});
 		});
 
-		document.querySelectorAll('.ahf-assign-save').forEach(function (btn) {
+		document.querySelectorAll('.topsytap-assign-save').forEach(function (btn) {
 			btn.addEventListener('click', function () {
 				const id = btn.getAttribute('data-id');
 				const panel = document.getElementById('assign-' + id);
 				if (!panel) return;
-				const items = Array.from(panel.querySelectorAll('.ahf-assign-item:checked')).map(function (c) { return c.value; });
-				const types = Array.from(panel.querySelectorAll('.ahf-assign-type:checked')).map(function (c) { return c.value; });
+				const items = Array.from(panel.querySelectorAll('.topsytap-assign-item:checked')).map(function (c) { return c.value; });
+				const types = Array.from(panel.querySelectorAll('.topsytap-assign-type:checked')).map(function (c) { return c.value; });
 				btn.disabled = true;
 				post('save_assignments', {
 					header_id: id,
@@ -128,14 +135,14 @@
 document.addEventListener('DOMContentLoaded', function () {
 	function footerPost(mode, fields) {
 		const fd = new FormData();
-		fd.append('action', 'ahf_footer_action');
-		fd.append('nonce', AuraHFHeadersData.nonce);
+		fd.append('action', 'topsytap_footer_action');
+		fd.append('nonce', TopsyTapHeadersData.nonce);
 		fd.append('footer_mode', mode);
 		Object.keys(fields || {}).forEach(function (k) { fd.append(k, fields[k]); });
-		return fetch(AuraHFHeadersData.ajaxUrl, { method: 'POST', body: fd }).then(function (r) { return r.json(); });
+		return fetch(TopsyTapHeadersData.ajaxUrl, { method: 'POST', body: fd }).then(function (r) { return r.json(); });
 	}
 
-	const createBtn = document.getElementById('ahf-footer-create');
+	const createBtn = document.getElementById('topsytap-footer-create');
 	if (createBtn) {
 		createBtn.addEventListener('click', function () {
 			footerPost('create', {}).then(function (res) {
@@ -151,7 +158,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	// A ready made template always creates a new switched-off
 	// footer and opens it in Elementor. The live footer is never
 	// changed by this, so no confirmation is needed.
-	document.querySelectorAll('.ahf-footer-preset-use').forEach(function (btn) {
+	document.querySelectorAll('.topsytap-footer-preset-use').forEach(function (btn) {
 		btn.addEventListener('click', function () {
 			if (btn.disabled) return;
 			const original = btn.textContent;
@@ -173,7 +180,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		});
 	});
 
-	document.querySelectorAll('.ahf-footer-toggle').forEach(function (btn) {
+	document.querySelectorAll('.topsytap-footer-toggle').forEach(function (btn) {
 		btn.addEventListener('click', function () {
 			const mode = btn.getAttribute('data-mode');
 			if (mode === 'delete' && !window.confirm('Delete this footer design? This cannot be undone.')) return;

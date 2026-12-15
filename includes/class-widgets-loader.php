@@ -1,15 +1,15 @@
 <?php
 /**
- * Registers custom Elementor category and AuraHF widgets.
+ * Registers custom Elementor category and TopsyTap widgets.
  *
- * @package AuraHF
+ * @package TopsyTap
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class AuraHF_Widgets_Loader {
+class TopsyTap_Widgets_Loader {
 
 	public function __construct() {
 		add_action( 'elementor/elements/categories_registered', [ $this, 'register_category' ] );
@@ -18,21 +18,21 @@ class AuraHF_Widgets_Loader {
 
 	public function register_category( $elements_manager ) {
 		$elements_manager->add_category(
-			'aurahf-elements',
+			'topsytap-elements',
 			[
-				'title' => esc_html__( 'AuraHF Elements', 'aura-hf' ),
+				'title' => esc_html__( 'TopsyTap Elements', 'topsytap' ),
 				'icon'  => 'eicon-header',
 			]
 		);
 	}
 
 	public function register_widgets( $widgets_manager ) {
-		require_once AHF_PATH . 'widgets/widget-smart-menu.php';
-		require_once AHF_PATH . 'widgets/widget-smart-call-button.php';
-		require_once AHF_PATH . 'widgets/widget-adaptive-logo.php';
+		require_once TOPSYTAP_PATH . 'widgets/widget-smart-menu.php';
+		require_once TOPSYTAP_PATH . 'widgets/widget-smart-call-button.php';
+		require_once TOPSYTAP_PATH . 'widgets/widget-adaptive-logo.php';
 
-		$widgets_manager->register( new \AuraHF_Smart_Menu_Widget() );
-		$widgets_manager->register( new \AuraHF_Smart_Call_Button_Widget() );
-		$widgets_manager->register( new \AuraHF_Adaptive_Logo_Widget() );
+		$widgets_manager->register( new \TopsyTap_Smart_Menu_Widget() );
+		$widgets_manager->register( new \TopsyTap_Smart_Call_Button_Widget() );
+		$widgets_manager->register( new \TopsyTap_Adaptive_Logo_Widget() );
 	}
 }

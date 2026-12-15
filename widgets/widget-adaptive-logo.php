@@ -2,21 +2,21 @@
 /**
  * Elementor Widget: Adaptive Brand Logo with Responsive Width Controls.
  *
- * @package AuraHF
+ * @package TopsyTap
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class AuraHF_Adaptive_Logo_Widget extends \Elementor\Widget_Base {
+class TopsyTap_Adaptive_Logo_Widget extends \Elementor\Widget_Base {
 
 	public function get_name() {
-		return 'ahf_adaptive_logo';
+		return 'topsytap_adaptive_logo';
 	}
 
 	public function get_title() {
-		return esc_html__( 'Adaptive Brand Logo', 'aura-hf' );
+		return esc_html__( 'Adaptive Brand Logo', 'topsytap' );
 	}
 
 	public function get_icon() {
@@ -24,14 +24,14 @@ class AuraHF_Adaptive_Logo_Widget extends \Elementor\Widget_Base {
 	}
 
 	public function get_categories() {
-		return [ 'aurahf-elements' ];
+		return [ 'topsytap-elements' ];
 	}
 
 	protected function register_controls() {
 		$this->start_controls_section(
 			'section_logo_content',
 			[
-				'label' => esc_html__( 'Logo Settings', 'aura-hf' ),
+				'label' => esc_html__( 'Logo Settings', 'topsytap' ),
 				'tab'   => \Elementor\Controls_Manager::TAB_CONTENT,
 			]
 		);
@@ -39,7 +39,7 @@ class AuraHF_Adaptive_Logo_Widget extends \Elementor\Widget_Base {
 		$this->add_control(
 			'logo_image',
 			[
-				'label'   => esc_html__( 'Choose Logo Image', 'aura-hf' ),
+				'label'   => esc_html__( 'Choose Logo Image', 'topsytap' ),
 				'type'    => \Elementor\Controls_Manager::MEDIA,
 				'default' => [
 					'url' => \Elementor\Utils::get_placeholder_image_src(),
@@ -50,14 +50,14 @@ class AuraHF_Adaptive_Logo_Widget extends \Elementor\Widget_Base {
 		$this->add_responsive_control(
 			'logo_width',
 			[
-				'label'      => esc_html__( 'Logo Max Width (px)', 'aura-hf' ),
+				'label'      => esc_html__( 'Logo Max Width (px)', 'topsytap' ),
 				'type'       => \Elementor\Controls_Manager::SLIDER,
 				'range'      => [
 					'px' => [ 'min' => 40, 'max' => 360 ],
 				],
 				'default'    => [ 'size' => 150, 'unit' => 'px' ],
 				'selectors'  => [
-					'{{WRAPPER}} .ahf-brand-logo img' => 'max-width: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .topsytap-brand-logo img' => 'max-width: {{SIZE}}{{UNIT}};',
 				],
 			]
 		);
@@ -69,12 +69,12 @@ class AuraHF_Adaptive_Logo_Widget extends \Elementor\Widget_Base {
 		$settings = $this->get_settings_for_display();
 		$logo_url = ! empty( $settings['logo_image']['url'] ) ? $settings['logo_image']['url'] : '';
 		?>
-		<div class="ahf-brand-logo">
+		<div class="topsytap-brand-logo">
 			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home">
 				<?php if ( $logo_url ) : ?>
 					<img src="<?php echo esc_url( $logo_url ); ?>" alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" style="height:auto;">
 				<?php else : ?>
-					<span class="ahf-site-title-text"><?php echo esc_html( get_bloginfo( 'name' ) ); ?></span>
+					<span class="topsytap-site-title-text"><?php echo esc_html( get_bloginfo( 'name' ) ); ?></span>
 				<?php endif; ?>
 			</a>
 		</div>

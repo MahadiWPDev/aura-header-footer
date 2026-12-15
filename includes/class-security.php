@@ -2,14 +2,14 @@
 /**
  * Security utilities: Nonce verification, capability checks, XSS-safe CSS & layout sanitization.
  *
- * @package AuraHF
+ * @package TopsyTap
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class AuraHF_Security {
+class TopsyTap_Security {
 
 	/**
 	 * Verify standard POST form request with Nonce and Capability check.
@@ -47,67 +47,6 @@ class AuraHF_Security {
 
 		return (bool) check_ajax_referer( $nonce_action, $query_arg, false );
 	}
-
-	/**
-	 * Sanitize Custom CSS to prevent XSS, protocol injection, and style tag breakout.
-	 *
-	 * @param string $css Raw CSS input.
-	 * @return string Sanitized CSS.
-	 */
-	public static function sanitize_css( $css ) {
-		if ( empty( $css ) || ! is_string( $css ) ) {
-			return '';
-		}
-
-		// Length cap (0.0.48): custom CSS is a stylesheet, not a
-		// data store. 100 KB is far past any real header CSS.
-		$css = substr( $css, 0, 102400 );
-
-		// Strip all HTML and PHP tags
-		$css = wp_strip_all_tags( $css );
-
-		// Block dangerous CSS expressions, protocols, and external
-		// imports (0.0.49). CSS identifiers may spell any letter as
-		// an escape (for example @\69mport is a valid @import), so
-		// each keyword pattern accepts the plain letter, a hex
-		// escape of it, or a backslash-escaped letter. @import is
-		// removed with its whole statement. Plain external url(...)
-		// references stay allowed: saving CSS already requires the
-		// edit_css capability, and background/font URLs are a
-		// legitimate use of the feature (see the 0.0.48 audit).
-		$css_word = static function ( $word ) {
-			$parts = [];
-			foreach ( str_split( $word ) as $char ) {
-				if ( '-' === $char ) {
-					$parts[] = '(?:-|\\\\-)';
-				} else {
-					$parts[] = '(?:' . $char . '|\\\\0*' . dechex( ord( $char ) ) . '[ \t\r\n\f]?|\\\\' . $char . ')';
-				}
-			}
-			return implode( '', $parts );
-		};
-		$css = preg_replace( '/@' . $css_word( 'import' ) . '[^;{]*(?:;|$)/i', '', $css );
-		$dangerous_patterns = [
-			'/' . $css_word( 'javascript' ) . '\s*:/i',
-			'/' . $css_word( 'vbscript' ) . '\s*:/i',
-			'/' . $css_word( 'expression' ) . '\s*\(/i',
-			'/' . $css_word( 'behavior' ) . '\s*:/i',
-			'/' . $css_word( '-moz-binding' ) . '\s*:/i',
-			'/url\s*\(\s*[\'"]?\s*data:/i',
-		];
-		$css = preg_replace( $dangerous_patterns, '', $css );
-
-		// Prevent breaking out of <style> blocks without destroying
-		// legitimate CSS: the child combinator ">" is valid CSS that
-		// AI-generated stylesheets use heavily, so only actual HTML
-		// tags and style-tag breakouts are stripped, never bare ">".
-		$css = preg_replace( '/<\s*\/?\s*style[^>]*>/i', '', $css );
-		$css = preg_replace( '/<[a-z][^>]*>/i', '', $css );
-		$css = str_replace( '</', '', $css );
-
-		return trim( $css );
-	}
-
 
 	/**
 	 * Sanitize one device's sticky header settings (0.0.51).
@@ -172,7 +111,7 @@ class AuraHF_Security {
 	 * @return array Sanitized configuration array.
 	 */
 	public static function sanitize_builder_config( $raw_config ) {
-		$defaults = AuraHF_Header_Builder_Admin::get_default_config();
+		$defaults = TopsyTap_Header_Builder_Admin::get_default_config();
 		if ( ! is_array( $raw_config ) ) {
 			return $defaults;
 		}
@@ -228,7 +167,7 @@ class AuraHF_Security {
 
 		if ( ! empty( $raw_config['devices'] ) && is_array( $raw_config['devices'] ) ) {
 			$clean['devices'] = [];
-			foreach ( AuraHF_Header_Builder_Admin::device_keys() as $device ) {
+			foreach ( TopsyTap_Header_Builder_Admin::device_keys() as $device ) {
 				$device_in   = is_array( $raw_config['devices'][ $device ] ?? null ) ? $raw_config['devices'][ $device ] : [];
 				$device_rows = $device_in['rows'] ?? null;
 				if ( ! is_array( $device_rows ) ) {
@@ -247,8 +186,8 @@ class AuraHF_Security {
 			}
 		} else {
 			$single_rows       = self::sanitize_rows( is_array( $raw_config['rows'] ?? null ) ? $raw_config['rows'] : [], $defaults_rows );
-			$clean['devices']  = AuraHF_Header_Builder_Admin::build_devices_from_rows( $single_rows );
-			foreach ( AuraHF_Header_Builder_Admin::device_keys() as $device ) {
+			$clean['devices']  = TopsyTap_Header_Builder_Admin::build_devices_from_rows( $single_rows );
+			foreach ( TopsyTap_Header_Builder_Admin::device_keys() as $device ) {
 				$clean['devices'][ $device ]['sticky'] = $shared_sticky;
 			}
 		}
@@ -506,10 +445,10 @@ class AuraHF_Security {
 			// The flag is only stored when the input carries it, so
 			// a pre-0.0.44 element saved without opening its
 			// settings keeps its old rendering (see
-			// AuraHF_Social_Networks::resolve()).
+			// TopsyTap_Social_Networks::resolve()).
 			if ( 'socials' === $type ) {
-				foreach ( AuraHF_Social_Networks::keys() as $net_key ) {
-					$clean_settings[ $net_key . '_url' ] = AuraHF_Social_Networks::sanitize_value( $net_key, $settings[ $net_key . '_url' ] ?? '' );
+				foreach ( TopsyTap_Social_Networks::keys() as $net_key ) {
+					$clean_settings[ $net_key . '_url' ] = TopsyTap_Social_Networks::sanitize_value( $net_key, $settings[ $net_key . '_url' ] ?? '' );
 					if ( array_key_exists( $net_key . '_enabled', $settings ) ) {
 						$clean_settings[ $net_key . '_enabled' ] = ! empty( $settings[ $net_key . '_enabled' ] );
 					}

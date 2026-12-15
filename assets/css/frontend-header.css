@@ -1,5 +1,5 @@
-/* AuraHF Frontend Responsive 3-Row Header, Mega Menu & Smart Call Button */
-.ahf-site-header {
+/* TopsyTap Frontend Responsive 3-Row Header, Mega Menu & Smart Call Button */
+.topsytap-site-header {
 	position: relative;
 	width: 100%;
 	z-index: 999;
@@ -8,103 +8,103 @@
 /* Per-device sticky design (0.0.51): desktop, tablet and mobile
    each carry their own sticky settings. The generic variables
    below resolve to the current device, so existing custom CSS
-   using --ahf-sticky-bg / --ahf-sticky-height /
-   --ahf-sticky-duration keeps working and now follows the device
+   using --topsytap-sticky-bg / --topsytap-sticky-height /
+   --topsytap-sticky-duration keeps working and now follows the device
    being viewed. Fixed positioning, animation and shadow are
    gated per breakpoint; row design is scoped to the device
    variant, which only ever shows at its own breakpoint. */
-.ahf-site-header {
-	--ahf-sticky-bg: var(--ahf-sticky-desktop-bg, #ffffff);
-	--ahf-sticky-height: var(--ahf-sticky-desktop-height, 68px);
-	--ahf-sticky-duration: var(--ahf-sticky-desktop-duration, 0.55s);
+.topsytap-site-header {
+	--topsytap-sticky-bg: var(--topsytap-sticky-desktop-bg, #ffffff);
+	--topsytap-sticky-height: var(--topsytap-sticky-desktop-height, 68px);
+	--topsytap-sticky-duration: var(--topsytap-sticky-desktop-duration, 0.55s);
 }
 @media (min-width: 768px) and (max-width: 1024px) {
-	.ahf-site-header {
-		--ahf-sticky-bg: var(--ahf-sticky-tablet-bg, #ffffff);
-		--ahf-sticky-height: var(--ahf-sticky-tablet-height, 68px);
-		--ahf-sticky-duration: var(--ahf-sticky-tablet-duration, 0.55s);
+	.topsytap-site-header {
+		--topsytap-sticky-bg: var(--topsytap-sticky-tablet-bg, #ffffff);
+		--topsytap-sticky-height: var(--topsytap-sticky-tablet-height, 68px);
+		--topsytap-sticky-duration: var(--topsytap-sticky-tablet-duration, 0.55s);
 	}
 }
 @media (max-width: 767px) {
-	.ahf-site-header {
-		--ahf-sticky-bg: var(--ahf-sticky-mobile-bg, #ffffff);
-		--ahf-sticky-height: var(--ahf-sticky-mobile-height, 68px);
-		--ahf-sticky-duration: var(--ahf-sticky-mobile-duration, 0.55s);
+	.topsytap-site-header {
+		--topsytap-sticky-bg: var(--topsytap-sticky-mobile-bg, #ffffff);
+		--topsytap-sticky-height: var(--topsytap-sticky-mobile-height, 68px);
+		--topsytap-sticky-duration: var(--topsytap-sticky-mobile-duration, 0.55s);
 	}
 }
 
 @media (min-width: 1025px) {
-	.ahf-site-header.ahf-sticky-desktop-enabled.is-stuck {
+	.topsytap-site-header.topsytap-sticky-desktop-enabled.is-stuck {
 		position: fixed;
 		top: 0;
 		left: 0;
 		right: 0;
 		z-index: 9990;
 	}
-	.ahf-site-header.ahf-sticky-shadow-desktop-none.is-stuck { box-shadow: none; }
-	.ahf-site-header.ahf-sticky-shadow-desktop-soft.is-stuck { box-shadow: 0 8px 28px rgba(15, 23, 42, 0.09); }
-	.ahf-site-header.ahf-sticky-shadow-desktop-medium.is-stuck { box-shadow: 0 10px 34px rgba(15, 23, 42, 0.16); }
-	.ahf-site-header.ahf-sticky-shadow-desktop-strong.is-stuck { box-shadow: 0 14px 44px rgba(15, 23, 42, 0.26); }
-	.ahf-site-header.ahf-sticky-anim-desktop-slide.is-stuck {
-		animation: ahfSlideDown var(--ahf-sticky-desktop-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
+	.topsytap-site-header.topsytap-sticky-shadow-desktop-none.is-stuck { box-shadow: none; }
+	.topsytap-site-header.topsytap-sticky-shadow-desktop-soft.is-stuck { box-shadow: 0 8px 28px rgba(15, 23, 42, 0.09); }
+	.topsytap-site-header.topsytap-sticky-shadow-desktop-medium.is-stuck { box-shadow: 0 10px 34px rgba(15, 23, 42, 0.16); }
+	.topsytap-site-header.topsytap-sticky-shadow-desktop-strong.is-stuck { box-shadow: 0 14px 44px rgba(15, 23, 42, 0.26); }
+	.topsytap-site-header.topsytap-sticky-anim-desktop-slide.is-stuck {
+		animation: topsytapSlideDown var(--topsytap-sticky-desktop-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	.ahf-site-header.ahf-sticky-anim-desktop-fade.is-stuck {
-		animation: ahfFadeIn var(--ahf-sticky-desktop-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
+	.topsytap-site-header.topsytap-sticky-anim-desktop-fade.is-stuck {
+		animation: topsytapFadeIn var(--topsytap-sticky-desktop-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	.ahf-site-header.ahf-sticky-anim-desktop-smart.is-stuck {
-		transition: transform var(--ahf-sticky-desktop-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
+	.topsytap-site-header.topsytap-sticky-anim-desktop-smart.is-stuck {
+		transition: transform var(--topsytap-sticky-desktop-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	.ahf-site-header.ahf-sticky-anim-desktop-smart.is-stuck.is-hidden {
+	.topsytap-site-header.topsytap-sticky-anim-desktop-smart.is-stuck.is-hidden {
 		transform: translateY(-100%);
 	}
 }
 @media (min-width: 768px) and (max-width: 1024px) {
-	.ahf-site-header.ahf-sticky-tablet-enabled.is-stuck {
+	.topsytap-site-header.topsytap-sticky-tablet-enabled.is-stuck {
 		position: fixed;
 		top: 0;
 		left: 0;
 		right: 0;
 		z-index: 9990;
 	}
-	.ahf-site-header.ahf-sticky-shadow-tablet-none.is-stuck { box-shadow: none; }
-	.ahf-site-header.ahf-sticky-shadow-tablet-soft.is-stuck { box-shadow: 0 8px 28px rgba(15, 23, 42, 0.09); }
-	.ahf-site-header.ahf-sticky-shadow-tablet-medium.is-stuck { box-shadow: 0 10px 34px rgba(15, 23, 42, 0.16); }
-	.ahf-site-header.ahf-sticky-shadow-tablet-strong.is-stuck { box-shadow: 0 14px 44px rgba(15, 23, 42, 0.26); }
-	.ahf-site-header.ahf-sticky-anim-tablet-slide.is-stuck {
-		animation: ahfSlideDown var(--ahf-sticky-tablet-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
+	.topsytap-site-header.topsytap-sticky-shadow-tablet-none.is-stuck { box-shadow: none; }
+	.topsytap-site-header.topsytap-sticky-shadow-tablet-soft.is-stuck { box-shadow: 0 8px 28px rgba(15, 23, 42, 0.09); }
+	.topsytap-site-header.topsytap-sticky-shadow-tablet-medium.is-stuck { box-shadow: 0 10px 34px rgba(15, 23, 42, 0.16); }
+	.topsytap-site-header.topsytap-sticky-shadow-tablet-strong.is-stuck { box-shadow: 0 14px 44px rgba(15, 23, 42, 0.26); }
+	.topsytap-site-header.topsytap-sticky-anim-tablet-slide.is-stuck {
+		animation: topsytapSlideDown var(--topsytap-sticky-tablet-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	.ahf-site-header.ahf-sticky-anim-tablet-fade.is-stuck {
-		animation: ahfFadeIn var(--ahf-sticky-tablet-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
+	.topsytap-site-header.topsytap-sticky-anim-tablet-fade.is-stuck {
+		animation: topsytapFadeIn var(--topsytap-sticky-tablet-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	.ahf-site-header.ahf-sticky-anim-tablet-smart.is-stuck {
-		transition: transform var(--ahf-sticky-tablet-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
+	.topsytap-site-header.topsytap-sticky-anim-tablet-smart.is-stuck {
+		transition: transform var(--topsytap-sticky-tablet-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	.ahf-site-header.ahf-sticky-anim-tablet-smart.is-stuck.is-hidden {
+	.topsytap-site-header.topsytap-sticky-anim-tablet-smart.is-stuck.is-hidden {
 		transform: translateY(-100%);
 	}
 }
 @media (max-width: 767px) {
-	.ahf-site-header.ahf-sticky-mobile-enabled.is-stuck {
+	.topsytap-site-header.topsytap-sticky-mobile-enabled.is-stuck {
 		position: fixed;
 		top: 0;
 		left: 0;
 		right: 0;
 		z-index: 9990;
 	}
-	.ahf-site-header.ahf-sticky-shadow-mobile-none.is-stuck { box-shadow: none; }
-	.ahf-site-header.ahf-sticky-shadow-mobile-soft.is-stuck { box-shadow: 0 8px 28px rgba(15, 23, 42, 0.09); }
-	.ahf-site-header.ahf-sticky-shadow-mobile-medium.is-stuck { box-shadow: 0 10px 34px rgba(15, 23, 42, 0.16); }
-	.ahf-site-header.ahf-sticky-shadow-mobile-strong.is-stuck { box-shadow: 0 14px 44px rgba(15, 23, 42, 0.26); }
-	.ahf-site-header.ahf-sticky-anim-mobile-slide.is-stuck {
-		animation: ahfSlideDown var(--ahf-sticky-mobile-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
+	.topsytap-site-header.topsytap-sticky-shadow-mobile-none.is-stuck { box-shadow: none; }
+	.topsytap-site-header.topsytap-sticky-shadow-mobile-soft.is-stuck { box-shadow: 0 8px 28px rgba(15, 23, 42, 0.09); }
+	.topsytap-site-header.topsytap-sticky-shadow-mobile-medium.is-stuck { box-shadow: 0 10px 34px rgba(15, 23, 42, 0.16); }
+	.topsytap-site-header.topsytap-sticky-shadow-mobile-strong.is-stuck { box-shadow: 0 14px 44px rgba(15, 23, 42, 0.26); }
+	.topsytap-site-header.topsytap-sticky-anim-mobile-slide.is-stuck {
+		animation: topsytapSlideDown var(--topsytap-sticky-mobile-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	.ahf-site-header.ahf-sticky-anim-mobile-fade.is-stuck {
-		animation: ahfFadeIn var(--ahf-sticky-mobile-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
+	.topsytap-site-header.topsytap-sticky-anim-mobile-fade.is-stuck {
+		animation: topsytapFadeIn var(--topsytap-sticky-mobile-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	.ahf-site-header.ahf-sticky-anim-mobile-smart.is-stuck {
-		transition: transform var(--ahf-sticky-mobile-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
+	.topsytap-site-header.topsytap-sticky-anim-mobile-smart.is-stuck {
+		transition: transform var(--topsytap-sticky-mobile-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	.ahf-site-header.ahf-sticky-anim-mobile-smart.is-stuck.is-hidden {
+	.topsytap-site-header.topsytap-sticky-anim-mobile-smart.is-stuck.is-hidden {
 		transform: translateY(-100%);
 	}
 }
@@ -115,43 +115,43 @@
    looked half-open). The admin bar is 32px tall, 46px at 782px and
    below, and at 600px and below it is absolute and scrolls away,
    so the stuck header returns to the viewport top there. */
-body.admin-bar .ahf-site-header.ahf-is-sticky-enabled.is-stuck {
+body.admin-bar .topsytap-site-header.topsytap-is-sticky-enabled.is-stuck {
 	top: 32px;
 }
 @media (max-width: 782px) {
-	body.admin-bar .ahf-site-header.ahf-is-sticky-enabled.is-stuck {
+	body.admin-bar .topsytap-site-header.topsytap-is-sticky-enabled.is-stuck {
 		top: 46px;
 	}
 }
 @media (max-width: 600px) {
-	body.admin-bar .ahf-site-header.ahf-is-sticky-enabled.is-stuck {
+	body.admin-bar .topsytap-site-header.topsytap-is-sticky-enabled.is-stuck {
 		top: 0;
 	}
 }
 
-.ahf-site-header.ahf-is-sticky-enabled .ahf-main-header {
-	transition: height var(--ahf-sticky-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1), min-height var(--ahf-sticky-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1), background-color var(--ahf-sticky-duration, 0.55s) ease, color var(--ahf-sticky-duration, 0.55s) ease;
+.topsytap-site-header.topsytap-is-sticky-enabled .topsytap-main-header {
+	transition: height var(--topsytap-sticky-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1), min-height var(--topsytap-sticky-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1), background-color var(--topsytap-sticky-duration, 0.55s) ease, color var(--topsytap-sticky-duration, 0.55s) ease;
 }
 
-.ahf-site-header.is-stuck .ahf-device-variant.ahf-sticky-on .ahf-top-bar,
-.ahf-site-header.is-stuck .ahf-device-variant.ahf-sticky-on .ahf-bottom-header {
+.topsytap-site-header.is-stuck .topsytap-device-variant.topsytap-sticky-on .topsytap-top-bar,
+.topsytap-site-header.is-stuck .topsytap-device-variant.topsytap-sticky-on .topsytap-bottom-header {
 	display: none;
 }
 
 /* Sticky row design per device variant. Text color only applies
    when the owner picked one for that device; Automatic keeps the
    device row text color. */
-.ahf-site-header.is-stuck .ahf-device-desktop.ahf-sticky-on .ahf-main-header {
-	background-color: var(--ahf-sticky-desktop-bg, #ffffff);
-	color: var(--ahf-sticky-desktop-text, var(--ahf-row-text, #0f172a));
+.topsytap-site-header.is-stuck .topsytap-device-desktop.topsytap-sticky-on .topsytap-main-header {
+	background-color: var(--topsytap-sticky-desktop-bg, #ffffff);
+	color: var(--topsytap-sticky-desktop-text, var(--topsytap-row-text, #0f172a));
 }
-.ahf-site-header.is-stuck .ahf-device-tablet.ahf-sticky-on .ahf-main-header {
-	background-color: var(--ahf-sticky-tablet-bg, #ffffff);
-	color: var(--ahf-sticky-tablet-text, var(--ahf-row-text, #0f172a));
+.topsytap-site-header.is-stuck .topsytap-device-tablet.topsytap-sticky-on .topsytap-main-header {
+	background-color: var(--topsytap-sticky-tablet-bg, #ffffff);
+	color: var(--topsytap-sticky-tablet-text, var(--topsytap-row-text, #0f172a));
 }
-.ahf-site-header.is-stuck .ahf-device-mobile.ahf-sticky-on .ahf-main-header {
-	background-color: var(--ahf-sticky-mobile-bg, #ffffff);
-	color: var(--ahf-sticky-mobile-text, var(--ahf-row-text, #0f172a));
+.topsytap-site-header.is-stuck .topsytap-device-mobile.topsytap-sticky-on .topsytap-main-header {
+	background-color: var(--topsytap-sticky-mobile-bg, #ffffff);
+	color: var(--topsytap-sticky-mobile-text, var(--topsytap-row-text, #0f172a));
 }
 
 /* Sticky size (0.0.39, per device since 0.0.51): Same as header
@@ -159,20 +159,20 @@ body.admin-bar .ahf-site-header.ahf-is-sticky-enabled.is-stuck {
    sticky main row keeps the exact height it has in the normal
    header for that device. Custom size sets the sticky main row
    to that device's chosen pixel height, smaller or bigger. */
-.ahf-site-header.is-stuck .ahf-device-desktop.ahf-sticky-on.ahf-sticky-height-custom .ahf-main-header {
-	height: var(--ahf-sticky-desktop-height, 68px);
-	min-height: var(--ahf-sticky-desktop-height, 68px);
+.topsytap-site-header.is-stuck .topsytap-device-desktop.topsytap-sticky-on.topsytap-sticky-height-custom .topsytap-main-header {
+	height: var(--topsytap-sticky-desktop-height, 68px);
+	min-height: var(--topsytap-sticky-desktop-height, 68px);
 }
-.ahf-site-header.is-stuck .ahf-device-tablet.ahf-sticky-on.ahf-sticky-height-custom .ahf-main-header {
-	height: var(--ahf-sticky-tablet-height, 68px);
-	min-height: var(--ahf-sticky-tablet-height, 68px);
+.topsytap-site-header.is-stuck .topsytap-device-tablet.topsytap-sticky-on.topsytap-sticky-height-custom .topsytap-main-header {
+	height: var(--topsytap-sticky-tablet-height, 68px);
+	min-height: var(--topsytap-sticky-tablet-height, 68px);
 }
-.ahf-site-header.is-stuck .ahf-device-mobile.ahf-sticky-on.ahf-sticky-height-custom .ahf-main-header {
-	height: var(--ahf-sticky-mobile-height, 68px);
-	min-height: var(--ahf-sticky-mobile-height, 68px);
+.topsytap-site-header.is-stuck .topsytap-device-mobile.topsytap-sticky-on.topsytap-sticky-height-custom .topsytap-main-header {
+	height: var(--topsytap-sticky-mobile-height, 68px);
+	min-height: var(--topsytap-sticky-mobile-height, 68px);
 }
 
-.ahf-site-header.is-stuck .ahf-device-variant.ahf-sticky-on.ahf-sticky-blur .ahf-main-header {
+.topsytap-site-header.is-stuck .topsytap-device-variant.topsytap-sticky-on.topsytap-sticky-blur .topsytap-main-header {
 	backdrop-filter: blur(12px);
 	-webkit-backdrop-filter: blur(12px);
 }
@@ -183,83 +183,83 @@ body.admin-bar .ahf-site-header.ahf-is-sticky-enabled.is-stuck {
    solid configured row background and sticks; back at the top it
    returns to transparent. Background and text color transition
    smoothly, and the sticky size rules above still apply. */
-.ahf-visual-header.ahf-transparent-header {
+.topsytap-visual-header.topsytap-transparent-header {
 	position: absolute;
 	top: 0;
 	left: 0;
 	right: 0;
 	z-index: 999;
 }
-body.admin-bar .ahf-visual-header.ahf-transparent-header {
+body.admin-bar .topsytap-visual-header.topsytap-transparent-header {
 	top: 32px;
 }
 @media (max-width: 782px) {
-	body.admin-bar .ahf-visual-header.ahf-transparent-header {
+	body.admin-bar .topsytap-visual-header.topsytap-transparent-header {
 		top: 46px;
 	}
 }
-.ahf-transparent-header .ahf-header-row {
-	transition: background-color 0.45s ease, color 0.45s ease, border-color 0.45s ease, height var(--ahf-sticky-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1), min-height var(--ahf-sticky-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
+.topsytap-transparent-header .topsytap-header-row {
+	transition: background-color 0.45s ease, color 0.45s ease, border-color 0.45s ease, height var(--topsytap-sticky-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1), min-height var(--topsytap-sticky-duration, 0.55s) cubic-bezier(0.22, 1, 0.36, 1);
 }
-.ahf-transparent-header:not(.is-stuck) .ahf-header-row {
+.topsytap-transparent-header:not(.is-stuck) .topsytap-header-row {
 	background-color: transparent;
 	background-image: none;
 	border-bottom-color: transparent;
-	color: var(--ahf-transparent-text, #ffffff);
+	color: var(--topsytap-transparent-text, #ffffff);
 	box-shadow: none;
 }
-.ahf-transparent-header.is-stuck {
+.topsytap-transparent-header.is-stuck {
 	animation: none;
 }
-body.admin-bar .ahf-transparent-header.is-stuck {
+body.admin-bar .topsytap-transparent-header.is-stuck {
 	top: 32px;
 }
 @media (max-width: 782px) {
-	body.admin-bar .ahf-transparent-header.is-stuck {
+	body.admin-bar .topsytap-transparent-header.is-stuck {
 		top: 46px;
 	}
 }
 @media (max-width: 600px) {
 	/* Admin bar is absolute here and scrolls away. */
-	body.admin-bar .ahf-transparent-header.is-stuck {
+	body.admin-bar .topsytap-transparent-header.is-stuck {
 		top: 0;
 	}
 }
-.ahf-transparent-header.is-stuck .ahf-device-variant.ahf-sticky-on .ahf-main-header {
+.topsytap-transparent-header.is-stuck .topsytap-device-variant.topsytap-sticky-on .topsytap-main-header {
 	/* Solid on scroll keeps the device row background (each device
 	   row already has its own color), as before 0.0.51. */
-	background-color: var(--ahf-row-bg, #ffffff);
-	color: var(--ahf-row-text, #0f172a);
+	background-color: var(--topsytap-row-bg, #ffffff);
+	color: var(--topsytap-row-text, #0f172a);
 }
 @media (prefers-reduced-motion: reduce) {
-	.ahf-transparent-header .ahf-header-row {
+	.topsytap-transparent-header .topsytap-header-row {
 		transition: none;
 	}
 }
 
-@keyframes ahfSlideDown {
+@keyframes topsytapSlideDown {
 	from { transform: translateY(-100%); }
 	to { transform: translateY(0); }
 }
 
-@keyframes ahfFadeIn {
+@keyframes topsytapFadeIn {
 	from { opacity: 0; transform: translateY(-8px); }
 	to { opacity: 1; transform: translateY(0); }
 }
 
-.ahf-header-row {
-	background-color: var(--ahf-row-bg, #ffffff);
-	color: var(--ahf-row-text, #0f172a);
+.topsytap-header-row {
+	background-color: var(--topsytap-row-bg, #ffffff);
+	color: var(--topsytap-row-text, #0f172a);
 	/* Automatic border (0.0.50): the renderer resolves the border
 	   color so a dark or colored row never gets the old light
 	   default as a thin white strip under the header. */
-	border-bottom: 1px solid var(--ahf-row-border, transparent);
-	min-height: var(--ahf-row-height, 70px);
+	border-bottom: 1px solid var(--topsytap-row-border, transparent);
+	min-height: var(--topsytap-row-height, 70px);
 	display: flex;
 	align-items: center;
 }
 
-.ahf-header-row .ahf-container {
+.topsytap-header-row .topsytap-container {
 	width: 100%;
 	max-width: 1320px;
 	margin: 0 auto;
@@ -270,66 +270,66 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	gap: 16px;
 }
 
-.ahf-zone {
+.topsytap-zone {
 	display: flex;
 	align-items: center;
 	gap: 14px;
 }
 
-.ahf-zone-left {
+.topsytap-zone-left {
 	justify-content: flex-start;
 }
 
-.ahf-zone-center {
+.topsytap-zone-center {
 	justify-content: center;
 	flex: 1;
 }
 
-.ahf-zone-right {
+.topsytap-zone-right {
 	justify-content: flex-end;
 }
 
 /* Per-device header variants (0.0.29): desktop, tablet and mobile
    each render their own rows and elements, and exactly one variant
    is visible per breakpoint. */
-.ahf-device-tablet,
-.ahf-device-mobile {
+.topsytap-device-tablet,
+.topsytap-device-mobile {
 	display: none;
 }
 
 @media (min-width: 768px) and (max-width: 1024px) {
-	.ahf-device-desktop {
+	.topsytap-device-desktop {
 		display: none;
 	}
-	.ahf-device-tablet {
+	.topsytap-device-tablet {
 		display: block;
 	}
 }
 
 @media (max-width: 767px) {
-	.ahf-device-desktop {
+	.topsytap-device-desktop {
 		display: none;
 	}
-	.ahf-device-mobile {
+	.topsytap-device-mobile {
 		display: block;
 	}
 }
 
 @media (max-width: 1024px) {
-	#ahf-site-header .ahf-search-input {
+	#topsytap-site-header .topsytap-search-input {
 		width: 110px;
 	}
 }
 
 /* Brand Logo */
-.ahf-brand-logo a {
+.topsytap-brand-logo a {
 	display: inline-flex;
 	align-items: center;
 	text-decoration: none;
 	color: inherit;
 }
 
-.ahf-site-title-text {
+.topsytap-site-title-text {
 	font-size: 20px;
 	font-weight: 800;
 	letter-spacing: -0.4px;
@@ -341,7 +341,7 @@ body.admin-bar .ahf-transparent-header.is-stuck {
    mobile drawer all inherit the selected menu text color at full
    strength. No gray/faded submenu default. An explicitly set
    Dropdown Text Color (dynamic CSS) is the only override. */
-.ahf-nav-menu {
+.topsytap-nav-menu {
 	display: flex;
 	align-items: center;
 	list-style: none;
@@ -350,19 +350,19 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	gap: 26px;
 }
 
-.ahf-nav-menu > li {
+.topsytap-nav-menu > li {
 	position: relative;
 	margin: 0;
 	padding: 0;
 }
 
-.ahf-link-row {
+.topsytap-link-row {
 	display: flex;
 	align-items: center;
 	gap: 5px;
 }
 
-.ahf-nav-menu > li > .ahf-link-row > a {
+.topsytap-nav-menu > li > .topsytap-link-row > a {
 	position: relative;
 	display: inline-block;
 	padding: 10px 0;
@@ -373,31 +373,31 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	transition: color 0.2s ease;
 }
 
-.ahf-hover-underline .ahf-nav-menu > li > .ahf-link-row > a::after {
+.topsytap-hover-underline .topsytap-nav-menu > li > .topsytap-link-row > a::after {
 	content: "";
 	position: absolute;
 	left: 0;
 	bottom: 4px;
 	width: 0;
 	height: 2px;
-	background-color: var(--ahf-row-accent, #2563eb);
+	background-color: var(--topsytap-row-accent, #2563eb);
 	transition: width 0.25s ease;
 }
 
-.ahf-hover-underline .ahf-nav-menu > li:hover > .ahf-link-row > a::after,
-.ahf-hover-underline .ahf-nav-menu > li.current-menu-item > .ahf-link-row > a::after {
+.topsytap-hover-underline .topsytap-nav-menu > li:hover > .topsytap-link-row > a::after,
+.topsytap-hover-underline .topsytap-nav-menu > li.current-menu-item > .topsytap-link-row > a::after {
 	width: 100%;
 }
 
-.ahf-nav-menu > li:hover > .ahf-link-row > a,
-.ahf-nav-menu > li.current-menu-item > .ahf-link-row > a {
-	color: var(--ahf-row-accent, #2563eb);
+.topsytap-nav-menu > li:hover > .topsytap-link-row > a,
+.topsytap-nav-menu > li.current-menu-item > .topsytap-link-row > a {
+	color: var(--topsytap-row-accent, #2563eb);
 }
 
 /* Scoped to the header ID for the same reason as the search bar: theme
    button styles (Hello Elementor and others) otherwise leak in and paint
    a colored box around the caret. */
-#ahf-site-header .ahf-submenu-toggle {
+#topsytap-site-header .topsytap-submenu-toggle {
 	background: transparent;
 	border: 0;
 	border-radius: 6px;
@@ -414,29 +414,29 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	-webkit-appearance: none;
 }
 
-#ahf-site-header .ahf-submenu-toggle:hover,
-#ahf-site-header .ahf-submenu-toggle:focus {
+#topsytap-site-header .topsytap-submenu-toggle:hover,
+#topsytap-site-header .topsytap-submenu-toggle:focus {
 	background: rgba(148, 163, 184, 0.16);
 }
 
 /* Menu hover style: Background (pill). The builder has offered this
    style since the settings popup release, but the frontend rule was
    missing, so choosing it changed nothing. */
-.ahf-hover-pill .ahf-nav-menu > li > .ahf-link-row > a {
+.topsytap-hover-pill .topsytap-nav-menu > li > .topsytap-link-row > a {
 	padding: 10px 16px;
 	border-radius: 999px;
 	transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.ahf-hover-pill .ahf-nav-menu > li:hover > .ahf-link-row > a,
-.ahf-hover-pill .ahf-nav-menu > li.current-menu-item > .ahf-link-row > a {
-	background-color: var(--ahf-row-accent, #2563eb);
+.topsytap-hover-pill .topsytap-nav-menu > li:hover > .topsytap-link-row > a,
+.topsytap-hover-pill .topsytap-nav-menu > li.current-menu-item > .topsytap-link-row > a {
+	background-color: var(--topsytap-row-accent, #2563eb);
 	color: #ffffff;
 }
 
 @media (min-width: 1025px) {
-	.ahf-nav-menu ul.sub-menu,
-	.ahf-mega-menu-panel {
+	.topsytap-nav-menu ul.sub-menu,
+	.topsytap-mega-menu-panel {
 		position: absolute;
 		top: 100%;
 		left: 0;
@@ -455,7 +455,7 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 		padding: 6px 0;
 	}
 
-	.ahf-mega-menu-panel {
+	.topsytap-mega-menu-panel {
 		min-width: 720px;
 		max-width: 92vw;
 		padding: 18px;
@@ -463,15 +463,15 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 		transform: translate(-50%, 10px);
 	}
 
-	.ahf-nav-menu > li:hover > ul.sub-menu,
-	.ahf-nav-menu > li:focus-within > ul.sub-menu {
+	.topsytap-nav-menu > li:hover > ul.sub-menu,
+	.topsytap-nav-menu > li:focus-within > ul.sub-menu {
 		opacity: 1;
 		visibility: visible;
 		transform: translateY(0);
 	}
 
-	.ahf-nav-menu > li:hover > .ahf-mega-menu-panel,
-	.ahf-nav-menu > li:focus-within > .ahf-mega-menu-panel {
+	.topsytap-nav-menu > li:hover > .topsytap-mega-menu-panel,
+	.topsytap-nav-menu > li:focus-within > .topsytap-mega-menu-panel {
 		opacity: 1;
 		visibility: visible;
 		transform: translate(-50%, 0);
@@ -481,19 +481,19 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	   row, so clicking anywhere in the row (not only on the text) opens
 	   it. A very light line separates the rows, and the hover state
 	   fills the row so it is clear which item is selectable. */
-	.ahf-nav-menu ul.sub-menu li {
+	.topsytap-nav-menu ul.sub-menu li {
 		border-bottom: 1px solid rgba(15, 23, 42, 0.06);
 	}
 
-	.ahf-nav-menu ul.sub-menu li:last-child {
+	.topsytap-nav-menu ul.sub-menu li:last-child {
 		border-bottom: 0;
 	}
 
-	.ahf-nav-menu ul.sub-menu li .ahf-link-row {
+	.topsytap-nav-menu ul.sub-menu li .topsytap-link-row {
 		display: block;
 	}
 
-	.ahf-nav-menu ul.sub-menu li a {
+	.topsytap-nav-menu ul.sub-menu li a {
 		display: block;
 		width: 100%;
 		box-sizing: border-box;
@@ -506,26 +506,26 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 		transition: background-color 0.15s ease, color 0.15s ease;
 	}
 
-	.ahf-nav-menu ul.sub-menu li a:hover,
-	.ahf-nav-menu ul.sub-menu li a:focus-visible {
+	.topsytap-nav-menu ul.sub-menu li a:hover,
+	.topsytap-nav-menu ul.sub-menu li a:focus-visible {
 		background: #eef4ff;
-		color: var(--ahf-row-accent, #2563eb);
+		color: var(--topsytap-row-accent, #2563eb);
 	}
 }
 
 /* Vertical Categories Dropdown */
-.ahf-categories-menu {
+.topsytap-categories-menu {
 	position: relative;
 }
 
 /* ID scoped and fully specified for the same theme leak reason: this
    button is designed as a solid accent button, and theme button styles
    otherwise repaint it as an outlined button in the theme color. */
-#ahf-site-header .ahf-categories-trigger {
+#topsytap-site-header .topsytap-categories-trigger {
 	display: inline-flex;
 	align-items: center;
 	gap: 10px;
-	background: var(--ahf-row-accent, #2563eb);
+	background: var(--topsytap-row-accent, #2563eb);
 	color: #ffffff;
 	border: 0;
 	border-radius: 7px;
@@ -542,7 +542,7 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	-webkit-appearance: none;
 }
 
-.ahf-categories-dropdown {
+.topsytap-categories-dropdown {
 	position: absolute;
 	top: calc(100% + 6px);
 	left: 0;
@@ -556,25 +556,25 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	z-index: 9998;
 }
 
-.ahf-categories-menu.is-open .ahf-categories-dropdown {
+.topsytap-categories-menu.is-open .topsytap-categories-dropdown {
 	display: block;
 }
 
-.ahf-cat-list {
+.topsytap-cat-list {
 	list-style: none;
 	margin: 0;
 	padding: 8px 0;
 }
 
-.ahf-cat-list > li {
+.topsytap-cat-list > li {
 	border-bottom: 1px solid rgba(15, 23, 42, 0.06);
 }
 
-.ahf-cat-list > li:last-child {
+.topsytap-cat-list > li:last-child {
 	border-bottom: 0;
 }
 
-.ahf-cat-list > li > .ahf-link-row > a {
+.topsytap-cat-list > li > .topsytap-link-row > a {
 	display: block;
 	width: 100%;
 	box-sizing: border-box;
@@ -587,17 +587,17 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.ahf-cat-list > li:hover > .ahf-link-row > a,
-.ahf-cat-list > li > .ahf-link-row > a:focus-visible {
+.topsytap-cat-list > li:hover > .topsytap-link-row > a,
+.topsytap-cat-list > li > .topsytap-link-row > a:focus-visible {
 	background: #eef4ff;
-	color: var(--ahf-row-accent, #2563eb);
+	color: var(--topsytap-row-accent, #2563eb);
 }
 
 /* Smart Call Button. Display is the owner's choice per device layout
-   (0.0.37): .ahf-call-icon-only is the round icon button,
-   .ahf-call-with-number shows icon plus number. Unset keeps the old
+   (0.0.37): .topsytap-call-icon-only is the round icon button,
+   .topsytap-call-with-number shows icon plus number. Unset keeps the old
    default, number on desktop and icon only on tablet/mobile. */
-.ahf-call-btn {
+.topsytap-call-btn {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -608,36 +608,36 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	font-weight: 700;
 	text-decoration: none;
 	transition: all 0.2s ease;
-	background-color: var(--ahf-row-accent, #2563eb);
+	background-color: var(--topsytap-row-accent, #2563eb);
 	color: #ffffff;
-	border: 1.5px solid var(--ahf-row-accent, #2563eb);
+	border: 1.5px solid var(--topsytap-row-accent, #2563eb);
 	white-space: nowrap;
 }
 
-.ahf-call-btn.ahf-btn-outline {
+.topsytap-call-btn.topsytap-btn-outline {
 	background-color: transparent;
-	color: var(--ahf-row-accent, #2563eb);
+	color: var(--topsytap-row-accent, #2563eb);
 }
 
-.ahf-call-btn.ahf-btn-soft {
+.topsytap-call-btn.topsytap-btn-soft {
 	background-color: rgba(56, 189, 248, 0.16);
 	border-color: transparent;
-	color: var(--ahf-row-accent, #38bdf8);
+	color: var(--topsytap-row-accent, #38bdf8);
 }
 
-.ahf-call-btn.ahf-call-icon-only {
+.topsytap-call-btn.topsytap-call-icon-only {
 	width: 38px;
 	height: 38px;
 	padding: 0;
 	border-radius: 50%;
 }
 
-.ahf-call-btn:hover {
+.topsytap-call-btn:hover {
 	opacity: 0.92;
 	transform: translateY(-1px);
 }
 
-.ahf-call-icon {
+.topsytap-call-icon {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -647,10 +647,10 @@ body.admin-bar .ahf-transparent-header.is-stuck {
    setting, so it keeps the old auto-morph at small widths. Header call
    buttons always carry an explicit display class and are unaffected. */
 @media (max-width: 1024px) {
-	.ahf-call-btn:not(.ahf-call-with-number):not(.ahf-call-icon-only) .ahf-call-text {
+	.topsytap-call-btn:not(.topsytap-call-with-number):not(.topsytap-call-icon-only) .topsytap-call-text {
 		display: none !important;
 	}
-	.ahf-call-btn:not(.ahf-call-with-number):not(.ahf-call-icon-only) {
+	.topsytap-call-btn:not(.topsytap-call-with-number):not(.topsytap-call-icon-only) {
 		width: 38px;
 		height: 38px;
 		padding: 0;
@@ -664,7 +664,7 @@ body.admin-bar .ahf-transparent-header.is-stuck {
    colors, and those styles used to leak into this search box, showing a
    colored box around the search icon. The ID scope keeps the search bar
    looking exactly as designed on every theme. */
-#ahf-site-header .ahf-search-form {
+#topsytap-site-header .topsytap-search-form {
 	display: inline-flex;
 	align-items: stretch;
 	border: 1px solid #cbd5e1;
@@ -676,7 +676,7 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	box-shadow: none;
 }
 
-#ahf-site-header .ahf-search-input {
+#topsytap-site-header .topsytap-search-input {
 	border: 0;
 	background: transparent;
 	padding: 7px 12px;
@@ -691,7 +691,7 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	-webkit-appearance: none;
 }
 
-#ahf-site-header .ahf-search-submit {
+#topsytap-site-header .topsytap-search-submit {
 	background: transparent;
 	border: 0;
 	border-radius: 0;
@@ -710,24 +710,24 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	-webkit-appearance: none;
 }
 
-#ahf-site-header .ahf-search-submit:hover,
-#ahf-site-header .ahf-search-submit:focus {
+#topsytap-site-header .topsytap-search-submit:hover,
+#topsytap-site-header .topsytap-search-submit:focus {
 	background: rgba(148, 163, 184, 0.16);
 	color: #0f172a;
 }
 
-#ahf-site-header .ahf-search-submit svg {
+#topsytap-site-header .topsytap-search-submit svg {
 	display: block;
 }
 
 /* Social Bar & CTA Button */
-.ahf-social-bar {
+.topsytap-social-bar {
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
 }
 
-.ahf-social-link {
+.topsytap-social-link {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -740,165 +740,165 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	transition: all 0.2s ease;
 }
 
-.ahf-social-link:hover {
-	background: var(--ahf-row-accent, #2563eb);
+.topsytap-social-link:hover {
+	background: var(--topsytap-row-accent, #2563eb);
 	color: #ffffff;
 }
 
 /* Icon shape, color and hover animation (0.0.26). Applies to the social
    links and to the icon badge inside cart, wishlist, compare and
    account links. Defaults keep the historical look. */
-.ahf-icon-link-icon {
+.topsytap-icon-link-icon {
 	transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 /* Plain: just the icon, no shape around it. */
-.ahf-social-bar.ahf-icon-style-plain .ahf-social-link {
+.topsytap-social-bar.topsytap-icon-style-plain .topsytap-social-link {
 	background: transparent;
 	border-radius: 0;
 }
 
-.ahf-social-bar.ahf-icon-style-plain .ahf-social-link:hover {
+.topsytap-social-bar.topsytap-icon-style-plain .topsytap-social-link:hover {
 	background: transparent;
-	color: var(--ahf-row-accent, #2563eb);
+	color: var(--topsytap-row-accent, #2563eb);
 }
 
 /* Circle filled and rounded square. */
-.ahf-icon-link.ahf-icon-style-circle .ahf-icon-link-icon,
-.ahf-icon-link.ahf-icon-style-rounded .ahf-icon-link-icon,
-.ahf-icon-link.ahf-icon-style-ring .ahf-icon-link-icon {
+.topsytap-icon-link.topsytap-icon-style-circle .topsytap-icon-link-icon,
+.topsytap-icon-link.topsytap-icon-style-rounded .topsytap-icon-link-icon,
+.topsytap-icon-link.topsytap-icon-style-ring .topsytap-icon-link-icon {
 	width: 34px;
 	height: 34px;
 	border-radius: 50%;
 	background: rgba(148, 163, 184, 0.16);
 }
 
-.ahf-icon-link.ahf-icon-style-rounded .ahf-icon-link-icon {
+.topsytap-icon-link.topsytap-icon-style-rounded .topsytap-icon-link-icon {
 	border-radius: 9px;
 }
 
-.ahf-social-bar.ahf-icon-style-rounded .ahf-social-link {
+.topsytap-social-bar.topsytap-icon-style-rounded .topsytap-social-link {
 	border-radius: 9px;
 }
 
 /* Ring outline: hollow circle with a border. */
-.ahf-social-bar.ahf-icon-style-ring .ahf-social-link,
-.ahf-icon-link.ahf-icon-style-ring .ahf-icon-link-icon {
+.topsytap-social-bar.topsytap-icon-style-ring .topsytap-social-link,
+.topsytap-icon-link.topsytap-icon-style-ring .topsytap-icon-link-icon {
 	background: transparent;
 	border: 1.5px solid currentColor;
 }
 
-.ahf-social-bar.ahf-icon-style-ring .ahf-social-link:hover {
+.topsytap-social-bar.topsytap-icon-style-ring .topsytap-social-link:hover {
 	background: transparent;
 }
 
 /* Owner-chosen icon color. On filled shapes the color becomes the fill
    and the glyph turns white; on plain and ring it colors the glyph
    (and the ring border). */
-.ahf-has-icon-color.ahf-icon-style-plain .ahf-social-link,
-.ahf-has-icon-color.ahf-icon-style-ring .ahf-social-link,
-.ahf-icon-link.ahf-has-icon-color.ahf-icon-style-plain .ahf-icon-link-icon,
-.ahf-icon-link.ahf-has-icon-color.ahf-icon-style-ring .ahf-icon-link-icon {
-	color: var(--ahf-icon-color);
+.topsytap-has-icon-color.topsytap-icon-style-plain .topsytap-social-link,
+.topsytap-has-icon-color.topsytap-icon-style-ring .topsytap-social-link,
+.topsytap-icon-link.topsytap-has-icon-color.topsytap-icon-style-plain .topsytap-icon-link-icon,
+.topsytap-icon-link.topsytap-has-icon-color.topsytap-icon-style-ring .topsytap-icon-link-icon {
+	color: var(--topsytap-icon-color);
 }
 
-.ahf-has-icon-color.ahf-icon-style-circle .ahf-social-link,
-.ahf-has-icon-color.ahf-icon-style-rounded .ahf-social-link,
-.ahf-icon-link.ahf-has-icon-color.ahf-icon-style-circle .ahf-icon-link-icon,
-.ahf-icon-link.ahf-has-icon-color.ahf-icon-style-rounded .ahf-icon-link-icon {
-	background: var(--ahf-icon-color);
+.topsytap-has-icon-color.topsytap-icon-style-circle .topsytap-social-link,
+.topsytap-has-icon-color.topsytap-icon-style-rounded .topsytap-social-link,
+.topsytap-icon-link.topsytap-has-icon-color.topsytap-icon-style-circle .topsytap-icon-link-icon,
+.topsytap-icon-link.topsytap-has-icon-color.topsytap-icon-style-rounded .topsytap-icon-link-icon {
+	background: var(--topsytap-icon-color);
 	color: #ffffff;
 }
 
 /* Owner-chosen hover color, same split as the icon color. */
-.ahf-has-icon-hover-color.ahf-icon-style-plain .ahf-social-link:hover,
-.ahf-has-icon-hover-color.ahf-icon-style-ring .ahf-social-link:hover,
-.ahf-icon-link.ahf-has-icon-hover-color.ahf-icon-style-plain:hover .ahf-icon-link-icon,
-.ahf-icon-link.ahf-has-icon-hover-color.ahf-icon-style-ring:hover .ahf-icon-link-icon {
-	color: var(--ahf-icon-hover-color);
+.topsytap-has-icon-hover-color.topsytap-icon-style-plain .topsytap-social-link:hover,
+.topsytap-has-icon-hover-color.topsytap-icon-style-ring .topsytap-social-link:hover,
+.topsytap-icon-link.topsytap-has-icon-hover-color.topsytap-icon-style-plain:hover .topsytap-icon-link-icon,
+.topsytap-icon-link.topsytap-has-icon-hover-color.topsytap-icon-style-ring:hover .topsytap-icon-link-icon {
+	color: var(--topsytap-icon-hover-color);
 }
 
-.ahf-has-icon-hover-color.ahf-icon-style-circle .ahf-social-link:hover,
-.ahf-has-icon-hover-color.ahf-icon-style-rounded .ahf-social-link:hover,
-.ahf-icon-link.ahf-has-icon-hover-color.ahf-icon-style-circle:hover .ahf-icon-link-icon,
-.ahf-icon-link.ahf-has-icon-hover-color.ahf-icon-style-rounded:hover .ahf-icon-link-icon {
-	background: var(--ahf-icon-hover-color);
+.topsytap-has-icon-hover-color.topsytap-icon-style-circle .topsytap-social-link:hover,
+.topsytap-has-icon-hover-color.topsytap-icon-style-rounded .topsytap-social-link:hover,
+.topsytap-icon-link.topsytap-has-icon-hover-color.topsytap-icon-style-circle:hover .topsytap-icon-link-icon,
+.topsytap-icon-link.topsytap-has-icon-hover-color.topsytap-icon-style-rounded:hover .topsytap-icon-link-icon {
+	background: var(--topsytap-icon-hover-color);
 	color: #ffffff;
 }
 
 /* Hover animations. */
-.ahf-icon-anim-lift .ahf-social-link:hover,
-.ahf-icon-link.ahf-icon-anim-lift:hover .ahf-icon-link-icon {
+.topsytap-icon-anim-lift .topsytap-social-link:hover,
+.topsytap-icon-link.topsytap-icon-anim-lift:hover .topsytap-icon-link-icon {
 	transform: translateY(-3px);
 }
 
-.ahf-icon-anim-zoom .ahf-social-link:hover,
-.ahf-icon-link.ahf-icon-anim-zoom:hover .ahf-icon-link-icon {
+.topsytap-icon-anim-zoom .topsytap-social-link:hover,
+.topsytap-icon-link.topsytap-icon-anim-zoom:hover .topsytap-icon-link-icon {
 	transform: scale(1.15);
 }
 
-.ahf-icon-anim-fill .ahf-social-link:hover,
-.ahf-icon-link.ahf-icon-anim-fill:hover .ahf-icon-link-icon {
-	background: var(--ahf-icon-hover-color, var(--ahf-row-accent, #2563eb));
+.topsytap-icon-anim-fill .topsytap-social-link:hover,
+.topsytap-icon-link.topsytap-icon-anim-fill:hover .topsytap-icon-link-icon {
+	background: var(--topsytap-icon-hover-color, var(--topsytap-row-accent, #2563eb));
 	color: #ffffff;
 	border-color: transparent;
 }
 
-.ahf-icon-link.ahf-icon-style-plain.ahf-icon-anim-fill .ahf-icon-link-icon {
+.topsytap-icon-link.topsytap-icon-style-plain.topsytap-icon-anim-fill .topsytap-icon-link-icon {
 	width: 34px;
 	height: 34px;
 	border-radius: 50%;
 }
 
 /* More hover animations (0.0.27), the popular Elementor family. */
-.ahf-social-link svg {
+.topsytap-social-link svg {
 	display: block;
 }
 
-.ahf-icon-anim-sink .ahf-social-link:hover,
-.ahf-icon-link.ahf-icon-anim-sink:hover .ahf-icon-link-icon {
+.topsytap-icon-anim-sink .topsytap-social-link:hover,
+.topsytap-icon-link.topsytap-icon-anim-sink:hover .topsytap-icon-link-icon {
 	transform: translateY(3px);
 }
 
-.ahf-icon-anim-shrink .ahf-social-link:hover,
-.ahf-icon-link.ahf-icon-anim-shrink:hover .ahf-icon-link-icon {
+.topsytap-icon-anim-shrink .topsytap-social-link:hover,
+.topsytap-icon-link.topsytap-icon-anim-shrink:hover .topsytap-icon-link-icon {
 	transform: scale(0.9);
 }
 
-.ahf-icon-anim-rotate .ahf-social-link,
-.ahf-icon-link.ahf-icon-anim-rotate .ahf-icon-link-icon {
+.topsytap-icon-anim-rotate .topsytap-social-link,
+.topsytap-icon-link.topsytap-icon-anim-rotate .topsytap-icon-link-icon {
 	transition: transform 0.45s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-.ahf-icon-anim-rotate .ahf-social-link:hover,
-.ahf-icon-link.ahf-icon-anim-rotate:hover .ahf-icon-link-icon {
+.topsytap-icon-anim-rotate .topsytap-social-link:hover,
+.topsytap-icon-link.topsytap-icon-anim-rotate:hover .topsytap-icon-link-icon {
 	transform: rotate(360deg);
 }
 
-@keyframes ahfIconPulse {
+@keyframes topsytapIconPulse {
 	0% { transform: scale(1); }
 	50% { transform: scale(1.14); }
 	100% { transform: scale(1); }
 }
 
-.ahf-icon-anim-pulse .ahf-social-link:hover,
-.ahf-icon-link.ahf-icon-anim-pulse:hover .ahf-icon-link-icon {
-	animation: ahfIconPulse 0.7s ease-in-out infinite;
+.topsytap-icon-anim-pulse .topsytap-social-link:hover,
+.topsytap-icon-link.topsytap-icon-anim-pulse:hover .topsytap-icon-link-icon {
+	animation: topsytapIconPulse 0.7s ease-in-out infinite;
 }
 
-@keyframes ahfIconBounce {
+@keyframes topsytapIconBounce {
 	0%, 100% { transform: translateY(0); }
 	35% { transform: translateY(-6px); }
 	55% { transform: translateY(0); }
 	75% { transform: translateY(-3px); }
 }
 
-.ahf-icon-anim-bounce .ahf-social-link:hover,
-.ahf-icon-link.ahf-icon-anim-bounce:hover .ahf-icon-link-icon {
-	animation: ahfIconBounce 0.8s ease;
+.topsytap-icon-anim-bounce .topsytap-social-link:hover,
+.topsytap-icon-link.topsytap-icon-anim-bounce:hover .topsytap-icon-link-icon {
+	animation: topsytapIconBounce 0.8s ease;
 }
 
-@keyframes ahfIconWobble {
+@keyframes topsytapIconWobble {
 	0%, 100% { transform: translateX(0) rotate(0); }
 	15% { transform: translateX(-3px) rotate(-5deg); }
 	30% { transform: translateX(3px) rotate(4deg); }
@@ -907,12 +907,12 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	75% { transform: translateX(-1px) rotate(-1deg); }
 }
 
-.ahf-icon-anim-wobble .ahf-social-link:hover,
-.ahf-icon-link.ahf-icon-anim-wobble:hover .ahf-icon-link-icon {
-	animation: ahfIconWobble 0.8s ease;
+.topsytap-icon-anim-wobble .topsytap-social-link:hover,
+.topsytap-icon-link.topsytap-icon-anim-wobble:hover .topsytap-icon-link-icon {
+	animation: topsytapIconWobble 0.8s ease;
 }
 
-.ahf-cta-btn {
+.topsytap-cta-btn {
 	display: inline-flex;
 	align-items: center;
 	padding: 7px 14px;
@@ -920,41 +920,41 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	font-size: 13px;
 	font-weight: 600;
 	text-decoration: none;
-	background: var(--ahf-row-accent, #2563eb);
+	background: var(--topsytap-row-accent, #2563eb);
 	color: #ffffff;
 }
 
-.ahf-cta-btn.ahf-btn-soft {
+.topsytap-cta-btn.topsytap-btn-soft {
 	background: rgba(56, 189, 248, 0.16);
-	color: var(--ahf-row-accent, #38bdf8);
+	color: var(--topsytap-row-accent, #38bdf8);
 }
 
 /* Mobile Off-Canvas Hamburger Drawer */
-.ahf-widget-burger {
+.topsytap-widget-burger {
 	display: none;
 }
 
 @media (max-width: 1024px) {
-	.ahf-widget-burger {
+	.topsytap-widget-burger {
 		display: inline-flex;
 	}
 }
 
 /* Builder hamburger element: hidden on desktop, shown at tablet and
    mobile widths, whichever device layout it was placed in. */
-.ahf-burger-wrap {
+.topsytap-burger-wrap {
 	display: none;
 }
 
 @media (max-width: 1024px) {
-	.ahf-burger-wrap {
+	.topsytap-burger-wrap {
 		display: inline-flex;
 	}
 }
 
 /* ID scoped with full resets, same theme button leak as above: the
    toggle keeps its own subtle border instead of the theme's. */
-#ahf-site-header .ahf-mobile-toggle {
+#topsytap-site-header .topsytap-mobile-toggle {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -973,7 +973,7 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	-webkit-appearance: none;
 }
 
-.ahf-drawer-overlay {
+.topsytap-drawer-overlay {
 	position: fixed;
 	inset: 0;
 	background: rgba(15, 23, 42, 0.55);
@@ -983,12 +983,12 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	transition: opacity 0.25s ease;
 }
 
-.ahf-drawer-overlay.is-active {
+.topsytap-drawer-overlay.is-active {
 	opacity: 1;
 	visibility: visible;
 }
 
-.ahf-mobile-drawer {
+.topsytap-mobile-drawer {
 	position: fixed;
 	top: 0;
 	right: 0;
@@ -1005,11 +1005,11 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.ahf-mobile-drawer.is-open {
+.topsytap-mobile-drawer.is-open {
 	transform: translateX(0);
 }
 
-.ahf-drawer-header {
+.topsytap-drawer-header {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -1018,12 +1018,12 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	border-bottom: 1px solid #e2e8f0;
 }
 
-.ahf-drawer-title {
+.topsytap-drawer-title {
 	font-weight: 700;
 	font-size: 16px;
 }
 
-.ahf-drawer-close {
+.topsytap-drawer-close {
 	background: #f1f5f9;
 	border: none;
 	border-radius: 6px;
@@ -1033,7 +1033,7 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	color: #0f172a;
 }
 
-.ahf-mobile-nav-list {
+.topsytap-mobile-nav-list {
 	list-style: none;
 	margin: 0;
 	padding: 0;
@@ -1041,15 +1041,15 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	flex-direction: column;
 }
 
-.ahf-mobile-nav-list > li {
+.topsytap-mobile-nav-list > li {
 	border-bottom: 1px solid #f1f5f9;
 }
 
-.ahf-mobile-nav-list .ahf-link-row {
+.topsytap-mobile-nav-list .topsytap-link-row {
 	justify-content: space-between;
 }
 
-.ahf-mobile-nav-list > li > .ahf-link-row > a {
+.topsytap-mobile-nav-list > li > .topsytap-link-row > a {
 	display: block;
 	padding: 11px 0;
 	color: inherit;
@@ -1059,28 +1059,28 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	font-size: 15px;
 }
 
-.ahf-mobile-nav-list ul.sub-menu,
-.ahf-mobile-nav-list .ahf-mega-menu-panel {
+.topsytap-mobile-nav-list ul.sub-menu,
+.topsytap-mobile-nav-list .topsytap-mega-menu-panel {
 	display: none;
 	list-style: none;
 	padding: 6px 0 12px 14px;
 	margin: 0;
 }
 
-.ahf-mobile-nav-list li.is-submenu-open > ul.sub-menu,
-.ahf-mobile-nav-list li.is-submenu-open > .ahf-mega-menu-panel {
+.topsytap-mobile-nav-list li.is-submenu-open > ul.sub-menu,
+.topsytap-mobile-nav-list li.is-submenu-open > .topsytap-mega-menu-panel {
 	display: block;
 }
 
-.ahf-mobile-nav-list ul.sub-menu li {
+.topsytap-mobile-nav-list ul.sub-menu li {
 	border-bottom: 1px solid rgba(15, 23, 42, 0.06);
 }
 
-.ahf-mobile-nav-list ul.sub-menu li:last-child {
+.topsytap-mobile-nav-list ul.sub-menu li:last-child {
 	border-bottom: 0;
 }
 
-.ahf-mobile-nav-list ul.sub-menu li a {
+.topsytap-mobile-nav-list ul.sub-menu li a {
 	display: block;
 	width: 100%;
 	box-sizing: border-box;
@@ -1091,23 +1091,23 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	font-size: 14px;
 }
 
-.ahf-mobile-nav-list ul.sub-menu li a:hover,
-.ahf-mobile-nav-list ul.sub-menu li a:active {
+.topsytap-mobile-nav-list ul.sub-menu li a:hover,
+.topsytap-mobile-nav-list ul.sub-menu li a:active {
 	background: #eef4ff;
-	color: var(--ahf-row-accent, #2563eb);
+	color: var(--topsytap-row-accent, #2563eb);
 }
 
 /* Desktop fix for the Elementor Smart Menu widget:
-   the widget renders its menu inside .ahf-mobile-drawer, which is
+   the widget renders its menu inside .topsytap-mobile-drawer, which is
    an off-canvas panel translated 100% off screen at every width.
    On desktop the burger is hidden, so without this block the
    widget menu could never be seen on desktop at all. On screens
    wider than 1024px the drawer becomes a normal static container
    inside the widget's nav wrapper only (the visual builder's own
-   burger drawer is not inside .ahf-nav-wrapper and is untouched),
+   burger drawer is not inside .topsytap-nav-wrapper and is untouched),
    and submenus follow the standard desktop hover rules. */
 @media (min-width: 1025px) {
-	.ahf-nav-wrapper > .ahf-mobile-drawer {
+	.topsytap-nav-wrapper > .topsytap-mobile-drawer {
 		position: static;
 		transform: none;
 		width: auto;
@@ -1120,22 +1120,22 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 		overflow: visible;
 	}
 
-	.ahf-nav-wrapper > .ahf-drawer-overlay,
-	.ahf-nav-wrapper .ahf-drawer-header {
+	.topsytap-nav-wrapper > .topsytap-drawer-overlay,
+	.topsytap-nav-wrapper .topsytap-drawer-header {
 		display: none;
 	}
 
-	.ahf-nav-wrapper .ahf-mobile-nav-list ul.sub-menu,
-	.ahf-nav-wrapper .ahf-mobile-nav-list .ahf-mega-menu-panel {
+	.topsytap-nav-wrapper .topsytap-mobile-nav-list ul.sub-menu,
+	.topsytap-nav-wrapper .topsytap-mobile-nav-list .topsytap-mega-menu-panel {
 		display: block;
 		padding: 10px 0;
 	}
 
-	.ahf-nav-wrapper .ahf-mobile-nav-list .ahf-mega-menu-panel {
+	.topsytap-nav-wrapper .topsytap-mobile-nav-list .topsytap-mega-menu-panel {
 		padding: 18px;
 	}
 
-	.ahf-nav-wrapper .ahf-mobile-nav-list > li > .ahf-link-row > a {
+	.topsytap-nav-wrapper .topsytap-mobile-nav-list > li > .topsytap-link-row > a {
 		padding: 0;
 		color: inherit;
 		font-size: inherit;
@@ -1146,19 +1146,19 @@ body.admin-bar .ahf-transparent-header.is-stuck {
    Per-instance widths, heights, colors, font sizes and spacing are
    emitted by the dynamic CSS generator on top of these base rules. */
 
-.ahf-spacer {
+.topsytap-spacer {
 	flex: 0 0 auto;
 	min-width: 0;
 }
 
-.ahf-divider {
+.topsytap-divider {
 	width: 1px;
 	background-color: #cbd5e1;
 	align-self: center;
 	flex: 0 0 auto;
 }
 
-.ahf-icon-link {
+.topsytap-icon-link {
 	position: relative;
 	display: inline-flex;
 	align-items: center;
@@ -1169,24 +1169,24 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	white-space: nowrap;
 }
 
-.ahf-icon-link:hover {
-	color: var(--ahf-row-accent, #2563eb);
+.topsytap-icon-link:hover {
+	color: var(--topsytap-row-accent, #2563eb);
 }
 
-.ahf-icon-link-icon {
+.topsytap-icon-link-icon {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 }
 
-.ahf-icon-link-label {
+.topsytap-icon-link-label {
 	font-weight: 600;
 	font-size: 14px;
 }
 
-.ahf-cart-count,
-.ahf-wishlist-count,
-.ahf-compare-count {
+.topsytap-cart-count,
+.topsytap-wishlist-count,
+.topsytap-compare-count {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -1194,50 +1194,50 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	height: 18px;
 	padding: 0 5px;
 	border-radius: 999px;
-	background-color: var(--ahf-row-accent, #2563eb);
+	background-color: var(--topsytap-row-accent, #2563eb);
 	color: #ffffff;
 	font-size: 11px;
 	font-weight: 700;
 	line-height: 1;
 }
 
-.ahf-wishlist-count,
-.ahf-compare-count {
+.topsytap-wishlist-count,
+.topsytap-compare-count {
 	background-color: #64748b;
 }
 
-.ahf-cart-subtotal {
+.topsytap-cart-subtotal {
 	font-weight: 700;
 	font-size: 14px;
 }
 
-.ahf-text-element {
+.topsytap-text-element {
 	line-height: 1.45;
 }
 
-.ahf-text-element p {
+.topsytap-text-element p {
 	margin: 0;
 }
 
 /* ===== 0.0.08: header general settings and row responsive options ===== */
 @media (max-width: 1024px) {
-	.ahf-header-row {
-		min-height: var(--ahf-row-height-mobile, var(--ahf-row-height, 70px));
+	.topsytap-header-row {
+		min-height: var(--topsytap-row-height-mobile, var(--topsytap-row-height, 70px));
 	}
 
-	.ahf-row-hide-mobile {
+	.topsytap-row-hide-mobile {
 		display: none !important;
 	}
 }
 
 @media (min-width: 1025px) {
-	.ahf-row-hide-desktop {
+	.topsytap-row-hide-desktop {
 		display: none !important;
 	}
 }
 
 /* Make it overlap: the header floats over the page content. */
-.ahf-visual-header.ahf-header-overlap {
+.topsytap-visual-header.topsytap-header-overlap {
 	position: absolute;
 	top: 0;
 	left: 0;
@@ -1246,7 +1246,7 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 }
 
 /* Make it boxed: the header block itself is boxed and centered. */
-.ahf-visual-header.ahf-header-boxed {
+.topsytap-visual-header.topsytap-header-boxed {
 	max-width: 1320px;
 	margin-left: auto;
 	margin-right: auto;
@@ -1254,27 +1254,27 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 }
 
 /* Full width header: containers stretch to the edges. */
-.ahf-visual-header.ahf-header-fullwidth .ahf-container {
+.topsytap-visual-header.topsytap-header-fullwidth .topsytap-container {
 	max-width: 100%;
 }
 
 /* Header dropdowns dark: menu, categories and drawer panels go dark. */
-.ahf-dropdowns-dark .ahf-mega-menu-panel,
-.ahf-dropdowns-dark .ahf-categories-dropdown,
-.ahf-dropdowns-dark .ahf-mobile-drawer {
+.topsytap-dropdowns-dark .topsytap-mega-menu-panel,
+.topsytap-dropdowns-dark .topsytap-categories-dropdown,
+.topsytap-dropdowns-dark .topsytap-mobile-drawer {
 	background-color: #111827;
 	color: #f8fafc;
 }
 
-.ahf-dropdowns-dark .ahf-mega-menu-panel a,
-.ahf-dropdowns-dark .ahf-categories-dropdown a,
-.ahf-dropdowns-dark .ahf-mobile-drawer a {
+.topsytap-dropdowns-dark .topsytap-mega-menu-panel a,
+.topsytap-dropdowns-dark .topsytap-categories-dropdown a,
+.topsytap-dropdowns-dark .topsytap-mobile-drawer a {
 	color: #f8fafc;
 }
 
 /* Row background image (0.0.08), set as a CSS variable by the renderer. */
-.ahf-header-row {
-	background-image: var(--ahf-row-bg-image, none);
+.topsytap-header-row {
+	background-image: var(--topsytap-row-bg-image, none);
 	background-size: cover;
 	background-position: center;
 }
@@ -1283,11 +1283,11 @@ body.admin-bar .ahf-transparent-header.is-stuck {
    A search element placed in the center zone (the eCommerce preset
    does this) stretches to a proper product search width instead of
    staying a small box. On mobile it fills its search row. */
-#ahf-site-header .ahf-zone-center .ahf-search-form {
+#topsytap-site-header .topsytap-zone-center .topsytap-search-form {
 	width: min(520px, 100%);
 }
 
-#ahf-site-header .ahf-zone-center .ahf-search-input {
+#topsytap-site-header .topsytap-zone-center .topsytap-search-input {
 	flex: 1;
 	width: auto;
 	min-width: 0;
@@ -1303,16 +1303,16 @@ body.admin-bar .ahf-transparent-header.is-stuck {
    full-width item stops being the positioning parent so the panel
    centers on the header instead of the menu item. */
 @media (min-width: 1025px) {
-	.ahf-nav-menu > li > .ahf-mega-panel-columns {
+	.topsytap-nav-menu > li > .topsytap-mega-panel-columns {
 		width: min(880px, 94vw);
 		min-width: 0;
 	}
 
-	.ahf-nav-menu > li.ahf-mega-full {
+	.topsytap-nav-menu > li.topsytap-mega-full {
 		position: static;
 	}
 
-	.ahf-nav-menu > li > .ahf-mega-panel-full {
+	.topsytap-nav-menu > li > .topsytap-mega-panel-full {
 		width: min(1280px, calc(100vw - 40px));
 		min-width: 0;
 	}
@@ -1320,21 +1320,21 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	/* Hover-only panels (0.0.50): a caret click or Escape while
 	   hovering suppresses the panel until the cursor leaves; it is
 	   never pinned open. */
-	.ahf-nav-menu > li.ahf-panel-suppressed > ul.sub-menu,
-	.ahf-nav-menu > li.ahf-panel-suppressed > .ahf-mega-menu-panel {
+	.topsytap-nav-menu > li.topsytap-panel-suppressed > ul.sub-menu,
+	.topsytap-nav-menu > li.topsytap-panel-suppressed > .topsytap-mega-menu-panel {
 		opacity: 0 !important;
 		visibility: hidden !important;
 		pointer-events: none !important;
 	}
 
 	/* Caret tap opens the panel without hover (touch devices). */
-	.ahf-nav-menu > li.is-submenu-open > ul.sub-menu {
+	.topsytap-nav-menu > li.is-submenu-open > ul.sub-menu {
 		opacity: 1;
 		visibility: visible;
 		transform: translateY(0);
 	}
 
-	.ahf-nav-menu > li.is-submenu-open > .ahf-mega-menu-panel {
+	.topsytap-nav-menu > li.is-submenu-open > .topsytap-mega-menu-panel {
 		opacity: 1;
 		visibility: visible;
 		transform: translate(-50%, 0);
@@ -1345,19 +1345,19 @@ body.admin-bar .ahf-transparent-header.is-stuck {
    panel behavior as desktop, sized to the tablet screen. The
    burger drawer layout is untouched. */
 @media (min-width: 768px) and (max-width: 1024px) {
-	.ahf-device-tablet .ahf-nav-menu > li {
+	.topsytap-device-tablet .topsytap-nav-menu > li {
 		position: relative;
 	}
 
-	.ahf-device-tablet .ahf-nav-menu > li.ahf-mega-full,
-	.ahf-device-tablet .ahf-nav-menu > li.ahf-has-mega-menu {
+	.topsytap-device-tablet .topsytap-nav-menu > li.topsytap-mega-full,
+	.topsytap-device-tablet .topsytap-nav-menu > li.topsytap-has-mega-menu {
 		/* Panel centers on the header, not the item, so a wide
 		   columns panel never clips off the tablet screen. */
 		position: static;
 	}
 
-	.ahf-device-tablet .ahf-nav-menu ul.sub-menu,
-	.ahf-device-tablet .ahf-mega-menu-panel {
+	.topsytap-device-tablet .topsytap-nav-menu ul.sub-menu,
+	.topsytap-device-tablet .topsytap-mega-menu-panel {
 		position: absolute;
 		top: 100%;
 		left: 0;
@@ -1376,7 +1376,7 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 		padding: 6px 0;
 	}
 
-	.ahf-device-tablet .ahf-mega-menu-panel {
+	.topsytap-device-tablet .topsytap-mega-menu-panel {
 		min-width: 0;
 		width: min(720px, 94vw);
 		max-width: 94vw;
@@ -1385,50 +1385,50 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 		transform: translate(-50%, 10px);
 	}
 
-	.ahf-device-tablet .ahf-nav-menu > li > .ahf-mega-panel-columns {
+	.topsytap-device-tablet .topsytap-nav-menu > li > .topsytap-mega-panel-columns {
 		width: min(880px, 94vw);
 	}
 
-	.ahf-device-tablet .ahf-nav-menu > li > .ahf-mega-panel-full {
+	.topsytap-device-tablet .topsytap-nav-menu > li > .topsytap-mega-panel-full {
 		width: min(1280px, calc(100vw - 32px));
 	}
 
-	.ahf-device-tablet .ahf-nav-menu > li.ahf-panel-suppressed > ul.sub-menu,
-	.ahf-device-tablet .ahf-nav-menu > li.ahf-panel-suppressed > .ahf-mega-menu-panel {
+	.topsytap-device-tablet .topsytap-nav-menu > li.topsytap-panel-suppressed > ul.sub-menu,
+	.topsytap-device-tablet .topsytap-nav-menu > li.topsytap-panel-suppressed > .topsytap-mega-menu-panel {
 		opacity: 0 !important;
 		visibility: hidden !important;
 		pointer-events: none !important;
 	}
 
-	.ahf-device-tablet .ahf-nav-menu > li:hover > ul.sub-menu,
-	.ahf-device-tablet .ahf-nav-menu > li:focus-within > ul.sub-menu,
-	.ahf-device-tablet .ahf-nav-menu > li.is-submenu-open > ul.sub-menu {
+	.topsytap-device-tablet .topsytap-nav-menu > li:hover > ul.sub-menu,
+	.topsytap-device-tablet .topsytap-nav-menu > li:focus-within > ul.sub-menu,
+	.topsytap-device-tablet .topsytap-nav-menu > li.is-submenu-open > ul.sub-menu {
 		opacity: 1;
 		visibility: visible;
 		transform: translateY(0);
 	}
 
-	.ahf-device-tablet .ahf-nav-menu > li:hover > .ahf-mega-menu-panel,
-	.ahf-device-tablet .ahf-nav-menu > li:focus-within > .ahf-mega-menu-panel,
-	.ahf-device-tablet .ahf-nav-menu > li.is-submenu-open > .ahf-mega-menu-panel {
+	.topsytap-device-tablet .topsytap-nav-menu > li:hover > .topsytap-mega-menu-panel,
+	.topsytap-device-tablet .topsytap-nav-menu > li:focus-within > .topsytap-mega-menu-panel,
+	.topsytap-device-tablet .topsytap-nav-menu > li.is-submenu-open > .topsytap-mega-menu-panel {
 		opacity: 1;
 		visibility: visible;
 		transform: translate(-50%, 0);
 	}
 
-	.ahf-device-tablet .ahf-nav-menu ul.sub-menu li {
+	.topsytap-device-tablet .topsytap-nav-menu ul.sub-menu li {
 		border-bottom: 1px solid rgba(15, 23, 42, 0.06);
 	}
 
-	.ahf-device-tablet .ahf-nav-menu ul.sub-menu li:last-child {
+	.topsytap-device-tablet .topsytap-nav-menu ul.sub-menu li:last-child {
 		border-bottom: 0;
 	}
 
-	.ahf-device-tablet .ahf-nav-menu ul.sub-menu li .ahf-link-row {
+	.topsytap-device-tablet .topsytap-nav-menu ul.sub-menu li .topsytap-link-row {
 		display: block;
 	}
 
-	.ahf-device-tablet .ahf-nav-menu ul.sub-menu li a {
+	.topsytap-device-tablet .topsytap-nav-menu ul.sub-menu li a {
 		display: block;
 		width: 100%;
 		box-sizing: border-box;
@@ -1440,37 +1440,37 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 		font-weight: 500;
 	}
 
-	.ahf-device-tablet .ahf-mega-featured {
+	.topsytap-device-tablet .topsytap-mega-featured {
 		width: 190px;
 	}
 }
 
 /* Built-in columns layout. */
-.ahf-mega-panel-columns {
+.topsytap-mega-panel-columns {
 	padding: 24px;
 }
 
 @media (min-width: 768px) {
-	.ahf-nav-menu > li > .ahf-mega-panel-columns {
+	.topsytap-nav-menu > li > .topsytap-mega-panel-columns {
 		display: flex;
 		gap: 28px;
 		align-items: stretch;
 	}
 }
 
-.ahf-mega-columns {
+.topsytap-mega-columns {
 	flex: 1 1 auto;
 	min-width: 0;
 	display: grid;
-	grid-template-columns: repeat(var(--ahf-mega-cols, 3), minmax(0, 1fr));
+	grid-template-columns: repeat(var(--topsytap-mega-cols, 3), minmax(0, 1fr));
 	gap: 8px 28px;
 }
 
-.ahf-mega-column-heading {
+.topsytap-mega-column-heading {
 	display: block;
 	padding: 2px 8px 10px;
 	margin-bottom: 8px;
-	border-bottom: 2px solid var(--ahf-row-accent, #2563eb);
+	border-bottom: 2px solid var(--topsytap-row-accent, #2563eb);
 	color: inherit;
 	opacity: 1;
 	font-size: 13px;
@@ -1480,13 +1480,13 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	text-decoration: none;
 }
 
-.ahf-mega-column-links {
+.topsytap-mega-column-links {
 	list-style: none;
 	margin: 0;
 	padding: 0;
 }
 
-.ahf-mega-column-link {
+.topsytap-mega-column-link {
 	display: block;
 	padding: 7px 8px;
 	border-radius: 6px;
@@ -1498,13 +1498,13 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.ahf-mega-column-link:hover,
-.ahf-mega-column-link:focus-visible {
+.topsytap-mega-column-link:hover,
+.topsytap-mega-column-link:focus-visible {
 	background: #eef4ff;
-	color: var(--ahf-row-accent, #2563eb);
+	color: var(--topsytap-row-accent, #2563eb);
 }
 
-.ahf-mega-deep-link {
+.topsytap-mega-deep-link {
 	padding-left: 22px;
 	font-size: 13px;
 }
@@ -1512,7 +1512,7 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 /* "Image with Mega Menu" area (0.0.33): a slim, tall image zone
    on the right of the clean columns. Two stacked layers crossfade
    on category hover. */
-.ahf-mega-featured {
+.topsytap-mega-featured {
 	position: relative;
 	display: block;
 	flex: 0 0 auto;
@@ -1523,7 +1523,7 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	text-decoration: none;
 }
 
-.ahf-mega-featured-img {
+.topsytap-mega-featured-img {
 	position: absolute;
 	inset: 0;
 	display: block;
@@ -1534,18 +1534,18 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	transition: opacity 0.32s ease;
 }
 
-.ahf-mega-featured-img.is-active {
+.topsytap-mega-featured-img.is-active {
 	opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.ahf-mega-featured-img,
-	.ahf-mega-featured-caption {
+	.topsytap-mega-featured-img,
+	.topsytap-mega-featured-caption {
 		transition: none;
 	}
 }
 
-.ahf-mega-featured-caption {
+.topsytap-mega-featured-caption {
 	position: absolute;
 	left: 0;
 	right: 0;
@@ -1558,28 +1558,28 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	transition: opacity 0.16s ease;
 }
 
-.ahf-mega-featured-caption.is-fading {
+.topsytap-mega-featured-caption.is-fading {
 	opacity: 0;
 }
 
 /* Menu item images: above the link (card) or beside it (thumb).
    The image sits inside the link, so it is clickable too. */
-.ahf-menu-link-with-img {
+.topsytap-menu-link-with-img {
 	display: flex;
 }
 
-.ahf-img-above {
+.topsytap-img-above {
 	flex-direction: column;
 	gap: 6px;
 }
 
-.ahf-img-beside {
+.topsytap-img-beside {
 	flex-direction: row;
 	align-items: center;
 	gap: 10px;
 }
 
-.ahf-menu-item-img-above {
+.topsytap-menu-item-img-above {
 	display: block;
 	width: 100%;
 	height: 110px;
@@ -1587,7 +1587,7 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	border-radius: 8px;
 }
 
-.ahf-menu-item-img-beside {
+.topsytap-menu-item-img-beside {
 	display: block;
 	width: 42px;
 	height: 42px;
@@ -1596,34 +1596,34 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	border-radius: 6px;
 }
 
-.ahf-nav-menu ul.sub-menu .ahf-menu-item-img-above {
+.topsytap-nav-menu ul.sub-menu .topsytap-menu-item-img-above {
 	height: 90px;
 }
 
 /* Categories dropdown: columns stack, no featured image. */
-.ahf-cat-list .ahf-mega-panel-columns {
+.topsytap-cat-list .topsytap-mega-panel-columns {
 	padding: 10px;
 }
 
-.ahf-cat-list .ahf-mega-columns {
+.topsytap-cat-list .topsytap-mega-columns {
 	grid-template-columns: minmax(0, 1fr);
 }
 
-.ahf-cat-list .ahf-mega-featured {
+.topsytap-cat-list .topsytap-mega-featured {
 	display: none;
 }
 
 /* Dark dropdowns keep readable column text. */
-.ahf-dropdowns-dark .ahf-mega-column-heading {
+.topsytap-dropdowns-dark .topsytap-mega-column-heading {
 	color: #f8fafc;
 }
 
-.ahf-dropdowns-dark .ahf-mega-column-link {
+.topsytap-dropdowns-dark .topsytap-mega-column-link {
 	color: #f8fafc;
 }
 
-.ahf-dropdowns-dark .ahf-mega-column-link:hover,
-.ahf-dropdowns-dark .ahf-mega-column-link:focus-visible {
+.topsytap-dropdowns-dark .topsytap-mega-column-link:hover,
+.topsytap-dropdowns-dark .topsytap-mega-column-link:focus-visible {
 	background: rgba(148, 163, 184, 0.16);
 	color: #ffffff;
 }
@@ -1631,51 +1631,51 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 /* Mobile drawer: the panel becomes the accordion body. Columns
    stack in one column, the featured image hides, item images
    shrink so nothing overflows the drawer. */
-.ahf-mobile-nav-list .ahf-mega-panel-columns {
+.topsytap-mobile-nav-list .topsytap-mega-panel-columns {
 	padding: 6px 0 12px 14px;
 }
 
-.ahf-mobile-nav-list .ahf-mega-columns {
+.topsytap-mobile-nav-list .topsytap-mega-columns {
 	grid-template-columns: minmax(0, 1fr);
 	gap: 4px;
 }
 
-.ahf-mobile-nav-list .ahf-mega-featured {
+.topsytap-mobile-nav-list .topsytap-mega-featured {
 	display: none;
 }
 
-.ahf-mobile-nav-list .ahf-mega-column-heading {
+.topsytap-mobile-nav-list .topsytap-mega-column-heading {
 	padding: 10px 8px 6px;
 	margin-bottom: 2px;
 	border-bottom: 0;
 }
 
-.ahf-mobile-nav-list .ahf-menu-item-img-above {
+.topsytap-mobile-nav-list .topsytap-menu-item-img-above {
 	height: 84px;
 }
 
-.ahf-mobile-nav-list .ahf-menu-item-img-beside {
+.topsytap-mobile-nav-list .topsytap-menu-item-img-beside {
 	width: 36px;
 	height: 36px;
 }
 
 /* Drawer accordion wins over the desktop flex panel rule (the
    Smart Menu widget list carries both menu classes). */
-.ahf-mobile-nav-list > li > .ahf-mega-panel-columns {
+.topsytap-mobile-nav-list > li > .topsytap-mega-panel-columns {
 	display: none;
 }
 
-.ahf-mobile-nav-list > li.is-submenu-open > .ahf-mega-panel-columns {
+.topsytap-mobile-nav-list > li.is-submenu-open > .topsytap-mega-panel-columns {
 	display: block;
 }
 
 @media (min-width: 1025px) {
-	.ahf-nav-wrapper .ahf-mobile-nav-list > li > .ahf-mega-panel-columns {
+	.topsytap-nav-wrapper .topsytap-mobile-nav-list > li > .topsytap-mega-panel-columns {
 		display: flex;
 	}
 }
 
-.ahf-img-beside .ahf-menu-link-text {
+.topsytap-img-beside .topsytap-menu-link-text {
 	white-space: nowrap;
 }
 
@@ -1684,13 +1684,13 @@ body.admin-bar .ahf-transparent-header.is-stuck {
    submenu children showed the plain dropdown floating over the
    panel. The mobile drawer keeps the submenu links. */
 @media (min-width: 1025px) {
-	.ahf-nav-menu > li.ahf-has-mega-menu > ul.sub-menu {
+	.topsytap-nav-menu > li.topsytap-has-mega-menu > ul.sub-menu {
 		display: none;
 	}
 }
 
 @media (min-width: 768px) and (max-width: 1024px) {
-	.ahf-device-tablet .ahf-nav-menu > li.ahf-has-mega-menu > ul.sub-menu {
+	.topsytap-device-tablet .topsytap-nav-menu > li.topsytap-has-mega-menu > ul.sub-menu {
 		display: none;
 	}
 }
@@ -1703,28 +1703,28 @@ body.admin-bar .ahf-transparent-header.is-stuck {
    the right end of the same line, vertically centered. Panels also
    get more width so long names plus the arrow fit on one line. */
 @media (min-width: 1025px) {
-	.ahf-nav-menu ul.sub-menu {
+	.topsytap-nav-menu ul.sub-menu {
 		width: max-content;
 		min-width: 280px;
 		max-width: min(360px, 92vw);
 	}
 
-	.ahf-nav-menu ul.sub-menu li {
+	.topsytap-nav-menu ul.sub-menu li {
 		position: relative;
 	}
 
-	.ahf-nav-menu ul.sub-menu li .ahf-link-row {
+	.topsytap-nav-menu ul.sub-menu li .topsytap-link-row {
 		display: flex;
 		align-items: center;
 	}
 
-	.ahf-nav-menu ul.sub-menu li .ahf-link-row > a {
+	.topsytap-nav-menu ul.sub-menu li .topsytap-link-row > a {
 		flex: 1 1 auto;
 		width: auto;
 		min-width: 0;
 	}
 
-	#ahf-site-header .ahf-nav-menu ul.sub-menu .ahf-submenu-toggle {
+	#topsytap-site-header .topsytap-nav-menu ul.sub-menu .topsytap-submenu-toggle {
 		flex: 0 0 auto;
 		margin-right: 8px;
 	}
@@ -1732,27 +1732,27 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	/* The caret points down like a dropdown (0.0.38): pressing it
 	   opens the nested items below, pressing again closes them.
 	   It rotates to point up while open. */
-	#ahf-site-header .ahf-nav-menu ul.sub-menu .ahf-submenu-toggle svg {
+	#topsytap-site-header .topsytap-nav-menu ul.sub-menu .topsytap-submenu-toggle svg {
 		transition: transform 0.3s ease;
 	}
 
-	#ahf-site-header .ahf-nav-menu ul.sub-menu li.is-submenu-open > .ahf-link-row .ahf-submenu-toggle svg {
+	#topsytap-site-header .topsytap-nav-menu ul.sub-menu li.is-submenu-open > .topsytap-link-row .topsytap-submenu-toggle svg {
 		transform: rotate(180deg);
 	}
 
-	.ahf-nav-menu ul.sub-menu li:hover > .ahf-link-row,
-	.ahf-nav-menu ul.sub-menu li:focus-within > .ahf-link-row {
+	.topsytap-nav-menu ul.sub-menu li:hover > .topsytap-link-row,
+	.topsytap-nav-menu ul.sub-menu li:focus-within > .topsytap-link-row {
 		background: #eef4ff;
 	}
 
-	.ahf-nav-menu ul.sub-menu li:hover > .ahf-link-row > a {
-		color: var(--ahf-row-accent, #2563eb);
+	.topsytap-nav-menu ul.sub-menu li:hover > .topsytap-link-row > a {
+		color: var(--topsytap-row-accent, #2563eb);
 	}
 
 	/* Grandchildren expand downward inside the panel, accordion
 	   style (0.0.38), instead of flying out to the side. Only the
 	   press toggles them; hover alone does not. */
-	.ahf-nav-menu ul.sub-menu ul.sub-menu {
+	.topsytap-nav-menu ul.sub-menu ul.sub-menu {
 		position: static;
 		width: auto;
 		min-width: 0;
@@ -1771,7 +1771,7 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 		transition: max-height 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, padding 0.38s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.38s;
 	}
 
-	.ahf-nav-menu ul.sub-menu li.is-submenu-open > ul.sub-menu {
+	.topsytap-nav-menu ul.sub-menu li.is-submenu-open > ul.sub-menu {
 		max-height: 600px;
 		opacity: 1;
 		visibility: visible;
@@ -1779,60 +1779,60 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 		padding-bottom: 4px;
 	}
 
-	.ahf-nav-menu ul.sub-menu ul.sub-menu li a {
+	.topsytap-nav-menu ul.sub-menu ul.sub-menu li a {
 		padding-left: 32px;
 	}
 
-	.ahf-nav-menu ul.sub-menu ul.sub-menu ul.sub-menu li a {
+	.topsytap-nav-menu ul.sub-menu ul.sub-menu ul.sub-menu li a {
 		padding-left: 46px;
 	}
 }
 
 @media (min-width: 768px) and (max-width: 1024px) {
-	.ahf-device-tablet .ahf-nav-menu ul.sub-menu {
+	.topsytap-device-tablet .topsytap-nav-menu ul.sub-menu {
 		width: max-content;
 		min-width: 270px;
 		max-width: min(340px, 92vw);
 	}
 
-	.ahf-device-tablet .ahf-nav-menu ul.sub-menu li {
+	.topsytap-device-tablet .topsytap-nav-menu ul.sub-menu li {
 		position: relative;
 	}
 
-	.ahf-device-tablet .ahf-nav-menu ul.sub-menu li .ahf-link-row {
+	.topsytap-device-tablet .topsytap-nav-menu ul.sub-menu li .topsytap-link-row {
 		display: flex;
 		align-items: center;
 	}
 
-	.ahf-device-tablet .ahf-nav-menu ul.sub-menu li .ahf-link-row > a {
+	.topsytap-device-tablet .topsytap-nav-menu ul.sub-menu li .topsytap-link-row > a {
 		flex: 1 1 auto;
 		width: auto;
 		min-width: 0;
 	}
 
-	#ahf-site-header .ahf-device-tablet .ahf-nav-menu ul.sub-menu .ahf-submenu-toggle {
+	#topsytap-site-header .topsytap-device-tablet .topsytap-nav-menu ul.sub-menu .topsytap-submenu-toggle {
 		flex: 0 0 auto;
 		margin-right: 8px;
 	}
 
-	#ahf-site-header .ahf-device-tablet .ahf-nav-menu ul.sub-menu .ahf-submenu-toggle svg {
+	#topsytap-site-header .topsytap-device-tablet .topsytap-nav-menu ul.sub-menu .topsytap-submenu-toggle svg {
 		transition: transform 0.3s ease;
 	}
 
-	#ahf-site-header .ahf-device-tablet .ahf-nav-menu ul.sub-menu li.is-submenu-open > .ahf-link-row .ahf-submenu-toggle svg {
+	#topsytap-site-header .topsytap-device-tablet .topsytap-nav-menu ul.sub-menu li.is-submenu-open > .topsytap-link-row .topsytap-submenu-toggle svg {
 		transform: rotate(180deg);
 	}
 
-	.ahf-device-tablet .ahf-nav-menu ul.sub-menu li:hover > .ahf-link-row,
-	.ahf-device-tablet .ahf-nav-menu ul.sub-menu li:focus-within > .ahf-link-row {
+	.topsytap-device-tablet .topsytap-nav-menu ul.sub-menu li:hover > .topsytap-link-row,
+	.topsytap-device-tablet .topsytap-nav-menu ul.sub-menu li:focus-within > .topsytap-link-row {
 		background: #eef4ff;
 	}
 
-	.ahf-device-tablet .ahf-nav-menu ul.sub-menu li:hover > .ahf-link-row > a {
-		color: var(--ahf-row-accent, #2563eb);
+	.topsytap-device-tablet .topsytap-nav-menu ul.sub-menu li:hover > .topsytap-link-row > a {
+		color: var(--topsytap-row-accent, #2563eb);
 	}
 
-	.ahf-device-tablet .ahf-nav-menu ul.sub-menu ul.sub-menu {
+	.topsytap-device-tablet .topsytap-nav-menu ul.sub-menu ul.sub-menu {
 		position: static;
 		width: auto;
 		min-width: 0;
@@ -1851,7 +1851,7 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 		transition: max-height 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, padding 0.38s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.38s;
 	}
 
-	.ahf-device-tablet .ahf-nav-menu ul.sub-menu li.is-submenu-open > ul.sub-menu {
+	.topsytap-device-tablet .topsytap-nav-menu ul.sub-menu li.is-submenu-open > ul.sub-menu {
 		max-height: 600px;
 		opacity: 1;
 		visibility: visible;
@@ -1859,47 +1859,47 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 		padding-bottom: 4px;
 	}
 
-	.ahf-device-tablet .ahf-nav-menu ul.sub-menu ul.sub-menu li a {
+	.topsytap-device-tablet .topsytap-nav-menu ul.sub-menu ul.sub-menu li a {
 		padding-left: 32px;
 	}
 }
 
 /* Categories dropdown rows follow the same one-line rule. */
-.ahf-categories-dropdown {
+.topsytap-categories-dropdown {
 	width: max-content;
 	min-width: 280px;
 	max-width: min(360px, 92vw);
 }
 
-.ahf-cat-list > li > .ahf-link-row {
+.topsytap-cat-list > li > .topsytap-link-row {
 	display: flex;
 	align-items: center;
 }
 
-.ahf-cat-list > li > .ahf-link-row > a {
+.topsytap-cat-list > li > .topsytap-link-row > a {
 	flex: 1 1 auto;
 	width: auto;
 	min-width: 0;
 }
 
-#ahf-site-header .ahf-cat-list .ahf-submenu-toggle {
+#topsytap-site-header .topsytap-cat-list .topsytap-submenu-toggle {
 	flex: 0 0 auto;
 	margin-right: 8px;
 }
 
-.ahf-cat-list > li:hover > .ahf-link-row {
+.topsytap-cat-list > li:hover > .topsytap-link-row {
 	background: #eef4ff;
 }
 
-#ahf-site-header .ahf-cat-list .ahf-submenu-toggle svg {
+#topsytap-site-header .topsytap-cat-list .topsytap-submenu-toggle svg {
 	transition: transform 0.3s ease;
 }
 
-#ahf-site-header .ahf-cat-list li.is-submenu-open > .ahf-link-row .ahf-submenu-toggle svg {
+#topsytap-site-header .topsytap-cat-list li.is-submenu-open > .topsytap-link-row .topsytap-submenu-toggle svg {
 	transform: rotate(180deg);
 }
 
-.ahf-cat-list ul.sub-menu {
+.topsytap-cat-list ul.sub-menu {
 	list-style: none;
 	margin: 0;
 	background: rgba(15, 23, 42, 0.03);
@@ -1911,7 +1911,7 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	transition: max-height 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, padding 0.38s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.38s;
 }
 
-.ahf-cat-list li.is-submenu-open > ul.sub-menu {
+.topsytap-cat-list li.is-submenu-open > ul.sub-menu {
 	max-height: 600px;
 	opacity: 1;
 	visibility: visible;
@@ -1919,12 +1919,12 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	padding-bottom: 4px;
 }
 
-.ahf-cat-list ul.sub-menu .ahf-link-row {
+.topsytap-cat-list ul.sub-menu .topsytap-link-row {
 	display: flex;
 	align-items: center;
 }
 
-.ahf-cat-list ul.sub-menu .ahf-link-row > a {
+.topsytap-cat-list ul.sub-menu .topsytap-link-row > a {
 	flex: 1 1 auto;
 	min-width: 0;
 	display: block;
@@ -1937,14 +1937,14 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	font-weight: 500;
 }
 
-.ahf-cat-list ul.sub-menu li:hover > .ahf-link-row {
+.topsytap-cat-list ul.sub-menu li:hover > .topsytap-link-row {
 	background: #eef4ff;
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.ahf-nav-menu ul.sub-menu ul.sub-menu,
-	.ahf-cat-list ul.sub-menu,
-	#ahf-site-header .ahf-submenu-toggle svg {
+	.topsytap-nav-menu ul.sub-menu ul.sub-menu,
+	.topsytap-cat-list ul.sub-menu,
+	#topsytap-site-header .topsytap-submenu-toggle svg {
 		transition: none;
 	}
 }
@@ -1953,22 +1953,22 @@ body.admin-bar .ahf-transparent-header.is-stuck {
    the whole row, so tapping the empty space on the right navigates
    too, not only tapping the item name. Items with a submenu keep
    the arrow as the expand toggle at the right of the same line. */
-.ahf-mobile-nav-list .ahf-link-row {
+.topsytap-mobile-nav-list .topsytap-link-row {
 	align-items: stretch;
 }
 
-.ahf-mobile-nav-list .ahf-link-row > a {
+.topsytap-mobile-nav-list .topsytap-link-row > a {
 	flex: 1 1 auto;
 	min-width: 0;
 	display: flex;
 	align-items: center;
 }
 
-.ahf-mobile-nav-list ul.sub-menu li a {
+.topsytap-mobile-nav-list ul.sub-menu li a {
 	width: auto;
 }
 
-#ahf-site-header .ahf-mobile-nav-list .ahf-submenu-toggle {
+#topsytap-site-header .topsytap-mobile-nav-list .topsytap-submenu-toggle {
 	flex: 0 0 auto;
 	align-self: center;
 	min-width: 40px;
@@ -1977,28 +1977,28 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 
 /* Mega menu columns carry no carets; long names wrap inside their
    column instead of stretching the panel. */
-.ahf-mega-column {
+.topsytap-mega-column {
 	min-width: 0;
 }
 
-.ahf-mega-column-heading,
-.ahf-mega-column-link {
+.topsytap-mega-column-heading,
+.topsytap-mega-column-link {
 	overflow-wrap: break-word;
 }
 
 /* Mobile Menu Style (0.0.37): how the burger menu opens. The base
-   .ahf-mobile-drawer rule is the historical off-canvas from the
+   .topsytap-mobile-drawer rule is the historical off-canvas from the
    right; these variants only move the resting position and the
    slide direction. Open state, close button, backdrop, accordion
    and scroll lock are shared by every style. */
-.ahf-mobile-drawer.ahf-drawer-left {
+.topsytap-mobile-drawer.topsytap-drawer-left {
 	right: auto;
 	left: 0;
 	transform: translateX(-100%);
 	box-shadow: 12px 0 32px rgba(15, 23, 42, 0.16);
 }
 
-.ahf-mobile-drawer.ahf-drawer-bottom {
+.topsytap-mobile-drawer.topsytap-drawer-bottom {
 	top: auto;
 	bottom: 0;
 	left: 0;
@@ -2016,7 +2016,7 @@ body.admin-bar .ahf-transparent-header.is-stuck {
    content like MTS. The header stays visible above it and the page
    remains visible below it; long menus scroll inside the panel.
    The script sets its top to just under the header when opening. */
-.ahf-mobile-drawer.ahf-drawer-popup {
+.topsytap-mobile-drawer.topsytap-drawer-popup {
 	top: 0;
 	left: 12px;
 	right: 12px;
@@ -2033,26 +2033,26 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22);
 }
 
-.ahf-mobile-drawer.ahf-drawer-left.is-open,
-.ahf-mobile-drawer.ahf-drawer-bottom.is-open {
+.topsytap-mobile-drawer.topsytap-drawer-left.is-open,
+.topsytap-mobile-drawer.topsytap-drawer-bottom.is-open {
 	transform: translate(0, 0);
 }
 
-.ahf-mobile-drawer.ahf-drawer-popup.is-open {
+.topsytap-mobile-drawer.topsytap-drawer-popup.is-open {
 	transform: translateY(0) scale(1);
 	opacity: 1;
 	visibility: visible;
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.ahf-mobile-drawer {
+	.topsytap-mobile-drawer {
 		transition: none;
 	}
 }
 
 /* Slide-down style: panel drops from under the header. The script
    sets its top to the header's bottom edge when opening. */
-.ahf-mobile-drawer.ahf-drawer-dropdown {
+.topsytap-mobile-drawer.topsytap-drawer-dropdown {
 	top: 0;
 	left: 0;
 	right: 0;
@@ -2068,7 +2068,7 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 	box-shadow: 0 18px 32px rgba(15, 23, 42, 0.16);
 }
 
-.ahf-mobile-drawer.ahf-drawer-dropdown.is-open {
+.topsytap-mobile-drawer.topsytap-drawer-dropdown.is-open {
 	transform: translateY(0);
 	visibility: visible;
 }
@@ -2076,37 +2076,37 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 /* Mobile menu rows as bordered rounded boxes with gaps (0.0.37,
    MTS style). Colors stay theme friendly: light borders on the
    white panel, soft light borders on the dark scheme. */
-.ahf-mobile-nav-list > li {
+.topsytap-mobile-nav-list > li {
 	border: 1px solid #e2e8f0;
 	border-radius: 10px;
 	margin-bottom: 8px;
 	padding: 0 6px 0 14px;
 }
 
-.ahf-mobile-nav-list ul.sub-menu {
+.topsytap-mobile-nav-list ul.sub-menu {
 	padding: 2px 2px 10px 10px;
 }
 
-.ahf-mobile-nav-list ul.sub-menu li {
+.topsytap-mobile-nav-list ul.sub-menu li {
 	border: 1px solid rgba(15, 23, 42, 0.08);
 	border-radius: 8px;
 	margin-bottom: 6px;
 	padding: 0 4px 0 10px;
 }
 
-.ahf-mobile-nav-list ul.sub-menu li:last-child {
+.topsytap-mobile-nav-list ul.sub-menu li:last-child {
 	margin-bottom: 2px;
 }
 
-.ahf-mobile-nav-list ul.sub-menu li a {
+.topsytap-mobile-nav-list ul.sub-menu li a {
 	padding-left: 2px;
 }
 
-.ahf-dropdowns-dark .ahf-mobile-nav-list > li {
+.topsytap-dropdowns-dark .topsytap-mobile-nav-list > li {
 	border-color: rgba(248, 250, 252, 0.18);
 }
 
-.ahf-dropdowns-dark .ahf-mobile-nav-list ul.sub-menu li {
+.topsytap-dropdowns-dark .topsytap-mobile-nav-list ul.sub-menu li {
 	border-color: rgba(248, 250, 252, 0.12);
 }
 
@@ -2114,8 +2114,8 @@ body.admin-bar .ahf-transparent-header.is-stuck {
    jumping (0.0.37). Scoped to drawer widths so the desktop Smart
    Menu widget list keeps its normal dropdown behavior. */
 @media (max-width: 1024px) {
-	.ahf-mobile-drawer .ahf-mobile-nav-list ul.sub-menu,
-	.ahf-mobile-drawer .ahf-mobile-nav-list .ahf-mega-menu-panel {
+	.topsytap-mobile-drawer .topsytap-mobile-nav-list ul.sub-menu,
+	.topsytap-mobile-drawer .topsytap-mobile-nav-list .topsytap-mega-menu-panel {
 		display: block;
 		max-height: 0;
 		overflow: hidden;
@@ -2126,8 +2126,8 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 		transition: max-height 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, padding 0.38s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.38s;
 	}
 
-	.ahf-mobile-drawer .ahf-mobile-nav-list li.is-submenu-open > ul.sub-menu,
-	.ahf-mobile-drawer .ahf-mobile-nav-list li.is-submenu-open > .ahf-mega-menu-panel {
+	.topsytap-mobile-drawer .topsytap-mobile-nav-list li.is-submenu-open > ul.sub-menu,
+	.topsytap-mobile-drawer .topsytap-mobile-nav-list li.is-submenu-open > .topsytap-mega-menu-panel {
 		max-height: 1200px;
 		opacity: 1;
 		visibility: visible;
@@ -2135,13 +2135,13 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 		padding-bottom: 12px;
 	}
 
-	.ahf-mobile-drawer .ahf-mobile-nav-list > li > .ahf-mega-panel-columns {
+	.topsytap-mobile-drawer .topsytap-mobile-nav-list > li > .topsytap-mega-panel-columns {
 		display: block;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.ahf-mobile-drawer .ahf-mobile-nav-list ul.sub-menu,
-		.ahf-mobile-drawer .ahf-mobile-nav-list .ahf-mega-menu-panel {
+		.topsytap-mobile-drawer .topsytap-mobile-nav-list ul.sub-menu,
+		.topsytap-mobile-drawer .topsytap-mobile-nav-list .topsytap-mega-menu-panel {
 			transition: none;
 		}
 	}
@@ -2151,74 +2151,74 @@ body.admin-bar .ahf-transparent-header.is-stuck {
 
 /* Logo variants: sticky and transparent images swap by header state.
    Without a variant image the main logo shows exactly as before. */
-.ahf-brand-logo .ahf-logo-img-sticky,
-.ahf-brand-logo .ahf-logo-img-transparent {
+.topsytap-brand-logo .topsytap-logo-img-sticky,
+.topsytap-brand-logo .topsytap-logo-img-transparent {
 	display: none;
 }
-.ahf-site-header.is-stuck .ahf-device-variant.ahf-sticky-on .ahf-brand-logo .ahf-logo-img-sticky {
+.topsytap-site-header.is-stuck .topsytap-device-variant.topsytap-sticky-on .topsytap-brand-logo .topsytap-logo-img-sticky {
 	display: block;
 }
-.ahf-site-header.is-stuck .ahf-device-variant.ahf-sticky-on .ahf-brand-logo .ahf-logo-img-main.ahf-has-sticky-logo,
-.ahf-site-header.is-stuck .ahf-device-variant.ahf-sticky-on .ahf-brand-logo .ahf-logo-img-transparent {
+.topsytap-site-header.is-stuck .topsytap-device-variant.topsytap-sticky-on .topsytap-brand-logo .topsytap-logo-img-main.topsytap-has-sticky-logo,
+.topsytap-site-header.is-stuck .topsytap-device-variant.topsytap-sticky-on .topsytap-brand-logo .topsytap-logo-img-transparent {
 	display: none;
 }
-.ahf-transparent-header:not(.is-stuck) .ahf-brand-logo .ahf-logo-img-transparent {
+.topsytap-transparent-header:not(.is-stuck) .topsytap-brand-logo .topsytap-logo-img-transparent {
 	display: block;
 }
-.ahf-transparent-header:not(.is-stuck) .ahf-brand-logo .ahf-logo-img-main.ahf-has-transparent-logo {
+.topsytap-transparent-header:not(.is-stuck) .topsytap-brand-logo .topsytap-logo-img-main.topsytap-has-transparent-logo {
 	display: none;
 }
 
 /* CTA button: outline style rendering and optional icon. */
-.ahf-cta-btn {
+.topsytap-cta-btn {
 	gap: 8px;
 	transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
-.ahf-cta-btn.ahf-btn-outline {
+.topsytap-cta-btn.topsytap-btn-outline {
 	background: transparent;
-	color: var(--ahf-row-accent, #2563eb);
-	border: 1.5px solid var(--ahf-row-accent, #2563eb);
+	color: var(--topsytap-row-accent, #2563eb);
+	border: 1.5px solid var(--topsytap-row-accent, #2563eb);
 }
-.ahf-cta-icon {
+.topsytap-cta-icon {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 }
 
 /* Burger toggle with a label beside the icon. */
-#ahf-site-header .ahf-mobile-toggle.ahf-toggle-has-label {
+#topsytap-site-header .topsytap-mobile-toggle.topsytap-toggle-has-label {
 	width: auto;
 	padding: 0 12px;
 	gap: 8px;
 }
-.ahf-toggle-label {
+.topsytap-toggle-label {
 	font-weight: 600;
 	font-size: 14px;
 	line-height: 1;
 }
 
 /* Text element as a link keeps the element color. */
-.ahf-text-element .ahf-text-link {
+.topsytap-text-element .topsytap-text-link {
 	color: inherit;
 	text-decoration: none;
 }
 
 /* Entrance animations (opt-in per widget, 0.0.45). */
-@keyframes ahfEntranceFade {
+@keyframes topsytapEntranceFade {
 	from { opacity: 0; }
 	to { opacity: 1; }
 }
-@keyframes ahfEntranceSlideUp {
+@keyframes topsytapEntranceSlideUp {
 	from { opacity: 0; transform: translateY(14px); }
 	to { opacity: 1; transform: translateY(0); }
 }
-@keyframes ahfEntranceZoom {
+@keyframes topsytapEntranceZoom {
 	from { opacity: 0; transform: scale(0.92); }
 	to { opacity: 1; transform: scale(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-	#ahf-site-header .ahf-element {
+	#topsytap-site-header .topsytap-element {
 		animation: none !important;
 	}
 }

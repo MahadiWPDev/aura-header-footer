@@ -2,17 +2,17 @@
 /**
  * Frontend Renderer for the Visual 3-Row Header Builder.
  *
- * Every rendered element carries a unique instance class (.ahf-el-{id})
- * so AuraHF_Dynamic_CSS can target it with per-element style rules.
+ * Every rendered element carries a unique instance class (.topsytap-el-{id})
+ * so TopsyTap_Dynamic_CSS can target it with per-element style rules.
  *
- * @package AuraHF
+ * @package TopsyTap
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class AuraHF_Header_Renderer {
+class TopsyTap_Header_Renderer {
 
 	public function __construct() {
 		add_action( 'wp_enqueue_scripts', [ $this, 'enqueue_frontend_assets' ] );
@@ -24,12 +24,12 @@ class AuraHF_Header_Renderer {
 	}
 
 	public function enqueue_frontend_assets() {
-		wp_enqueue_style( 'ahf-frontend-header', AHF_URL . 'assets/css/frontend-header.css', [], AHF_VERSION );
-		wp_enqueue_script( 'ahf-frontend-header', AHF_URL . 'assets/js/frontend-header.js', [], AHF_VERSION, true );
+		wp_enqueue_style( 'topsytap-frontend-header', TOPSYTAP_URL . 'assets/css/frontend-header.css', [], TOPSYTAP_VERSION );
+		wp_enqueue_script( 'topsytap-frontend-header', TOPSYTAP_URL . 'assets/js/frontend-header.js', [], TOPSYTAP_VERSION, true );
 
-		$dynamic_css = AuraHF_Dynamic_CSS::generate();
+		$dynamic_css = TopsyTap_Dynamic_CSS::generate();
 		if ( '' !== trim( $dynamic_css ) ) {
-			wp_add_inline_style( 'ahf-frontend-header', $dynamic_css );
+			wp_add_inline_style( 'topsytap-frontend-header', $dynamic_css );
 		}
 	}
 
@@ -40,8 +40,8 @@ class AuraHF_Header_Renderer {
 	 * @return array
 	 */
 	public function cart_fragments( $fragments ) {
-		$fragments['span.ahf-cart-count']    = self::cart_count_badge_html();
-		$fragments['span.ahf-cart-subtotal'] = self::cart_subtotal_html();
+		$fragments['span.topsytap-cart-count']    = self::cart_count_badge_html();
+		$fragments['span.topsytap-cart-subtotal'] = self::cart_subtotal_html();
 		return $fragments;
 	}
 
@@ -59,11 +59,11 @@ class AuraHF_Header_Renderer {
 	 * @return string
 	 */
 	private static function resolve_row_border( $border, $bg ) {
-		$border = AuraHF_Security::sanitize_color_value( $border, '' );
+		$border = TopsyTap_Security::sanitize_color_value( $border, '' );
 		if ( '' !== $border && '#e2e8f0' !== strtolower( $border ) ) {
 			return $border;
 		}
-		$bg = AuraHF_Security::sanitize_color_value( $bg, '#ffffff' );
+		$bg = TopsyTap_Security::sanitize_color_value( $bg, '#ffffff' );
 		if ( preg_match( '/^#([0-9a-f]{6})$/i', $bg, $m ) ) {
 			$n         = hexdec( $m[1] );
 			$luminance = ( 0.2126 * ( ( $n >> 16 ) & 255 ) + 0.7152 * ( ( $n >> 8 ) & 255 ) + 0.0722 * ( $n & 255 ) ) / 255;
@@ -79,7 +79,7 @@ class AuraHF_Header_Renderer {
 		if ( class_exists( 'WooCommerce' ) && WC()->cart ) {
 			$count = WC()->cart->get_cart_contents_count();
 		}
-		return '<span class="ahf-cart-count">' . esc_html( $count ) . '</span>';
+		return '<span class="topsytap-cart-count">' . esc_html( $count ) . '</span>';
 	}
 
 	public static function cart_subtotal_html() {
@@ -87,7 +87,7 @@ class AuraHF_Header_Renderer {
 		if ( class_exists( 'WooCommerce' ) && WC()->cart ) {
 			$subtotal = WC()->cart->get_cart_subtotal();
 		}
-		return '<span class="ahf-cart-subtotal">' . wp_kses_post( $subtotal ) . '</span>';
+		return '<span class="topsytap-cart-subtotal">' . wp_kses_post( $subtotal ) . '</span>';
 	}
 
 	/**
@@ -99,9 +99,9 @@ class AuraHF_Header_Renderer {
 	 */
 	public static function render_visual_header( $config = null ) {
 		if ( null === $config || ! is_array( $config ) ) {
-			$config = AuraHF_Header_Builder_Admin::get_config();
+			$config = TopsyTap_Header_Builder_Admin::get_config();
 		} else {
-			$config = AuraHF_Header_Builder_Admin::migrate_config( $config );
+			$config = TopsyTap_Header_Builder_Admin::migrate_config( $config );
 		}
 		$transparent_header = ! empty( $config['general']['transparent_header'] );
 
@@ -114,8 +114,8 @@ class AuraHF_Header_Renderer {
 		$sticky_by_device = [];
 		$sticky_class     = '';
 		$any_sticky       = false;
-		foreach ( AuraHF_Header_Builder_Admin::device_keys() as $device ) {
-			$device_sticky = AuraHF_Security::sanitize_sticky_settings(
+		foreach ( TopsyTap_Header_Builder_Admin::device_keys() as $device ) {
+			$device_sticky = TopsyTap_Security::sanitize_sticky_settings(
 				$config['devices'][ $device ]['sticky'] ?? null,
 				is_array( $config['sticky'] ?? null ) ? $config['sticky'] : []
 			);
@@ -124,59 +124,59 @@ class AuraHF_Header_Renderer {
 			if ( $device_on ) {
 				$any_sticky = true;
 			}
-			$sticky_class .= ' ahf-sticky-' . $device . '-' . ( $device_on ? 'enabled' : 'disabled' )
-				. ' ahf-sticky-anim-' . $device . '-' . $device_sticky['animation']
-				. ' ahf-sticky-height-' . $device . '-' . $device_sticky['height_mode']
-				. ' ahf-sticky-shadow-' . $device . '-' . $device_sticky['shadow']
-				. ( ! empty( $device_sticky['blur'] ) ? ' ahf-sticky-blur-' . $device : '' );
+			$sticky_class .= ' topsytap-sticky-' . $device . '-' . ( $device_on ? 'enabled' : 'disabled' )
+				. ' topsytap-sticky-anim-' . $device . '-' . $device_sticky['animation']
+				. ' topsytap-sticky-height-' . $device . '-' . $device_sticky['height_mode']
+				. ' topsytap-sticky-shadow-' . $device . '-' . $device_sticky['shadow']
+				. ( ! empty( $device_sticky['blur'] ) ? ' topsytap-sticky-blur-' . $device : '' );
 		}
 		if ( $any_sticky ) {
-			$sticky_class = ' ahf-is-sticky-enabled' . $sticky_class;
+			$sticky_class = ' topsytap-is-sticky-enabled' . $sticky_class;
 		}
 		$blur_class = '';
 
 		$general       = $config['general'] ?? [];
 		$general_class = '';
 		if ( ! empty( $general['overlap'] ) ) {
-			$general_class .= ' ahf-header-overlap';
+			$general_class .= ' topsytap-header-overlap';
 		}
 		if ( ! empty( $general['boxed'] ) ) {
-			$general_class .= ' ahf-header-boxed';
+			$general_class .= ' topsytap-header-boxed';
 		}
 		if ( ! empty( $general['full_width'] ) ) {
-			$general_class .= ' ahf-header-fullwidth';
+			$general_class .= ' topsytap-header-fullwidth';
 		}
 		if ( ! empty( $general['dropdowns_dark'] ) ) {
-			$general_class .= ' ahf-dropdowns-dark';
+			$general_class .= ' topsytap-dropdowns-dark';
 		}
 		$menu_style = in_array( $general['mobile_menu_style'] ?? '', [ 'right', 'left', 'bottom', 'dropdown', 'popup' ], true )
 			? $general['mobile_menu_style']
 			: 'right';
-		$general_class .= ' ahf-menu-style-' . $menu_style;
+		$general_class .= ' topsytap-menu-style-' . $menu_style;
 		if ( $transparent_header ) {
-			$general_class .= ' ahf-transparent-header';
+			$general_class .= ' topsytap-transparent-header';
 		}
 
 		$sticky_durations = [ 'smooth' => '0.55s', 'normal' => '0.38s', 'fast' => '0.22s' ];
 		$sticky_vars      = '';
 		foreach ( $sticky_by_device as $device => $device_sticky ) {
 			$sticky_vars .= sprintf(
-				'--ahf-sticky-%1$s-bg:%2$s;--ahf-sticky-%1$s-height:%3$dpx;--ahf-sticky-%1$s-duration:%4$s;',
+				'--topsytap-sticky-%1$s-bg:%2$s;--topsytap-sticky-%1$s-height:%3$dpx;--topsytap-sticky-%1$s-duration:%4$s;',
 				$device,
 				esc_attr( $device_sticky['bg_color'] ),
 				absint( $device_sticky['height'] ),
 				$sticky_durations[ $device_sticky['animation_speed'] ]
 			);
 			if ( '' !== $device_sticky['text_color'] ) {
-				$sticky_vars .= sprintf( '--ahf-sticky-%s-text:%s;', $device, esc_attr( $device_sticky['text_color'] ) );
+				$sticky_vars .= sprintf( '--topsytap-sticky-%s-text:%s;', $device, esc_attr( $device_sticky['text_color'] ) );
 			}
 		}
 		$sticky_vars .= sprintf(
-			'--ahf-transparent-text:%s;',
-			esc_attr( AuraHF_Security::sanitize_color_value( $general['transparent_text_color'] ?? '#ffffff', '#ffffff' ) )
+			'--topsytap-transparent-text:%s;',
+			esc_attr( TopsyTap_Security::sanitize_color_value( $general['transparent_text_color'] ?? '#ffffff', '#ffffff' ) )
 		);
 		?>
-		<header id="ahf-site-header" class="ahf-site-header ahf-visual-header<?php echo esc_attr( $sticky_class . $blur_class . $general_class ); ?>" style="<?php echo esc_attr( $sticky_vars ); ?>" role="banner">
+		<header id="topsytap-site-header" class="topsytap-site-header topsytap-visual-header<?php echo esc_attr( $sticky_class . $blur_class . $general_class ); ?>" style="<?php echo esc_attr( $sticky_vars ); ?>" role="banner">
 			<?php
 			// One header, three device variants (0.0.29). Each device
 			// has its own rows, zones, elements and row settings; the
@@ -184,21 +184,21 @@ class AuraHF_Header_Renderer {
 			// (desktop 1025px and up, tablet 768 to 1024px, mobile
 			// 767px and below).
 			$row_definitions = [
-				'top_bar'       => 'ahf-top-bar',
-				'main_header'   => 'ahf-main-header',
-				'bottom_header' => 'ahf-bottom-header',
+				'top_bar'       => 'topsytap-top-bar',
+				'main_header'   => 'topsytap-main-header',
+				'bottom_header' => 'topsytap-bottom-header',
 			];
 
-			foreach ( AuraHF_Header_Builder_Admin::device_keys() as $device ) {
+			foreach ( TopsyTap_Header_Builder_Admin::device_keys() as $device ) {
 				$device_rows   = $config['devices'][ $device ]['rows'] ?? [];
 				$device_sticky = $sticky_by_device[ $device ];
-				$variant_class = ( ! empty( $device_sticky['enabled'] ) || $transparent_header ) ? ' ahf-sticky-on' : ' ahf-sticky-off';
-				$variant_class .= ' ahf-sticky-height-' . $device_sticky['height_mode'];
+				$variant_class = ( ! empty( $device_sticky['enabled'] ) || $transparent_header ) ? ' topsytap-sticky-on' : ' topsytap-sticky-off';
+				$variant_class .= ' topsytap-sticky-height-' . $device_sticky['height_mode'];
 				if ( ! empty( $device_sticky['blur'] ) ) {
-					$variant_class .= ' ahf-sticky-blur';
+					$variant_class .= ' topsytap-sticky-blur';
 				}
 				?>
-				<div class="ahf-device-variant ahf-device-<?php echo esc_attr( $device ); ?><?php echo esc_attr( $variant_class ); ?>">
+				<div class="topsytap-device-variant topsytap-device-<?php echo esc_attr( $device ); ?><?php echo esc_attr( $variant_class ); ?>">
 				<?php
 				foreach ( $row_definitions as $row_key => $row_css_class ) {
 					$row = $device_rows[ $row_key ] ?? null;
@@ -207,21 +207,21 @@ class AuraHF_Header_Renderer {
 					}
 
 					$row_style = sprintf(
-						'--ahf-row-height:%dpx;--ahf-row-bg:%s;--ahf-row-text:%s;--ahf-row-accent:%s;--ahf-row-border:%s;',
+						'--topsytap-row-height:%dpx;--topsytap-row-bg:%s;--topsytap-row-text:%s;--topsytap-row-accent:%s;--topsytap-row-border:%s;',
 						absint( $row['height'] ?? 70 ),
-						esc_attr( AuraHF_Security::sanitize_color_value( $row['bg_color'] ?? '#ffffff', '#ffffff' ) ),
-						esc_attr( AuraHF_Security::sanitize_color_value( $row['text_color'] ?? '#0f172a', '#0f172a' ) ),
-						esc_attr( AuraHF_Security::sanitize_color_value( $row['accent_color'] ?? '#2563eb', '#2563eb' ) ),
+						esc_attr( TopsyTap_Security::sanitize_color_value( $row['bg_color'] ?? '#ffffff', '#ffffff' ) ),
+						esc_attr( TopsyTap_Security::sanitize_color_value( $row['text_color'] ?? '#0f172a', '#0f172a' ) ),
+						esc_attr( TopsyTap_Security::sanitize_color_value( $row['accent_color'] ?? '#2563eb', '#2563eb' ) ),
 						esc_attr( self::resolve_row_border( $row['border_color'] ?? '', $row['bg_color'] ?? '#ffffff' ) )
 					);
 					if ( ! empty( $row['bg_image'] ) ) {
-						$row_style .= sprintf( '--ahf-row-bg-image:url("%s");', esc_url( $row['bg_image'] ) );
+						$row_style .= sprintf( '--topsytap-row-bg-image:url("%s");', esc_url( $row['bg_image'] ) );
 					}
 					?>
-					<div class="ahf-header-row <?php echo esc_attr( $row_css_class ); ?>" style="<?php echo esc_attr( $row_style ); ?>">
-						<div class="ahf-container">
+					<div class="topsytap-header-row <?php echo esc_attr( $row_css_class ); ?>" style="<?php echo esc_attr( $row_style ); ?>">
+						<div class="topsytap-container">
 							<?php foreach ( [ 'left', 'center', 'right' ] as $zone ) : ?>
-								<div class="ahf-zone ahf-zone-<?php echo esc_attr( $zone ); ?>">
+								<div class="topsytap-zone topsytap-zone-<?php echo esc_attr( $zone ); ?>">
 									<?php
 									$elements = $row['layout'][ $zone ] ?? [];
 									foreach ( $elements as $element ) {
@@ -253,17 +253,17 @@ class AuraHF_Header_Renderer {
 			? $settings['icon_style'] : $default_style;
 		$anim  = in_array( $settings['icon_hover_anim'] ?? '', [ 'lift', 'sink', 'zoom', 'shrink', 'pulse', 'bounce', 'wobble', 'rotate', 'fill' ], true )
 			? $settings['icon_hover_anim'] : 'none';
-		$classes = ' ahf-icon-style-' . $style . ' ahf-icon-anim-' . $anim;
+		$classes = ' topsytap-icon-style-' . $style . ' topsytap-icon-anim-' . $anim;
 		$vars    = '';
-		$color   = AuraHF_Security::sanitize_color_value( $settings['icon_color'] ?? '', '' );
+		$color   = TopsyTap_Security::sanitize_color_value( $settings['icon_color'] ?? '', '' );
 		if ( '' !== $color ) {
-			$classes .= ' ahf-has-icon-color';
-			$vars    .= '--ahf-icon-color:' . $color . ';';
+			$classes .= ' topsytap-has-icon-color';
+			$vars    .= '--topsytap-icon-color:' . $color . ';';
 		}
-		$hover = AuraHF_Security::sanitize_color_value( $settings['icon_hover_color'] ?? '', '' );
+		$hover = TopsyTap_Security::sanitize_color_value( $settings['icon_hover_color'] ?? '', '' );
 		if ( '' !== $hover ) {
-			$classes .= ' ahf-has-icon-hover-color';
-			$vars    .= '--ahf-icon-hover-color:' . $hover . ';';
+			$classes .= ' topsytap-has-icon-hover-color';
+			$vars    .= '--topsytap-icon-hover-color:' . $hover . ';';
 		}
 		return [ $classes, $vars ];
 	}
@@ -296,7 +296,7 @@ class AuraHF_Header_Renderer {
 		}
 
 		$el_id           = sanitize_key( is_scalar( $element['id'] ?? null ) ? $element['id'] : '' );
-		$instance_class  = '' !== $el_id ? ' ahf-el-' . $el_id : '';
+		$instance_class  = '' !== $el_id ? ' topsytap-el-' . $el_id : '';
 
 		switch ( $type ) {
 			case 'logo':
@@ -311,24 +311,24 @@ class AuraHF_Header_Renderer {
 				$transparent_logo = ! empty( $settings['transparent_logo_url'] ) ? $settings['transparent_logo_url'] : '';
 				$logo_link        = ! empty( $settings['url'] ) ? $settings['url'] : home_url( '/' );
 				$logo_alt         = ! empty( $settings['alt_text'] ) ? $settings['alt_text'] : get_bloginfo( 'name' );
-				$logo_classes     = 'ahf-logo-img ahf-logo-img-main'
-					. ( '' !== $sticky_logo ? ' ahf-has-sticky-logo' : '' )
-					. ( '' !== $transparent_logo ? ' ahf-has-transparent-logo' : '' );
+				$logo_classes     = 'topsytap-logo-img topsytap-logo-img-main'
+					. ( '' !== $sticky_logo ? ' topsytap-has-sticky-logo' : '' )
+					. ( '' !== $transparent_logo ? ' topsytap-has-transparent-logo' : '' );
 				?>
-				<div class="ahf-element ahf-brand-logo<?php echo esc_attr( $instance_class ); ?>">
+				<div class="topsytap-element topsytap-brand-logo<?php echo esc_attr( $instance_class ); ?>">
 					<a href="<?php echo esc_url( $logo_link ); ?>"<?php echo ! empty( $settings['link_new_tab'] ) ? ' target="_blank" rel="home noopener noreferrer"' : ' rel="home"'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed attribute string. ?>>
 						<?php if ( $logo_url || $sticky_logo || $transparent_logo ) : ?>
 							<?php if ( $logo_url ) : ?>
 								<img class="<?php echo esc_attr( $logo_classes ); ?>" src="<?php echo esc_url( $logo_url ); ?>" alt="<?php echo esc_attr( $logo_alt ); ?>" style="max-width:<?php echo esc_attr( $width ); ?>px; height:auto;">
 							<?php endif; ?>
 							<?php if ( $sticky_logo ) : ?>
-								<img class="ahf-logo-img ahf-logo-img-sticky" src="<?php echo esc_url( $sticky_logo ); ?>" alt="<?php echo esc_attr( $logo_alt ); ?>" style="max-width:<?php echo esc_attr( $width ); ?>px; height:auto;">
+								<img class="topsytap-logo-img topsytap-logo-img-sticky" src="<?php echo esc_url( $sticky_logo ); ?>" alt="<?php echo esc_attr( $logo_alt ); ?>" style="max-width:<?php echo esc_attr( $width ); ?>px; height:auto;">
 							<?php endif; ?>
 							<?php if ( $transparent_logo ) : ?>
-								<img class="ahf-logo-img ahf-logo-img-transparent" src="<?php echo esc_url( $transparent_logo ); ?>" alt="<?php echo esc_attr( $logo_alt ); ?>" style="max-width:<?php echo esc_attr( $width ); ?>px; height:auto;">
+								<img class="topsytap-logo-img topsytap-logo-img-transparent" src="<?php echo esc_url( $transparent_logo ); ?>" alt="<?php echo esc_attr( $logo_alt ); ?>" style="max-width:<?php echo esc_attr( $width ); ?>px; height:auto;">
 							<?php endif; ?>
 						<?php else : ?>
-							<span class="ahf-site-title-text"><?php echo esc_html( get_bloginfo( 'name' ) ); ?></span>
+							<span class="topsytap-site-title-text"><?php echo esc_html( get_bloginfo( 'name' ) ); ?></span>
 						<?php endif; ?>
 					</a>
 				</div>
@@ -342,14 +342,14 @@ class AuraHF_Header_Renderer {
 					break;
 				}
 				?>
-				<nav class="ahf-element ahf-nav-wrapper <?php echo esc_attr( sanitize_html_class( 'ahf-hover-' . $hover_style ) . $instance_class ); ?>" aria-label="<?php esc_attr_e( 'Primary Navigation', 'aura-hf' ); ?>">
+				<nav class="topsytap-element topsytap-nav-wrapper <?php echo esc_attr( sanitize_html_class( 'topsytap-hover-' . $hover_style ) . $instance_class ); ?>" aria-label="<?php esc_attr_e( 'Primary Navigation', 'topsytap' ); ?>">
 					<?php
 					wp_nav_menu( [
 						'menu'        => $menu_slug,
 						'container'   => false,
-						'menu_class'  => 'ahf-nav-menu',
+						'menu_class'  => 'topsytap-nav-menu',
 						'fallback_cb' => false,
-						'walker'      => new AuraHF_Nav_Walker(),
+						'walker'      => new TopsyTap_Nav_Walker(),
 					] );
 					?>
 				</nav>
@@ -357,28 +357,28 @@ class AuraHF_Header_Renderer {
 				break;
 
 			case 'categories_menu':
-				$label     = ! empty( $settings['label'] ) ? $settings['label'] : __( 'Browse Categories', 'aura-hf' );
+				$label     = ! empty( $settings['label'] ) ? $settings['label'] : __( 'Browse Categories', 'topsytap' );
 				$menu_slug = $settings['menu_slug'] ?? '';
 				?>
-				<div class="ahf-element ahf-categories-menu<?php echo esc_attr( $instance_class ); ?>">
-					<button type="button" class="ahf-categories-trigger" aria-expanded="false">
+				<div class="topsytap-element topsytap-categories-menu<?php echo esc_attr( $instance_class ); ?>">
+					<button type="button" class="topsytap-categories-trigger" aria-expanded="false">
 						<?php if ( self::toggle_on( $settings, 'show_icon' ) ) : ?>
 						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="15" y2="12"></line><line x1="3" y1="18" x2="19" y2="18"></line></svg>
 						<?php endif; ?>
 						<span><?php echo esc_html( $label ); ?></span>
 						<?php if ( self::toggle_on( $settings, 'show_chevron' ) ) : ?>
-						<svg class="ahf-cat-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+						<svg class="topsytap-cat-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
 						<?php endif; ?>
 					</button>
 					<?php if ( ! empty( $menu_slug ) ) : ?>
-						<div class="ahf-categories-dropdown">
+						<div class="topsytap-categories-dropdown">
 							<?php
 							wp_nav_menu( [
 								'menu'        => $menu_slug,
 								'container'   => false,
-								'menu_class'  => 'ahf-cat-list',
+								'menu_class'  => 'topsytap-cat-list',
 								'fallback_cb' => false,
-								'walker'      => new AuraHF_Nav_Walker(),
+								'walker'      => new TopsyTap_Nav_Walker(),
 							] );
 							?>
 						</div>
@@ -402,27 +402,27 @@ class AuraHF_Header_Renderer {
 				$call_label = ! empty( $settings['call_label'] ) ? $settings['call_label'] : '';
 				$show_call_icon = self::toggle_on( $settings, 'show_icon' );
 				?>
-				<a href="<?php echo esc_url( $tel_href ); ?>" class="ahf-element ahf-call-btn <?php echo esc_attr( sanitize_html_class( 'ahf-btn-' . $btn_style ) ); ?> <?php echo $icon_only ? 'ahf-call-icon-only' : 'ahf-call-with-number'; ?><?php echo esc_attr( $instance_class ); ?>" aria-label="<?php echo esc_attr( sprintf( 'Call %s', $phone ) ); ?>">
+				<a href="<?php echo esc_url( $tel_href ); ?>" class="topsytap-element topsytap-call-btn <?php echo esc_attr( sanitize_html_class( 'topsytap-btn-' . $btn_style ) ); ?> <?php echo $icon_only ? 'topsytap-call-icon-only' : 'topsytap-call-with-number'; ?><?php echo esc_attr( $instance_class ); ?>" aria-label="<?php echo esc_attr( sprintf( 'Call %s', $phone ) ); ?>">
 					<?php if ( $show_call_icon ) : ?>
-					<span class="ahf-call-icon" aria-hidden="true">
+					<span class="topsytap-call-icon" aria-hidden="true">
 						<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
 					</span>
 					<?php endif; ?>
-					<?php if ( ! $icon_only ) : ?><span class="ahf-call-text"><?php echo esc_html( '' !== $call_label ? $call_label . ' ' . $phone : $phone ); ?></span><?php endif; ?>
+					<?php if ( ! $icon_only ) : ?><span class="topsytap-call-text"><?php echo esc_html( '' !== $call_label ? $call_label . ' ' . $phone : $phone ); ?></span><?php endif; ?>
 				</a>
 				<?php
 				break;
 
 			case 'search':
-				$placeholder = ! empty( $settings['label'] ) ? $settings['label'] : __( 'Search...', 'aura-hf' );
+				$placeholder = ! empty( $settings['label'] ) ? $settings['label'] : __( 'Search...', 'topsytap' );
 				$icon_left   = ( 'left' === ( $settings['icon_position'] ?? '' ) );
 				$show_submit = self::toggle_on( $settings, 'show_search_button' );
-				$search_btn  = '<button type="submit" class="ahf-search-submit" aria-label="' . esc_attr__( 'Submit Search', 'aura-hf' ) . '">'
+				$search_btn  = '<button type="submit" class="topsytap-search-submit" aria-label="' . esc_attr__( 'Submit Search', 'topsytap' ) . '">'
 					. '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>';
 				?>
-				<form role="search" method="get" class="ahf-element ahf-search-form<?php echo $icon_left ? ' ahf-search-icon-left' : ''; ?><?php echo esc_attr( $instance_class ); ?>" action="<?php echo esc_url( home_url( '/' ) ); ?>">
+				<form role="search" method="get" class="topsytap-element topsytap-search-form<?php echo $icon_left ? ' topsytap-search-icon-left' : ''; ?><?php echo esc_attr( $instance_class ); ?>" action="<?php echo esc_url( home_url( '/' ) ); ?>">
 					<?php if ( $show_submit && $icon_left ) { echo $search_btn; } // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup, escaped label. ?>
-					<input type="search" class="ahf-search-input" placeholder="<?php echo esc_attr( $placeholder ); ?>" value="<?php echo esc_attr( get_search_query() ); ?>" name="s" aria-label="<?php esc_attr_e( 'Search', 'aura-hf' ); ?>">
+					<input type="search" class="topsytap-search-input" placeholder="<?php echo esc_attr( $placeholder ); ?>" value="<?php echo esc_attr( get_search_query() ); ?>" name="s" aria-label="<?php esc_attr_e( 'Search', 'topsytap' ); ?>">
 					<?php if ( $show_submit && ! $icon_left ) { echo $search_btn; } // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup, escaped label. ?>
 				</form>
 				<?php
@@ -433,14 +433,14 @@ class AuraHF_Header_Renderer {
 				// most four icons (0.0.44). Disabled networks are not
 				// rendered at all. Pre-0.0.44 elements keep showing
 				// exactly what they showed before; see
-				// AuraHF_Social_Networks::resolve().
-				$social_icons = AuraHF_Social_Networks::resolve( $settings );
+				// TopsyTap_Social_Networks::resolve().
+				$social_icons = TopsyTap_Social_Networks::resolve( $settings );
 				?>
 				<?php list( $icon_classes, $icon_vars ) = self::icon_attrs( $settings, 'circle' ); ?>
-				<div class="ahf-element ahf-social-bar<?php echo esc_attr( $instance_class . $icon_classes ); ?>"<?php echo '' !== $icon_vars ? ' style="' . esc_attr( $icon_vars ) . '"' : ''; ?>>
+				<div class="topsytap-element topsytap-social-bar<?php echo esc_attr( $instance_class . $icon_classes ); ?>"<?php echo '' !== $icon_vars ? ' style="' . esc_attr( $icon_vars ) . '"' : ''; ?>>
 					<?php foreach ( $social_icons as $social_icon ) : ?>
 						<?php list( $net_key, $net_label, $net_href, $net_svg ) = $social_icon; ?>
-						<a href="<?php echo esc_url( $net_href ); ?>"<?php echo ( 0 === strpos( $net_href, 'http' ) && self::toggle_on( $settings, 'social_new_tab' ) ) ? ' target="_blank" rel="noopener noreferrer"' : ''; ?> class="ahf-social-link <?php echo esc_attr( sanitize_html_class( 'ahf-social-' . $net_key ) ); ?>" data-network="<?php echo esc_attr( $net_key ); ?>" aria-label="<?php echo esc_attr( $net_label ); ?>">
+						<a href="<?php echo esc_url( $net_href ); ?>"<?php echo ( 0 === strpos( $net_href, 'http' ) && self::toggle_on( $settings, 'social_new_tab' ) ) ? ' target="_blank" rel="noopener noreferrer"' : ''; ?> class="topsytap-social-link <?php echo esc_attr( sanitize_html_class( 'topsytap-social-' . $net_key ) ); ?>" data-network="<?php echo esc_attr( $net_key ); ?>" aria-label="<?php echo esc_attr( $net_label ); ?>">
 							<?php echo $net_svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed plugin glyph, no user input. ?>
 						</a>
 					<?php endforeach; ?>
@@ -449,7 +449,7 @@ class AuraHF_Header_Renderer {
 				break;
 
 			case 'cta_button':
-				$label     = ! empty( $settings['label'] ) ? $settings['label'] : __( 'Get Started', 'aura-hf' );
+				$label     = ! empty( $settings['label'] ) ? $settings['label'] : __( 'Get Started', 'topsytap' );
 				$url       = ! empty( $settings['url'] ) ? $settings['url'] : '#';
 				$btn_style = in_array( $settings['button_style'] ?? '', [ 'solid', 'outline', 'soft' ], true ) ? $settings['button_style'] : 'solid';
 				$cta_icons = [
@@ -461,10 +461,10 @@ class AuraHF_Header_Renderer {
 				$cta_icon  = $cta_icons[ $settings['cta_icon'] ?? '' ] ?? '';
 				$icon_first = ( 'left' === ( $settings['icon_position'] ?? '' ) );
 				?>
-				<a href="<?php echo esc_url( $url ); ?>" class="ahf-element ahf-cta-btn <?php echo esc_attr( sanitize_html_class( 'ahf-btn-' . $btn_style ) . $instance_class ); ?>"<?php echo self::new_tab_attrs( $settings ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed attribute string. ?>>
-					<?php if ( '' !== $cta_icon && $icon_first ) : ?><span class="ahf-cta-icon" aria-hidden="true"><?php echo $cta_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed plugin glyph. ?></span><?php endif; ?>
-					<span class="ahf-cta-text"><?php echo esc_html( $label ); ?></span>
-					<?php if ( '' !== $cta_icon && ! $icon_first ) : ?><span class="ahf-cta-icon" aria-hidden="true"><?php echo $cta_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed plugin glyph. ?></span><?php endif; ?>
+				<a href="<?php echo esc_url( $url ); ?>" class="topsytap-element topsytap-cta-btn <?php echo esc_attr( sanitize_html_class( 'topsytap-btn-' . $btn_style ) . $instance_class ); ?>"<?php echo self::new_tab_attrs( $settings ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed attribute string. ?>>
+					<?php if ( '' !== $cta_icon && $icon_first ) : ?><span class="topsytap-cta-icon" aria-hidden="true"><?php echo $cta_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed plugin glyph. ?></span><?php endif; ?>
+					<span class="topsytap-cta-text"><?php echo esc_html( $label ); ?></span>
+					<?php if ( '' !== $cta_icon && ! $icon_first ) : ?><span class="topsytap-cta-icon" aria-hidden="true"><?php echo $cta_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed plugin glyph. ?></span><?php endif; ?>
 				</a>
 				<?php
 				break;
@@ -474,13 +474,13 @@ class AuraHF_Header_Renderer {
 				// The same element can exist in all three device
 				// variants, so the drawer id carries the device to
 				// stay unique in the page.
-				$drawer_id = 'ahf-mobile-drawer-' . sanitize_key( $device ) . '-' . sanitize_key( is_scalar( $element['id'] ?? null ) && '' !== $element['id'] ? $element['id'] : 'main' );
+				$drawer_id = 'topsytap-mobile-drawer-' . sanitize_key( $device ) . '-' . sanitize_key( is_scalar( $element['id'] ?? null ) && '' !== $element['id'] ? $element['id'] : 'main' );
 				$burger_label = ! empty( $settings['label'] ) ? $settings['label'] : '';
-				$drawer_title = ! empty( $settings['drawer_title'] ) ? $settings['drawer_title'] : __( 'Menu', 'aura-hf' );
+				$drawer_title = ! empty( $settings['drawer_title'] ) ? $settings['drawer_title'] : __( 'Menu', 'topsytap' );
 				$burger_icon  = $settings['burger_icon'] ?? '';
 				?>
-				<div class="ahf-element ahf-burger-wrap<?php echo esc_attr( $instance_class ); ?>">
-					<button type="button" class="ahf-mobile-toggle<?php echo '' !== $burger_label ? ' ahf-toggle-has-label' : ''; ?>" aria-controls="<?php echo esc_attr( $drawer_id ); ?>" aria-expanded="false" aria-label="<?php esc_attr_e( 'Open Navigation Menu', 'aura-hf' ); ?>">
+				<div class="topsytap-element topsytap-burger-wrap<?php echo esc_attr( $instance_class ); ?>">
+					<button type="button" class="topsytap-mobile-toggle<?php echo '' !== $burger_label ? ' topsytap-toggle-has-label' : ''; ?>" aria-controls="<?php echo esc_attr( $drawer_id ); ?>" aria-expanded="false" aria-label="<?php esc_attr_e( 'Open Navigation Menu', 'topsytap' ); ?>">
 						<?php if ( 'dots' === $burger_icon ) : ?>
 							<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="2"></circle><circle cx="12" cy="5" r="2"></circle><circle cx="19" cy="5" r="2"></circle><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle><circle cx="5" cy="19" r="2"></circle><circle cx="12" cy="19" r="2"></circle><circle cx="19" cy="19" r="2"></circle></svg>
 						<?php elseif ( 'two-lines' === $burger_icon ) : ?>
@@ -488,13 +488,13 @@ class AuraHF_Header_Renderer {
 						<?php else : ?>
 							<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
 						<?php endif; ?>
-						<?php if ( '' !== $burger_label ) : ?><span class="ahf-toggle-label"><?php echo esc_html( $burger_label ); ?></span><?php endif; ?>
+						<?php if ( '' !== $burger_label ) : ?><span class="topsytap-toggle-label"><?php echo esc_html( $burger_label ); ?></span><?php endif; ?>
 					</button>
-					<div class="ahf-drawer-overlay" data-drawer="<?php echo esc_attr( $drawer_id ); ?>"></div>
-					<div id="<?php echo esc_attr( $drawer_id ); ?>" class="ahf-mobile-drawer <?php echo esc_attr( sanitize_html_class( 'ahf-drawer-' . $menu_style ) ); ?>">
-						<div class="ahf-drawer-header">
-							<span class="ahf-drawer-title"><?php echo esc_html( $drawer_title ); ?></span>
-							<button type="button" class="ahf-drawer-close" aria-label="<?php esc_attr_e( 'Close Menu', 'aura-hf' ); ?>">
+					<div class="topsytap-drawer-overlay" data-drawer="<?php echo esc_attr( $drawer_id ); ?>"></div>
+					<div id="<?php echo esc_attr( $drawer_id ); ?>" class="topsytap-mobile-drawer <?php echo esc_attr( sanitize_html_class( 'topsytap-drawer-' . $menu_style ) ); ?>">
+						<div class="topsytap-drawer-header">
+							<span class="topsytap-drawer-title"><?php echo esc_html( $drawer_title ); ?></span>
+							<button type="button" class="topsytap-drawer-close" aria-label="<?php esc_attr_e( 'Close Menu', 'topsytap' ); ?>">
 								<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
 							</button>
 						</div>
@@ -503,9 +503,9 @@ class AuraHF_Header_Renderer {
 							wp_nav_menu( [
 								'menu'        => $menu_slug,
 								'container'   => false,
-								'menu_class'  => 'ahf-mobile-nav-list',
+								'menu_class'  => 'topsytap-mobile-nav-list',
 								'fallback_cb' => false,
-								'walker'      => new AuraHF_Nav_Walker(),
+								'walker'      => new TopsyTap_Nav_Walker(),
 							] );
 						}
 						?>
@@ -517,7 +517,7 @@ class AuraHF_Header_Renderer {
 			case 'elementor_block':
 				$tpl_id = absint( $settings['template_id'] ?? 0 );
 				if ( $tpl_id > 0 && 'elementor_library' === get_post_type( $tpl_id ) && 'publish' === get_post_status( $tpl_id ) && class_exists( '\Elementor\Plugin' ) ) {
-					echo '<div class="ahf-element ahf-elementor-block' . esc_attr( $instance_class ) . '">';
+					echo '<div class="topsytap-element topsytap-elementor-block' . esc_attr( $instance_class ) . '">';
 					echo \Elementor\Plugin::instance()->frontend->get_builder_content_for_display( $tpl_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 					echo '</div>';
 				}
@@ -526,14 +526,14 @@ class AuraHF_Header_Renderer {
 			case 'spacer':
 				// Width comes from the dynamic CSS rule for this instance.
 				?>
-				<div class="ahf-element ahf-spacer<?php echo esc_attr( $instance_class ); ?>" aria-hidden="true"></div>
+				<div class="topsytap-element topsytap-spacer<?php echo esc_attr( $instance_class ); ?>" aria-hidden="true"></div>
 				<?php
 				break;
 
 			case 'divider':
 				// Height and color come from the dynamic CSS rule for this instance.
 				?>
-				<div class="ahf-element ahf-divider<?php echo esc_attr( $instance_class ); ?>" aria-hidden="true"></div>
+				<div class="topsytap-element topsytap-divider<?php echo esc_attr( $instance_class ); ?>" aria-hidden="true"></div>
 				<?php
 				break;
 
@@ -541,7 +541,7 @@ class AuraHF_Header_Renderer {
 				if ( ! class_exists( 'WooCommerce' ) || ! WC()->cart ) {
 					break;
 				}
-				$cart_label = ! empty( $settings['label'] ) ? $settings['label'] : __( 'Cart', 'aura-hf' );
+				$cart_label = ! empty( $settings['label'] ) ? $settings['label'] : __( 'Cart', 'topsytap' );
 
 				// Display mode (0.0.08): which parts of the cart link show.
 				// Without a saved mode, the legacy flags decide.
@@ -564,14 +564,14 @@ class AuraHF_Header_Renderer {
 				}
 				?>
 				<?php list( $icon_classes, $icon_vars ) = self::icon_attrs( $settings, 'plain' ); ?>
-				<a href="<?php echo esc_url( wc_get_cart_url() ); ?>" class="ahf-element ahf-icon-link ahf-cart-link<?php echo esc_attr( $instance_class . $icon_classes ); ?>"<?php echo self::new_tab_attrs( $settings ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed attribute string. ?><?php echo '' !== $icon_vars ? ' style="' . esc_attr( $icon_vars ) . '"' : ''; ?> aria-label="<?php echo esc_attr( $cart_label ); ?>">
+				<a href="<?php echo esc_url( wc_get_cart_url() ); ?>" class="topsytap-element topsytap-icon-link topsytap-cart-link<?php echo esc_attr( $instance_class . $icon_classes ); ?>"<?php echo self::new_tab_attrs( $settings ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed attribute string. ?><?php echo '' !== $icon_vars ? ' style="' . esc_attr( $icon_vars ) . '"' : ''; ?> aria-label="<?php echo esc_attr( $cart_label ); ?>">
 					<?php if ( $show_icon ) : ?>
-					<span class="ahf-icon-link-icon" aria-hidden="true">
+					<span class="topsytap-icon-link-icon" aria-hidden="true">
 						<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
 					</span>
 					<?php endif; ?>
 					<?php if ( $show_label && ! empty( $cart_label ) ) : ?>
-						<span class="ahf-icon-link-label"><?php echo esc_html( $cart_label ); ?></span>
+						<span class="topsytap-icon-link-label"><?php echo esc_html( $cart_label ); ?></span>
 					<?php endif; ?>
 					<?php if ( ! empty( $settings['show_count'] ) ) : ?>
 						<?php echo self::cart_count_badge_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
@@ -584,53 +584,53 @@ class AuraHF_Header_Renderer {
 				break;
 
 			case 'wishlist':
-				$wish_label = array_key_exists( 'label', $settings ) ? (string) $settings['label'] : __( 'Wishlist', 'aura-hf' );
+				$wish_label = array_key_exists( 'label', $settings ) ? (string) $settings['label'] : __( 'Wishlist', 'topsytap' );
 				$wish_url   = ! empty( $settings['url'] ) ? $settings['url'] : '#';
 				$wish_mode  = in_array( $settings['display_mode'] ?? 'icon_text', [ 'icon', 'text', 'icon_text' ], true ) ? $settings['display_mode'] : 'icon_text';
-				$wish_name  = '' !== $wish_label ? $wish_label : __( 'Wishlist', 'aura-hf' );
+				$wish_name  = '' !== $wish_label ? $wish_label : __( 'Wishlist', 'topsytap' );
 				?>
 				<?php list( $icon_classes, $icon_vars ) = self::icon_attrs( $settings, 'plain' ); ?>
-				<a href="<?php echo esc_url( $wish_url ); ?>" class="ahf-element ahf-icon-link ahf-wishlist-link<?php echo esc_attr( $instance_class . $icon_classes ); ?>"<?php echo self::new_tab_attrs( $settings ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed attribute string. ?><?php echo '' !== $icon_vars ? ' style="' . esc_attr( $icon_vars ) . '"' : ''; ?> aria-label="<?php echo esc_attr( $wish_name ); ?>">
+				<a href="<?php echo esc_url( $wish_url ); ?>" class="topsytap-element topsytap-icon-link topsytap-wishlist-link<?php echo esc_attr( $instance_class . $icon_classes ); ?>"<?php echo self::new_tab_attrs( $settings ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed attribute string. ?><?php echo '' !== $icon_vars ? ' style="' . esc_attr( $icon_vars ) . '"' : ''; ?> aria-label="<?php echo esc_attr( $wish_name ); ?>">
 					<?php if ( 'text' !== $wish_mode ) : ?>
-					<span class="ahf-icon-link-icon" aria-hidden="true">
+					<span class="topsytap-icon-link-icon" aria-hidden="true">
 						<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
 					</span>
 					<?php endif; ?>
 					<?php if ( 'icon' !== $wish_mode && '' !== $wish_label ) : ?>
-						<span class="ahf-icon-link-label"><?php echo esc_html( $wish_label ); ?></span>
+						<span class="topsytap-icon-link-label"><?php echo esc_html( $wish_label ); ?></span>
 					<?php endif; ?>
 					<?php if ( ! empty( $settings['show_count'] ) ) : ?>
-						<span class="ahf-wishlist-count">0</span>
+						<span class="topsytap-wishlist-count">0</span>
 					<?php endif; ?>
 				</a>
 				<?php
 				break;
 
 			case 'compare':
-				$cmp_label = array_key_exists( 'label', $settings ) ? (string) $settings['label'] : __( 'Compare', 'aura-hf' );
+				$cmp_label = array_key_exists( 'label', $settings ) ? (string) $settings['label'] : __( 'Compare', 'topsytap' );
 				$cmp_url   = ! empty( $settings['url'] ) ? $settings['url'] : '#';
 				$cmp_mode  = in_array( $settings['display_mode'] ?? 'icon_text', [ 'icon', 'text', 'icon_text' ], true ) ? $settings['display_mode'] : 'icon_text';
-				$cmp_name  = '' !== $cmp_label ? $cmp_label : __( 'Compare', 'aura-hf' );
+				$cmp_name  = '' !== $cmp_label ? $cmp_label : __( 'Compare', 'topsytap' );
 				?>
 				<?php list( $icon_classes, $icon_vars ) = self::icon_attrs( $settings, 'plain' ); ?>
-				<a href="<?php echo esc_url( $cmp_url ); ?>" class="ahf-element ahf-icon-link ahf-compare-link<?php echo esc_attr( $instance_class . $icon_classes ); ?>"<?php echo self::new_tab_attrs( $settings ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed attribute string. ?><?php echo '' !== $icon_vars ? ' style="' . esc_attr( $icon_vars ) . '"' : ''; ?> aria-label="<?php echo esc_attr( $cmp_name ); ?>">
+				<a href="<?php echo esc_url( $cmp_url ); ?>" class="topsytap-element topsytap-icon-link topsytap-compare-link<?php echo esc_attr( $instance_class . $icon_classes ); ?>"<?php echo self::new_tab_attrs( $settings ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed attribute string. ?><?php echo '' !== $icon_vars ? ' style="' . esc_attr( $icon_vars ) . '"' : ''; ?> aria-label="<?php echo esc_attr( $cmp_name ); ?>">
 					<?php if ( 'text' !== $cmp_mode ) : ?>
-					<span class="ahf-icon-link-icon" aria-hidden="true">
+					<span class="topsytap-icon-link-icon" aria-hidden="true">
 						<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
 					</span>
 					<?php endif; ?>
 					<?php if ( 'icon' !== $cmp_mode && '' !== $cmp_label ) : ?>
-						<span class="ahf-icon-link-label"><?php echo esc_html( $cmp_label ); ?></span>
+						<span class="topsytap-icon-link-label"><?php echo esc_html( $cmp_label ); ?></span>
 					<?php endif; ?>
 					<?php if ( ! empty( $settings['show_count'] ) ) : ?>
-						<span class="ahf-compare-count">0</span>
+						<span class="topsytap-compare-count">0</span>
 					<?php endif; ?>
 				</a>
 				<?php
 				break;
 
 			case 'account':
-				$acc_label = array_key_exists( 'label', $settings ) ? (string) $settings['label'] : __( 'My Account', 'aura-hf' );
+				$acc_label = array_key_exists( 'label', $settings ) ? (string) $settings['label'] : __( 'My Account', 'topsytap' );
 				// Separate logged in / logged out labels (0.0.45);
 				// blank keeps the main label, as before.
 				if ( is_user_logged_in() && ! empty( $settings['label_logged_in'] ) ) {
@@ -639,7 +639,7 @@ class AuraHF_Header_Renderer {
 					$acc_label = $settings['label_logged_out'];
 				}
 				$acc_mode  = in_array( $settings['display_mode'] ?? 'icon_text', [ 'icon', 'text', 'icon_text' ], true ) ? $settings['display_mode'] : 'icon_text';
-				$acc_name  = '' !== $acc_label ? $acc_label : __( 'My Account', 'aura-hf' );
+				$acc_name  = '' !== $acc_label ? $acc_label : __( 'My Account', 'topsytap' );
 				if ( class_exists( 'WooCommerce' ) && wc_get_page_id( 'myaccount' ) > 0 ) {
 					$acc_url = wc_get_page_permalink( 'myaccount' );
 				} elseif ( is_user_logged_in() ) {
@@ -649,14 +649,14 @@ class AuraHF_Header_Renderer {
 				}
 				?>
 				<?php list( $icon_classes, $icon_vars ) = self::icon_attrs( $settings, 'plain' ); ?>
-				<a href="<?php echo esc_url( $acc_url ); ?>" class="ahf-element ahf-icon-link ahf-account-link<?php echo esc_attr( $instance_class . $icon_classes ); ?>"<?php echo self::new_tab_attrs( $settings ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed attribute string. ?><?php echo '' !== $icon_vars ? ' style="' . esc_attr( $icon_vars ) . '"' : ''; ?> aria-label="<?php echo esc_attr( $acc_name ); ?>">
+				<a href="<?php echo esc_url( $acc_url ); ?>" class="topsytap-element topsytap-icon-link topsytap-account-link<?php echo esc_attr( $instance_class . $icon_classes ); ?>"<?php echo self::new_tab_attrs( $settings ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed attribute string. ?><?php echo '' !== $icon_vars ? ' style="' . esc_attr( $icon_vars ) . '"' : ''; ?> aria-label="<?php echo esc_attr( $acc_name ); ?>">
 					<?php if ( 'text' !== $acc_mode ) : ?>
-					<span class="ahf-icon-link-icon" aria-hidden="true">
+					<span class="topsytap-icon-link-icon" aria-hidden="true">
 						<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
 					</span>
 					<?php endif; ?>
 					<?php if ( 'icon' !== $acc_mode && '' !== $acc_label ) : ?>
-						<span class="ahf-icon-link-label"><?php echo esc_html( $acc_label ); ?></span>
+						<span class="topsytap-icon-link-label"><?php echo esc_html( $acc_label ); ?></span>
 					<?php endif; ?>
 				</a>
 				<?php
@@ -669,9 +669,9 @@ class AuraHF_Header_Renderer {
 				}
 				$text_url = ! empty( $settings['url'] ) ? $settings['url'] : '';
 				?>
-				<div class="ahf-element ahf-text-element<?php echo esc_attr( $instance_class ); ?>">
+				<div class="topsytap-element topsytap-text-element<?php echo esc_attr( $instance_class ); ?>">
 					<?php if ( '' !== $text_url ) : ?>
-						<a class="ahf-text-link" href="<?php echo esc_url( $text_url ); ?>"<?php echo self::new_tab_attrs( $settings ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed attribute string. ?>><?php echo wp_kses_post( $text_content ); ?></a>
+						<a class="topsytap-text-link" href="<?php echo esc_url( $text_url ); ?>"<?php echo self::new_tab_attrs( $settings ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed attribute string. ?>><?php echo wp_kses_post( $text_content ); ?></a>
 					<?php else : ?>
 						<?php echo wp_kses_post( $text_content ); ?>
 					<?php endif; ?>

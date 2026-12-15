@@ -1,12 +1,12 @@
-/* AuraHF Visual Header Builder Dashboard */
-.ahf-builder-wrap {
+/* TopsyTap Visual Header Builder Dashboard */
+.topsytap-builder-wrap {
 	max-width: 1420px;
 	margin: 20px 20px 40px 0;
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 	color: #0f172a;
 }
 
-.ahf-topbar-shell {
+.topsytap-topbar-shell {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -18,13 +18,13 @@
 	border-radius: 10px 10px 0 0;
 }
 
-.ahf-brand-badge {
+.topsytap-brand-badge {
 	display: flex;
 	align-items: center;
 	gap: 12px;
 }
 
-.ahf-brand-badge h1 {
+.topsytap-brand-badge h1 {
 	margin: 0;
 	font-size: 19px;
 	font-weight: 700;
@@ -32,7 +32,7 @@
 	line-height: 1.2;
 }
 
-.ahf-brand-pill {
+.topsytap-brand-pill {
 	background: #2563eb;
 	color: #ffffff;
 	font-size: 11px;
@@ -43,14 +43,14 @@
 	letter-spacing: 0.5px;
 }
 
-.ahf-toolbar-controls {
+.topsytap-toolbar-controls {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 10px;
 }
 
-.ahf-device-switcher {
+.topsytap-device-switcher {
 	display: inline-flex;
 	background: #1e293b;
 	padding: 4px;
@@ -58,7 +58,7 @@
 	border: 1px solid #334155;
 }
 
-.ahf-device-btn {
+.topsytap-device-btn {
 	background: transparent;
 	border: none;
 	color: #94a3b8;
@@ -70,12 +70,12 @@
 	transition: all 0.2s ease;
 }
 
-.ahf-device-btn.is-active {
+.topsytap-device-btn.is-active {
 	background: #2563eb;
 	color: #ffffff;
 }
 
-.ahf-action-btn {
+.topsytap-action-btn {
 	background: #1e293b;
 	color: #f8fafc;
 	border: 1px solid #334155;
@@ -90,12 +90,12 @@
 	gap: 6px;
 }
 
-.ahf-action-btn:hover {
+.topsytap-action-btn:hover {
 	background: #334155;
 	color: #ffffff;
 }
 
-.ahf-save-btn {
+.topsytap-save-btn {
 	background: #16a34a;
 	color: #ffffff;
 	border: none;
@@ -107,11 +107,11 @@
 	transition: background 0.2s ease;
 }
 
-.ahf-save-btn:hover {
+.topsytap-save-btn:hover {
 	background: #15803d;
 }
 
-.ahf-settings-strip {
+.topsytap-settings-strip {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -124,7 +124,7 @@
 	border-bottom: 1px solid #cbd5e1;
 }
 
-.ahf-strip-group {
+.topsytap-strip-group {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -132,7 +132,7 @@
 	font-size: 13px;
 }
 
-.ahf-canvas-body {
+.topsytap-canvas-body {
 	background: #f1f5f9;
 	padding: 16px;
 	border: 1px solid #cbd5e1;
@@ -143,7 +143,7 @@
 	gap: 14px;
 }
 
-.ahf-row-card {
+.topsytap-row-card {
 	background: #ffffff;
 	border: 1px solid #cbd5e1;
 	border-radius: 8px;
@@ -151,11 +151,11 @@
 	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
 }
 
-.ahf-row-card.is-disabled {
+.topsytap-row-card.is-disabled {
 	opacity: 0.65;
 }
 
-.ahf-row-header {
+.topsytap-row-header {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -166,7 +166,7 @@
 	border-bottom: 1px solid #e2e8f0;
 }
 
-.ahf-row-title {
+.topsytap-row-title {
 	display: flex;
 	align-items: center;
 	gap: 10px;
@@ -174,7 +174,7 @@
 	font-size: 14px;
 }
 
-.ahf-row-controls {
+.topsytap-row-controls {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -182,19 +182,19 @@
 	font-size: 12px;
 }
 
-.ahf-row-controls input[type="number"] {
+.topsytap-row-controls input[type="number"] {
 	width: 64px;
 	padding: 3px 6px;
 }
 
-.ahf-zones-grid {
+.topsytap-zones-grid {
 	display: grid;
 	grid-template-columns: 1fr 1.2fr 1fr;
 	gap: 12px;
 	padding: 12px;
 }
 
-.ahf-zone-box {
+.topsytap-zone-box {
 	background: #f8fafc;
 	border: 1.5px dashed #cbd5e1;
 	border-radius: 8px;
@@ -205,7 +205,7 @@
 	gap: 8px;
 }
 
-.ahf-zone-label {
+.topsytap-zone-label {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -216,7 +216,7 @@
 	letter-spacing: 0.5px;
 }
 
-.ahf-add-el-btn {
+.topsytap-add-el-btn {
 	background: #eff6ff;
 	color: #2563eb;
 	border: 1px solid #bfdbfe;
@@ -227,18 +227,18 @@
 	cursor: pointer;
 }
 
-.ahf-add-el-btn:hover {
+.topsytap-add-el-btn:hover {
 	background: #2563eb;
 	color: #ffffff;
 }
 
-.ahf-elements-list {
+.topsytap-elements-list {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 8px;
 }
 
-.ahf-el-chip {
+.topsytap-el-chip {
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
@@ -252,7 +252,7 @@
 	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
-.ahf-el-chip-actions button {
+.topsytap-el-chip-actions button {
 	background: transparent;
 	border: none;
 	cursor: pointer;
@@ -261,16 +261,16 @@
 	font-size: 12px;
 }
 
-.ahf-el-chip-actions button:hover {
+.topsytap-el-chip-actions button:hover {
 	color: #2563eb;
 }
 
-.ahf-el-chip-actions button.ahf-del-el:hover {
+.topsytap-el-chip-actions button.topsytap-del-el:hover {
 	color: #dc2626;
 }
 
 /* Modal Styles */
-.ahf-modal-backdrop {
+.topsytap-modal-backdrop {
 	position: fixed;
 	inset: 0;
 	background: rgba(15, 23, 42, 0.6);
@@ -281,7 +281,7 @@
 	padding: 20px;
 }
 
-.ahf-modal-card {
+.topsytap-modal-card {
 	background: #ffffff;
 	width: 100%;
 	max-width: 560px;
@@ -290,7 +290,7 @@
 	overflow: hidden;
 }
 
-.ahf-modal-head {
+.topsytap-modal-head {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -299,25 +299,25 @@
 	color: #ffffff;
 }
 
-.ahf-modal-head h3 {
+.topsytap-modal-head h3 {
 	margin: 0;
 	color: #ffffff;
 	font-size: 16px;
 }
 
-.ahf-modal-body {
+.topsytap-modal-body {
 	padding: 20px;
 	max-height: 70vh;
 	overflow-y: auto;
 }
 
-.ahf-catalog-grid {
+.topsytap-catalog-grid {
 	display: grid;
 	grid-template-columns: repeat(3, 1fr);
 	gap: 10px;
 }
 
-.ahf-catalog-item {
+.topsytap-catalog-item {
 	background: #f8fafc;
 	border: 1px solid #cbd5e1;
 	border-radius: 8px;
@@ -329,34 +329,34 @@
 	transition: all 0.15s ease;
 }
 
-.ahf-catalog-item:hover {
+.topsytap-catalog-item:hover {
 	background: #eff6ff;
 	border-color: #2563eb;
 	color: #2563eb;
 }
 
-.ahf-form-row {
+.topsytap-form-row {
 	margin-bottom: 14px;
 }
 
-.ahf-form-row label {
+.topsytap-form-row label {
 	display: block;
 	font-weight: 600;
 	font-size: 13px;
 	margin-bottom: 5px;
 }
 
-.ahf-form-row input[type="text"],
-.ahf-form-row input[type="url"],
-.ahf-form-row input[type="number"],
-.ahf-form-row select {
+.topsytap-form-row input[type="text"],
+.topsytap-form-row input[type="url"],
+.topsytap-form-row input[type="number"],
+.topsytap-form-row select {
 	width: 100%;
 	padding: 7px 10px;
 	border: 1px solid #cbd5e1;
 	border-radius: 6px;
 }
 
-.ahf-toast {
+.topsytap-toast {
 	position: fixed;
 	bottom: 24px;
 	right: 24px;
@@ -371,7 +371,7 @@
 }
 
 /* Save loading veil + big centered confirmation (0.0.25). */
-.ahf-save-overlay {
+.topsytap-save-overlay {
 	position: fixed;
 	inset: 0;
 	z-index: 100002;
@@ -385,12 +385,12 @@
 	transition: opacity 0.2s ease, visibility 0.2s ease;
 }
 
-.ahf-save-overlay.is-visible {
+.topsytap-save-overlay.is-visible {
 	opacity: 1;
 	visibility: visible;
 }
 
-.ahf-save-card {
+.topsytap-save-card {
 	background: #ffffff;
 	border-radius: 18px;
 	padding: 38px 54px;
@@ -400,25 +400,25 @@
 	transition: transform 0.2s ease;
 }
 
-.ahf-save-overlay.is-visible .ahf-save-card {
+.topsytap-save-overlay.is-visible .topsytap-save-card {
 	transform: scale(1);
 }
 
-.ahf-save-spinner {
+.topsytap-save-spinner {
 	width: 54px;
 	height: 54px;
 	margin: 0 auto 18px;
 	border-radius: 50%;
 	border: 5px solid #e2e8f0;
 	border-top-color: #2563eb;
-	animation: ahf-save-spin 0.8s linear infinite;
+	animation: topsytap-save-spin 0.8s linear infinite;
 }
 
-@keyframes ahf-save-spin {
+@keyframes topsytap-save-spin {
 	to { transform: rotate(360deg); }
 }
 
-.ahf-save-check {
+.topsytap-save-check {
 	width: 72px;
 	height: 72px;
 	margin: 0 auto 18px;
@@ -430,11 +430,11 @@
 	justify-content: center;
 }
 
-.ahf-save-check.is-error {
+.topsytap-save-check.is-error {
 	background: #dc2626;
 }
 
-.ahf-save-title {
+.topsytap-save-title {
 	font-size: 24px;
 	font-weight: 800;
 	color: #0f172a;
@@ -442,13 +442,13 @@
 }
 
 /* Color picker field + popover (0.0.26). */
-.ahf-color-field {
+.topsytap-color-field {
 	display: flex;
 	align-items: center;
 	gap: 10px;
 }
 
-.ahf-color-swatch {
+.topsytap-color-swatch {
 	width: 44px;
 	height: 32px;
 	border-radius: 8px;
@@ -458,18 +458,18 @@
 	box-shadow: inset 0 0 0 2px #ffffff;
 }
 
-.ahf-color-swatch.is-empty {
+.topsytap-color-swatch.is-empty {
 	background: repeating-conic-gradient(#e2e8f0 0% 25%, #ffffff 0% 50%) 0 0 / 12px 12px;
 }
 
-.ahf-color-value {
+.topsytap-color-value {
 	font-size: 13px;
 	font-weight: 600;
 	color: #334155;
 	font-family: ui-monospace, monospace;
 }
 
-.ahf-color-popover {
+.topsytap-color-popover {
 	position: fixed;
 	z-index: 100003;
 	width: 248px;
@@ -484,13 +484,13 @@
 	transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s ease;
 }
 
-.ahf-color-popover.is-open {
+.topsytap-color-popover.is-open {
 	opacity: 1;
 	visibility: visible;
 	transform: translateY(0);
 }
 
-.ahf-cp-sv {
+.topsytap-cp-sv {
 	position: relative;
 	height: 140px;
 	border-radius: 10px;
@@ -498,7 +498,7 @@
 	touch-action: none;
 }
 
-.ahf-cp-sv-handle {
+.topsytap-cp-sv-handle {
 	position: absolute;
 	width: 16px;
 	height: 16px;
@@ -509,7 +509,7 @@
 	pointer-events: none;
 }
 
-.ahf-cp-hue {
+.topsytap-cp-hue {
 	position: relative;
 	height: 14px;
 	margin-top: 10px;
@@ -519,7 +519,7 @@
 	touch-action: none;
 }
 
-.ahf-cp-hue-handle {
+.topsytap-cp-hue-handle {
 	position: absolute;
 	top: 50%;
 	width: 18px;
@@ -532,14 +532,14 @@
 	pointer-events: none;
 }
 
-.ahf-cp-presets {
+.topsytap-cp-presets {
 	display: grid;
 	grid-template-columns: repeat(8, 1fr);
 	gap: 6px;
 	margin-top: 12px;
 }
 
-.ahf-cp-preset {
+.topsytap-cp-preset {
 	height: 22px;
 	border-radius: 6px;
 	border: 1px solid rgba(15, 23, 42, 0.12);
@@ -547,17 +547,17 @@
 	padding: 0;
 }
 
-.ahf-cp-preset:hover {
+.topsytap-cp-preset:hover {
 	transform: scale(1.12);
 }
 
-.ahf-cp-inputs {
+.topsytap-cp-inputs {
 	display: flex;
 	gap: 6px;
 	margin-top: 12px;
 }
 
-.ahf-cp-inputs label {
+.topsytap-cp-inputs label {
 	display: flex;
 	flex-direction: column;
 	gap: 3px;
@@ -567,7 +567,7 @@
 	letter-spacing: 0.04em;
 }
 
-.ahf-cp-inputs input {
+.topsytap-cp-inputs input {
 	width: 100%;
 	box-sizing: border-box;
 	padding: 6px 7px;
@@ -577,16 +577,16 @@
 	font-family: ui-monospace, monospace;
 }
 
-.ahf-cp-hex-wrap {
+.topsytap-cp-hex-wrap {
 	flex: 2;
 }
 
-.ahf-cp-inputs .ahf-cp-hex {
+.topsytap-cp-inputs .topsytap-cp-hex {
 	font-size: 12px;
 	padding: 6px 5px;
 }
 
-.ahf-cp-auto {
+.topsytap-cp-auto {
 	width: 100%;
 	margin-top: 10px;
 	padding: 8px;
@@ -599,27 +599,27 @@
 	cursor: pointer;
 }
 
-.ahf-cp-auto:hover {
+.topsytap-cp-auto:hover {
 	background: #eef2f7;
 }
 
 /* ===== v2.0: device toggle, narrow mobile canvas, zone plus popup ===== */
 
-.ahf-topbar-shell {
+.topsytap-topbar-shell {
 	background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
 }
 
-.ahf-device-btn {
+.topsytap-device-btn {
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
 }
 
-.ahf-device-btn svg {
+.topsytap-device-btn svg {
 	flex: 0 0 auto;
 }
 
-.ahf-device-note {
+.topsytap-device-note {
 	background: #eff6ff;
 	border-left: 1px solid #cbd5e1;
 	border-right: 1px solid #cbd5e1;
@@ -629,7 +629,7 @@
 	padding: 10px 24px;
 }
 
-.ahf-canvas-body.ahf-canvas-narrow {
+.topsytap-canvas-body.topsytap-canvas-narrow {
 	max-width: 420px;
 	margin-left: auto;
 	margin-right: auto;
@@ -641,24 +641,24 @@
 /* Mobile preview: the canvas narrows to phone width, the left and
    right zones stay side by side in one line, and the center zone is
    hidden, exactly like the real site at 1024px and below. */
-.ahf-canvas-narrow .ahf-zones-grid {
+.topsytap-canvas-narrow .topsytap-zones-grid {
 	grid-template-columns: 1fr 1fr;
 }
 
-.ahf-canvas-narrow .ahf-zone-center-box {
+.topsytap-canvas-narrow .topsytap-zone-center-box {
 	display: none;
 }
 
-.ahf-row-card {
+.topsytap-row-card {
 	box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
 }
 
-.ahf-zone-box {
+.topsytap-zone-box {
 	position: relative;
 	background: #ffffff;
 }
 
-.ahf-add-el-btn.ahf-zone-plus {
+.topsytap-add-el-btn.topsytap-zone-plus {
 	position: absolute;
 	top: -11px;
 	right: -11px;
@@ -679,29 +679,29 @@
 	z-index: 3;
 }
 
-.ahf-add-el-btn.ahf-zone-plus:hover {
+.topsytap-add-el-btn.topsytap-zone-plus:hover {
 	background: #1d4ed8;
 	color: #ffffff;
 	transform: scale(1.08);
 }
 
-.ahf-modal-card.ahf-modal-wide {
+.topsytap-modal-card.topsytap-modal-wide {
 	max-width: 720px;
 }
 
-.ahf-catalog-item {
+.topsytap-catalog-item {
 	text-align: left;
 	padding: 12px 14px;
 }
 
-.ahf-catalog-name {
+.topsytap-catalog-name {
 	display: block;
 	font-weight: 700;
 	font-size: 13px;
 	color: #0f172a;
 }
 
-.ahf-catalog-desc {
+.topsytap-catalog-desc {
 	display: block;
 	margin-top: 3px;
 	font-size: 11.5px;
@@ -710,11 +710,11 @@
 	color: #64748b;
 }
 
-.ahf-catalog-item:hover .ahf-catalog-name {
+.topsytap-catalog-item:hover .topsytap-catalog-name {
 	color: #2563eb;
 }
 
-.ahf-form-section {
+.topsytap-form-section {
 	margin: 18px 0 10px;
 	padding-top: 14px;
 	border-top: 1px solid #e2e8f0;
@@ -725,14 +725,14 @@
 	color: #64748b;
 }
 
-.ahf-form-hint {
+.topsytap-form-hint {
 	font-size: 12.5px;
 	color: #64748b;
 	line-height: 1.5;
 	margin: 4px 0 14px;
 }
 
-.ahf-form-row textarea {
+.topsytap-form-row textarea {
 	width: 100%;
 	padding: 7px 10px;
 	border: 1px solid #cbd5e1;
@@ -740,12 +740,12 @@
 	font-family: inherit;
 }
 
-.ahf-form-row input[type="range"] {
+.topsytap-form-row input[type="range"] {
 	width: 100%;
 	accent-color: #2563eb;
 }
 
-.ahf-form-row input[type="checkbox"] {
+.topsytap-form-row input[type="checkbox"] {
 	margin-right: 6px;
 }
 
@@ -754,19 +754,19 @@
    the three zones side by side on the same line. Row settings (height
    and colors) live in a small panel opened by the gear, so the whole
    header fits in the space one row used to take. */
-.ahf-canvas-body {
+.topsytap-canvas-body {
 	padding: 12px;
 	gap: 10px;
 }
 
-.ahf-row-strip {
+.topsytap-row-strip {
 	display: flex;
 	align-items: stretch;
 	gap: 12px;
 	padding: 10px 12px;
 }
 
-.ahf-row-id {
+.topsytap-row-id {
 	display: flex;
 	align-items: center;
 	gap: 8px;
@@ -775,7 +775,7 @@
 	font-size: 13.5px;
 }
 
-.ahf-row-gear {
+.topsytap-row-gear {
 	background: #f1f5f9;
 	border: 1px solid #cbd5e1;
 	border-radius: 6px;
@@ -788,24 +788,24 @@
 	line-height: 1;
 }
 
-.ahf-row-gear:hover {
+.topsytap-row-gear:hover {
 	color: #2563eb;
 	border-color: #2563eb;
 }
 
-.ahf-row-strip .ahf-zones-grid {
+.topsytap-row-strip .topsytap-zones-grid {
 	flex: 1;
 	padding: 2px 0 0;
 	gap: 10px;
 }
 
-.ahf-zone-box {
+.topsytap-zone-box {
 	min-height: 44px;
 	padding: 8px 10px;
 	gap: 6px;
 }
 
-.ahf-zone-label {
+.topsytap-zone-label {
 	position: absolute;
 	top: -7px;
 	left: 8px;
@@ -814,13 +814,13 @@
 	font-size: 9.5px;
 }
 
-.ahf-el-chip {
+.topsytap-el-chip {
 	padding: 4px 8px;
 	font-size: 11.5px;
 	gap: 6px;
 }
 
-.ahf-row-settings-panel {
+.topsytap-row-settings-panel {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -831,20 +831,20 @@
 	font-size: 12px;
 }
 
-.ahf-row-settings-panel[hidden] {
+.topsytap-row-settings-panel[hidden] {
 	display: none;
 }
 
-.ahf-row-settings-panel input[type="number"] {
+.topsytap-row-settings-panel input[type="number"] {
 	width: 64px;
 	padding: 3px 6px;
 }
 
-.ahf-canvas-narrow .ahf-row-id {
+.topsytap-canvas-narrow .topsytap-row-id {
 	min-width: 96px;
 }
 
-.ahf-canvas-narrow .ahf-row-strip {
+.topsytap-canvas-narrow .topsytap-row-strip {
 	gap: 8px;
 	padding: 8px;
 }
@@ -854,7 +854,7 @@
    exactly like they appear on the real site, never stacked. Clicking
    a box opens its settings popup; the remove cross sits raised on
    the box corner. */
-.ahf-elements-list {
+.topsytap-elements-list {
 	flex-wrap: nowrap;
 	align-items: center;
 	gap: 14px;
@@ -864,7 +864,7 @@
 	scrollbar-width: thin;
 }
 
-.ahf-el-chip {
+.topsytap-el-chip {
 	position: relative;
 	flex: 0 0 auto;
 	white-space: nowrap;
@@ -873,11 +873,11 @@
 	cursor: pointer;
 }
 
-.ahf-el-chip:hover {
+.topsytap-el-chip:hover {
 	border-color: #2563eb;
 }
 
-.ahf-el-chip .ahf-chip-cross {
+.topsytap-el-chip .topsytap-chip-cross {
 	position: absolute;
 	top: -7px;
 	right: -7px;
@@ -899,16 +899,16 @@
 	cursor: pointer;
 }
 
-.ahf-el-chip .ahf-chip-cross:hover {
+.topsytap-el-chip .topsytap-chip-cross:hover {
 	background: #b91c1c;
 	color: #ffffff;
 }
 
-.ahf-row-strip {
+.topsytap-row-strip {
 	padding: 8px 10px;
 }
 
-.ahf-zone-box {
+.topsytap-zone-box {
 	min-height: 40px;
 	padding: 7px 9px;
 }
@@ -918,7 +918,7 @@
    no pills, no move arrows. Drag a tile beside another one to
    reorder, even across zones. The settings gear sits inside the
    tile; clicking the tile opens the settings popup. */
-.ahf-el-chip {
+.topsytap-el-chip {
 	width: 74px;
 	height: 58px;
 	border-radius: 6px;
@@ -934,23 +934,23 @@
 	user-select: none;
 }
 
-.ahf-el-chip:active {
+.topsytap-el-chip:active {
 	cursor: grabbing;
 }
 
-.ahf-el-chip.is-dragging {
+.topsytap-el-chip.is-dragging {
 	opacity: 0.4;
 }
 
-.ahf-el-chip.drop-before {
+.topsytap-el-chip.drop-before {
 	box-shadow: -3px 0 0 0 #2563eb;
 }
 
-.ahf-el-chip.drop-after {
+.topsytap-el-chip.drop-after {
 	box-shadow: 3px 0 0 0 #2563eb;
 }
 
-.ahf-el-chip-grip {
+.topsytap-el-chip-grip {
 	font-size: 10px;
 	line-height: 1;
 	color: #cbd5e1;
@@ -959,7 +959,7 @@
 	height: 10px;
 }
 
-.ahf-el-chip-name {
+.topsytap-el-chip-name {
 	font-size: 11px;
 	font-weight: 600;
 	line-height: 1.2;
@@ -967,7 +967,7 @@
 	overflow: hidden;
 }
 
-.ahf-el-chip .ahf-chip-gear {
+.topsytap-el-chip .topsytap-chip-gear {
 	position: absolute;
 	bottom: 2px;
 	right: 3px;
@@ -980,11 +980,11 @@
 	cursor: pointer;
 }
 
-.ahf-el-chip .ahf-chip-gear:hover {
+.topsytap-el-chip .topsytap-chip-gear:hover {
 	color: #2563eb;
 }
 
-.ahf-zone-box {
+.topsytap-zone-box {
 	min-height: 78px;
 }
 
@@ -994,11 +994,11 @@
    title line stays clean. The zones grid keeps a little right
    padding so the right zone's add button never collides with the
    corner gear. */
-.ahf-row-card {
+.topsytap-row-card {
 	position: relative;
 }
 
-.ahf-row-toggle {
+.topsytap-row-toggle {
 	position: absolute;
 	top: 8px;
 	left: 10px;
@@ -1008,7 +1008,7 @@
 	z-index: 3;
 }
 
-.ahf-row-gear {
+.topsytap-row-gear {
 	position: absolute;
 	top: 5px;
 	right: 9px;
@@ -1019,11 +1019,11 @@
 	z-index: 3;
 }
 
-.ahf-row-strip .ahf-zones-grid {
+.topsytap-row-strip .topsytap-zones-grid {
 	padding-right: 30px;
 }
 
-.ahf-row-id {
+.topsytap-row-id {
 	min-width: 104px;
 }
 
@@ -1033,38 +1033,38 @@
    gear at the right), full width light gray zones, and black
    icon chips for the elements. Empty zones show a centered plus.
    Save sits in a bottom action bar. */
-.ahf-topbar-shell {
+.topsytap-topbar-shell {
 	background: #ffffff;
 	color: #111827;
 	border: 1px solid #e5e7eb;
 	border-radius: 10px;
 }
 
-.ahf-brand-badge h1 {
+.topsytap-brand-badge h1 {
 	color: #111827;
 }
 
-.ahf-device-switcher {
+.topsytap-device-switcher {
 	background: #f4f4f5;
 	border: 1px solid #e5e7eb;
 }
 
-.ahf-device-btn {
+.topsytap-device-btn {
 	color: #52525b;
 }
 
-.ahf-device-btn.is-active {
+.topsytap-device-btn.is-active {
 	background: #2563eb;
 	color: #ffffff;
 }
 
-.ahf-action-btn {
+.topsytap-action-btn {
 	background: #ffffff;
 	color: #111827;
 	border: 1px solid #d4d4d8;
 }
 
-.ahf-settings-strip {
+.topsytap-settings-strip {
 	background: #ffffff;
 	color: #111827;
 	border: 1px solid #e5e7eb;
@@ -1072,34 +1072,34 @@
 	margin-top: 12px;
 }
 
-.ahf-canvas-body {
+.topsytap-canvas-body {
 	background: transparent;
 	padding: 14px 0 0;
 	gap: 14px;
 }
 
-.ahf-row-card {
+.topsytap-row-card {
 	border: 1px solid #e5e7eb;
 	border-radius: 10px;
 	padding: 12px 14px 14px;
 	overflow: visible;
 }
 
-.ahf-row-label-line {
+.topsytap-row-label-line {
 	display: flex;
 	align-items: center;
 	gap: 8px;
 	margin-bottom: 10px;
 }
 
-.ahf-row-toggle {
+.topsytap-row-toggle {
 	position: static;
 	width: 15px;
 	height: 15px;
 	margin: 0;
 }
 
-.ahf-row-dot {
+.topsytap-row-dot {
 	width: 9px;
 	height: 9px;
 	border-radius: 50%;
@@ -1107,29 +1107,29 @@
 	flex: 0 0 auto;
 }
 
-.ahf-row-card.is-disabled .ahf-row-dot {
+.topsytap-row-card.is-disabled .topsytap-row-dot {
 	background: #d4d4d8;
 }
 
-.ahf-row-name {
+.topsytap-row-name {
 	font-size: 13.5px;
 	font-weight: 600;
 	color: #111827;
 }
 
-.ahf-row-gear {
+.topsytap-row-gear {
 	position: static;
 	margin-left: auto;
 	width: 26px;
 	height: 26px;
 }
 
-.ahf-zones-grid {
+.topsytap-zones-grid {
 	padding: 0;
 	gap: 12px;
 }
 
-.ahf-zone-box {
+.topsytap-zone-box {
 	background: #f4f4f5;
 	border: none;
 	border-radius: 8px;
@@ -1138,20 +1138,20 @@
 	overflow: visible;
 }
 
-.ahf-zone-label {
+.topsytap-zone-label {
 	display: none;
 }
 
-.ahf-zone-plus {
+.topsytap-zone-plus {
 	opacity: 0;
 	transition: opacity 0.15s ease;
 }
 
-.ahf-zone-box:hover .ahf-zone-plus {
+.topsytap-zone-box:hover .topsytap-zone-plus {
 	opacity: 1;
 }
 
-.ahf-elements-list {
+.topsytap-elements-list {
 	flex-wrap: wrap;
 	overflow: visible;
 	gap: 8px;
@@ -1159,13 +1159,13 @@
 	align-items: flex-start;
 }
 
-.ahf-elements-list:has(.ahf-zone-empty-add) {
+.topsytap-elements-list:has(.topsytap-zone-empty-add) {
 	justify-content: center;
 	align-items: center;
 	min-height: 42px;
 }
 
-.ahf-zone-empty-add {
+.topsytap-zone-empty-add {
 	background: none;
 	border: none;
 	font-size: 24px;
@@ -1175,11 +1175,11 @@
 	padding: 4px 10px;
 }
 
-.ahf-zone-empty-add:hover {
+.topsytap-zone-empty-add:hover {
 	color: #2563eb;
 }
 
-.ahf-el-chip {
+.topsytap-el-chip {
 	width: auto;
 	height: auto;
 	flex-direction: row;
@@ -1195,18 +1195,18 @@
 	text-align: left;
 }
 
-.ahf-el-chip:hover {
+.topsytap-el-chip:hover {
 	border-color: #000000;
 	background: #1f1f1f;
 }
 
-.ahf-el-chip-icon {
+.topsytap-el-chip-icon {
 	font-size: 13px;
 	line-height: 1;
 	color: #ffffff;
 }
 
-.ahf-el-chip-name {
+.topsytap-el-chip-name {
 	color: #ffffff;
 	font-size: 12.5px;
 	font-weight: 500;
@@ -1214,11 +1214,11 @@
 	overflow: visible;
 }
 
-.ahf-el-chip-grip {
+.topsytap-el-chip-grip {
 	display: none;
 }
 
-.ahf-el-chip .ahf-chip-gear {
+.topsytap-el-chip .topsytap-chip-gear {
 	position: static;
 	opacity: 0;
 	color: #d4d4d8;
@@ -1226,39 +1226,39 @@
 	transition: opacity 0.15s ease;
 }
 
-.ahf-el-chip:hover .ahf-chip-gear {
+.topsytap-el-chip:hover .topsytap-chip-gear {
 	opacity: 1;
 }
 
-.ahf-el-chip .ahf-chip-gear:hover {
+.topsytap-el-chip .topsytap-chip-gear:hover {
 	color: #ffffff;
 }
 
-.ahf-el-chip .ahf-chip-cross {
+.topsytap-el-chip .topsytap-chip-cross {
 	opacity: 0;
 	transition: opacity 0.15s ease;
 }
 
-.ahf-el-chip:hover .ahf-chip-cross {
+.topsytap-el-chip:hover .topsytap-chip-cross {
 	opacity: 1;
 }
 
-.ahf-el-chip.drop-before {
+.topsytap-el-chip.drop-before {
 	box-shadow: -3px 0 0 0 #2563eb;
 }
 
-.ahf-el-chip.drop-after {
+.topsytap-el-chip.drop-after {
 	box-shadow: 3px 0 0 0 #2563eb;
 }
 
-.ahf-bottom-bar {
+.topsytap-bottom-bar {
 	display: flex;
 	align-items: center;
 	gap: 10px;
 	margin-top: 16px;
 }
 
-.ahf-bottom-bar .ahf-save-btn {
+.topsytap-bottom-bar .topsytap-save-btn {
 	background: #2563eb;
 	color: #ffffff;
 	border: none;
@@ -1269,11 +1269,11 @@
 	cursor: pointer;
 }
 
-.ahf-bottom-bar .ahf-save-btn:hover {
+.topsytap-bottom-bar .topsytap-save-btn:hover {
 	background: #1d4ed8;
 }
 
-.ahf-bottom-css-btn {
+.topsytap-bottom-css-btn {
 	border-radius: 6px;
 	padding: 9px 14px;
 	font-size: 13px;
@@ -1281,7 +1281,7 @@
 	text-decoration: none;
 }
 
-.ahf-canvas-narrow .ahf-zones-grid {
+.topsytap-canvas-narrow .topsytap-zones-grid {
 	padding-right: 0;
 }
 
@@ -1290,24 +1290,24 @@
    segmented option buttons, toggle switches and sliders. Used by
    the row settings, header settings, element settings and the
    add element catalog. */
-.ahf-modal-card {
+.topsytap-modal-card {
 	border-radius: 10px;
 	overflow: hidden;
 }
 
-.ahf-modal-head {
+.topsytap-modal-head {
 	background: #ffffff;
 	color: #111827;
 	border-bottom: 1px solid #e5e7eb;
 	padding: 16px 20px;
 }
 
-.ahf-modal-head h3 {
+.topsytap-modal-head h3 {
 	color: #111827;
 	font-size: 16px;
 }
 
-.ahf-modal-close {
+.topsytap-modal-close {
 	background: none;
 	border: none;
 	color: #111827;
@@ -1317,12 +1317,12 @@
 	padding: 2px 6px;
 }
 
-.ahf-modal-settings {
+.topsytap-modal-settings {
 	width: 560px;
 	max-width: 94vw;
 }
 
-.ahf-modal-tabs {
+.topsytap-modal-tabs {
 	display: flex;
 	gap: 4px;
 	padding: 10px 20px 0;
@@ -1330,7 +1330,7 @@
 	border-bottom: 1px solid #e5e7eb;
 }
 
-.ahf-tab-btn {
+.topsytap-tab-btn {
 	background: none;
 	border: none;
 	border-bottom: 2px solid transparent;
@@ -1341,26 +1341,26 @@
 	cursor: pointer;
 }
 
-.ahf-tab-btn.is-active {
+.topsytap-tab-btn.is-active {
 	color: #2563eb;
 	border-bottom-color: #2563eb;
 }
 
-.ahf-modal-body {
+.topsytap-modal-body {
 	padding: 18px 20px;
 	max-height: 62vh;
 	overflow-y: auto;
 	background: #ffffff;
 }
 
-.ahf-modal-foot {
+.topsytap-modal-foot {
 	padding: 14px 20px;
 	background: #ffffff;
 	border-top: 1px solid #e5e7eb;
 }
 
-.ahf-modal-foot .ahf-save-btn,
-.ahf-modal-body .ahf-save-btn {
+.topsytap-modal-foot .topsytap-save-btn,
+.topsytap-modal-body .topsytap-save-btn {
 	background: #2563eb;
 	color: #ffffff;
 	border: none;
@@ -1371,33 +1371,33 @@
 	cursor: pointer;
 }
 
-.ahf-section-title {
+.topsytap-section-title {
 	font-size: 14px;
 	font-weight: 700;
 	color: #111827;
 	margin: 16px 0 8px;
 }
 
-.ahf-section-title:first-child {
+.topsytap-section-title:first-child {
 	margin-top: 0;
 }
 
-.ahf-section-card {
+.topsytap-section-card {
 	background: #f7f7f8;
 	border-radius: 8px;
 	padding: 14px 16px;
 	margin-bottom: 6px;
 }
 
-.ahf-setting-block {
+.topsytap-setting-block {
 	margin-bottom: 16px;
 }
 
-.ahf-setting-block:last-child {
+.topsytap-setting-block:last-child {
 	margin-bottom: 4px;
 }
 
-.ahf-setting-label {
+.topsytap-setting-label {
 	display: block;
 	font-size: 13px;
 	font-weight: 600;
@@ -1405,7 +1405,7 @@
 	margin-bottom: 8px;
 }
 
-.ahf-setting-desc {
+.topsytap-setting-desc {
 	display: block;
 	font-size: 12px;
 	font-style: italic;
@@ -1413,7 +1413,7 @@
 	margin-top: 6px;
 }
 
-.ahf-setting-row {
+.topsytap-setting-row {
 	display: flex;
 	align-items: flex-start;
 	justify-content: space-between;
@@ -1422,20 +1422,20 @@
 	border-bottom: 1px solid #e9e9ec;
 }
 
-.ahf-setting-row:last-child {
+.topsytap-setting-row:last-child {
 	border-bottom: none;
 }
 
-.ahf-setting-row .ahf-setting-label {
+.topsytap-setting-row .topsytap-setting-label {
 	margin-bottom: 2px;
 }
 
-.ahf-setting-row .ahf-setting-desc {
+.topsytap-setting-row .topsytap-setting-desc {
 	margin-top: 2px;
 }
 
 /* Toggle switch */
-.ahf-switch {
+.topsytap-switch {
 	position: relative;
 	display: inline-block;
 	width: 46px;
@@ -1444,13 +1444,13 @@
 	cursor: pointer;
 }
 
-.ahf-switch input {
+.topsytap-switch input {
 	opacity: 0;
 	width: 0;
 	height: 0;
 }
 
-.ahf-switch-track {
+.topsytap-switch-track {
 	position: absolute;
 	inset: 0;
 	background: #d4d4d8;
@@ -1458,7 +1458,7 @@
 	transition: background 0.18s ease;
 }
 
-.ahf-switch-track::before {
+.topsytap-switch-track::before {
 	content: '';
 	position: absolute;
 	width: 18px;
@@ -1471,16 +1471,16 @@
 	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
 }
 
-.ahf-switch input:checked + .ahf-switch-track {
+.topsytap-switch input:checked + .topsytap-switch-track {
 	background: #2563eb;
 }
 
-.ahf-switch input:checked + .ahf-switch-track::before {
+.topsytap-switch input:checked + .topsytap-switch-track::before {
 	transform: translateX(22px);
 }
 
 /* Segmented option buttons */
-.ahf-seg {
+.topsytap-seg {
 	display: inline-flex;
 	flex-wrap: wrap;
 	background: #ffffff;
@@ -1489,7 +1489,7 @@
 	overflow: hidden;
 }
 
-.ahf-seg-btn {
+.topsytap-seg-btn {
 	background: #ffffff;
 	border: none;
 	border-right: 1px solid #e5e7eb;
@@ -1500,28 +1500,28 @@
 	cursor: pointer;
 }
 
-.ahf-seg-btn:last-child {
+.topsytap-seg-btn:last-child {
 	border-right: none;
 }
 
-.ahf-seg-btn.is-active {
+.topsytap-seg-btn.is-active {
 	background: #2563eb;
 	color: #ffffff;
 }
 
 /* Slider rows */
-.ahf-range-row {
+.topsytap-range-row {
 	display: flex;
 	align-items: center;
 	gap: 14px;
 }
 
-.ahf-range-row input[type="range"] {
+.topsytap-range-row input[type="range"] {
 	flex: 1;
 	accent-color: #2563eb;
 }
 
-.ahf-range-val {
+.topsytap-range-val {
 	display: inline-flex;
 	align-items: center;
 	gap: 5px;
@@ -1530,17 +1530,17 @@
 	white-space: nowrap;
 }
 
-.ahf-range-val input[type="number"] {
+.topsytap-range-val input[type="number"] {
 	width: 62px;
 	padding: 5px 7px;
 }
 
 /* Catalog with search and icon cards */
-.ahf-catalog-search {
+.topsytap-catalog-search {
 	margin-bottom: 14px;
 }
 
-.ahf-catalog-search input {
+.topsytap-catalog-search input {
 	width: 100%;
 	padding: 10px 12px;
 	font-size: 13.5px;
@@ -1548,13 +1548,13 @@
 	border-radius: 7px;
 }
 
-.ahf-catalog-grid {
+.topsytap-catalog-grid {
 	display: grid;
 	grid-template-columns: repeat(3, 1fr);
 	gap: 10px;
 }
 
-.ahf-catalog-item {
+.topsytap-catalog-item {
 	display: flex;
 	align-items: flex-start;
 	gap: 10px;
@@ -1566,46 +1566,46 @@
 	cursor: pointer;
 }
 
-.ahf-catalog-item:hover {
+.topsytap-catalog-item:hover {
 	border-color: #2563eb;
 	box-shadow: 0 2px 10px rgba(37, 99, 235, 0.12);
 }
 
-.ahf-catalog-icon {
+.topsytap-catalog-icon {
 	font-size: 19px;
 	line-height: 1.2;
 	color: #2563eb;
 	flex: 0 0 auto;
 }
 
-.ahf-catalog-text {
+.topsytap-catalog-text {
 	display: flex;
 	flex-direction: column;
 	gap: 2px;
 }
 
-.ahf-catalog-name {
+.topsytap-catalog-name {
 	font-size: 13.5px;
 	font-weight: 600;
 	color: #111827;
 }
 
-.ahf-catalog-desc {
+.topsytap-catalog-desc {
 	font-size: 12px;
 	color: #71717a;
 }
 
-.ahf-strip-hint {
+.topsytap-strip-hint {
 	font-size: 12.5px;
 	color: #52525b;
 }
 
 /* ===== 0.0.09: headers manager and builder header strip ===== */
-.ahf-headers-wrap {
+.topsytap-headers-wrap {
 	margin-top: 16px;
 }
 
-.ahf-headers-card {
+.topsytap-headers-card {
 	background: #ffffff;
 	border: 1px solid #e5e7eb;
 	border-radius: 10px;
@@ -1613,7 +1613,7 @@
 	max-width: 1100px;
 }
 
-.ahf-headers-top {
+.topsytap-headers-top {
 	display: flex;
 	align-items: center;
 	gap: 12px;
@@ -1621,33 +1621,33 @@
 	margin-bottom: 14px;
 }
 
-.ahf-headers-top h1 {
+.topsytap-headers-top h1 {
 	font-size: 19px;
 	margin: 0;
 	color: #111827;
 }
 
-.ahf-headers-top input[type="search"] {
+.topsytap-headers-top input[type="search"] {
 	min-width: 210px;
 	padding: 7px 10px;
 }
 
-.ahf-headers-spacer {
+.topsytap-headers-spacer {
 	flex: 1;
 }
 
-.ahf-import-form {
+.topsytap-import-form {
 	margin: 0;
 }
 
-.ahf-add-header-btn {
+.topsytap-add-header-btn {
 	color: #2563eb;
 	border-color: #2563eb;
 	font-weight: 600;
 	cursor: pointer;
 }
 
-.ahf-headers-note {
+.topsytap-headers-note {
 	background: #ecfdf5;
 	border: 1px solid #a7f3d0;
 	color: #065f46;
@@ -1655,13 +1655,13 @@
 	padding: 8px 12px;
 }
 
-.ahf-headers-note-error {
+.topsytap-headers-note-error {
 	background: #fef2f2;
 	border-color: #fecaca;
 	color: #991b1b;
 }
 
-.ahf-header-row-item {
+.topsytap-header-row-item {
 	border: 1px solid #e5e7eb;
 	border-radius: 8px;
 	padding: 12px 14px;
@@ -1669,7 +1669,7 @@
 	background: #ffffff;
 }
 
-.ahf-header-row-main {
+.topsytap-header-row-main {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -1677,45 +1677,45 @@
 	flex-wrap: wrap;
 }
 
-.ahf-header-name {
+.topsytap-header-name {
 	font-size: 14.5px;
 	font-weight: 700;
 	color: #111827;
 }
 
-.ahf-default-star {
+.topsytap-default-star {
 	color: #f59e0b;
 }
 
-.ahf-header-actions {
+.topsytap-header-actions {
 	display: inline-flex;
 	gap: 6px;
 	flex-wrap: wrap;
 }
 
-.ahf-edit-btn {
+.topsytap-edit-btn {
 	color: #2563eb;
 	font-weight: 600;
 }
 
-.ahf-danger-btn {
+.topsytap-danger-btn {
 	color: #dc2626;
 }
 
-.ahf-assign-panel {
+.topsytap-assign-panel {
 	border-top: 1px solid #eef0f3;
 	margin-top: 12px;
 	padding-top: 12px;
 }
 
-.ahf-assign-panel-head {
+.topsytap-assign-panel-head {
 	display: flex;
 	align-items: flex-start;
 	justify-content: space-between;
 	gap: 12px;
 }
 
-.ahf-assign-close {
+.topsytap-assign-close {
 	flex: 0 0 auto;
 	width: 28px;
 	height: 28px;
@@ -1728,24 +1728,24 @@
 	cursor: pointer;
 }
 
-.ahf-assign-close:hover {
+.topsytap-assign-close:hover {
 	background: #f1f5f9;
 	color: #0f172a;
 }
 
-.ahf-assign-hint {
+.topsytap-assign-hint {
 	color: #52525b;
 	font-size: 12.5px;
 	margin: 0 0 10px;
 }
 
-.ahf-assign-cols {
+.topsytap-assign-cols {
 	display: grid;
 	grid-template-columns: repeat(3, 1fr);
 	gap: 16px;
 }
 
-.ahf-assign-col {
+.topsytap-assign-col {
 	display: flex;
 	flex-direction: column;
 	gap: 5px;
@@ -1754,25 +1754,25 @@
 	font-size: 12.5px;
 }
 
-.ahf-assign-col strong {
+.topsytap-assign-col strong {
 	font-size: 12.5px;
 	color: #111827;
 }
 
-.ahf-assign-save {
+.topsytap-assign-save {
 	margin-top: 10px;
 	align-self: flex-start;
 }
 
 /* Builder top strip: back, header name, default badge */
-.ahf-header-strip {
+.topsytap-header-strip {
 	display: flex;
 	align-items: center;
 	gap: 12px;
 	margin-bottom: 12px;
 }
 
-.ahf-back-link {
+.topsytap-back-link {
 	font-size: 20px;
 	text-decoration: none;
 	color: #111827;
@@ -1786,7 +1786,7 @@
 	justify-content: center;
 }
 
-.ahf-header-name-input {
+.topsytap-header-name-input {
 	font-size: 14px;
 	font-weight: 600;
 	color: #111827;
@@ -1797,7 +1797,7 @@
 	background: #ffffff;
 }
 
-.ahf-default-badge {
+.topsytap-default-badge {
 	background: #fffbeb;
 	border: 1px solid #fde68a;
 	color: #92400e;
@@ -1808,14 +1808,14 @@
 }
 
 /* ===== 0.0.10: templates preset cards ===== */
-.ahf-preset-grid {
+.topsytap-preset-grid {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
 	gap: 14px;
 	margin: 14px 0 18px;
 }
 
-.ahf-preset-card {
+.topsytap-preset-card {
 	border: 1px solid #e5e7eb;
 	border-radius: 10px;
 	padding: 14px;
@@ -1823,7 +1823,7 @@
 	position: relative;
 }
 
-.ahf-preset-preview {
+.topsytap-preset-preview {
 	display: flex;
 	gap: 6px;
 	background: #f3f4f6;
@@ -1832,30 +1832,30 @@
 	margin-bottom: 10px;
 }
 
-.ahf-preset-preview span {
+.topsytap-preset-preview span {
 	height: 10px;
 	border-radius: 3px;
 	background: #d1d5db;
 	flex: 1;
 }
 
-.ahf-preset-preview span:first-child {
+.topsytap-preset-preview span:first-child {
 	background: #9ca3af;
 	flex: 1.4;
 }
 
-.ahf-preset-card strong {
+.topsytap-preset-card strong {
 	font-size: 14px;
 	color: #111827;
 }
 
-.ahf-preset-card p {
+.topsytap-preset-card p {
 	color: #52525b;
 	font-size: 12.5px;
 	margin: 5px 0 10px;
 }
 
-.ahf-preset-soon {
+.topsytap-preset-soon {
 	display: inline-block;
 	background: #eef2ff;
 	color: #4338ca;
@@ -1866,13 +1866,13 @@
 }
 
 /* ===== 0.0.11: brand logo ===== */
-.ahf-page-logo {
+.topsytap-page-logo {
 	height: 46px;
 	width: auto;
 	display: block;
 }
 
-.ahf-builder-logo {
+.topsytap-builder-logo {
 	height: 52px;
 	width: auto;
 	display: block;
@@ -1884,7 +1884,7 @@
    are square icon-only tiles sitting side by side in every device
    preview; hovering a chip floats three actions above it: duplicate
    on the left, settings gear in the middle, red delete on the right. */
-.ahf-canvas-body.ahf-canvas-tablet {
+.topsytap-canvas-body.topsytap-canvas-tablet {
 	max-width: 880px;
 	margin-left: auto;
 	margin-right: auto;
@@ -1893,19 +1893,19 @@
 	margin-top: 18px;
 }
 
-.ahf-canvas-tablet .ahf-zones-grid {
+.topsytap-canvas-tablet .topsytap-zones-grid {
 	grid-template-columns: 1fr 1fr;
 }
 
-.ahf-canvas-tablet .ahf-zone-center-box {
+.topsytap-canvas-tablet .topsytap-zone-center-box {
 	display: none;
 }
 
-.ahf-elements-list {
+.topsytap-elements-list {
 	padding: 38px 9px 6px 2px;
 }
 
-.ahf-el-chip {
+.topsytap-el-chip {
 	width: 48px;
 	height: 48px;
 	padding: 0;
@@ -1914,7 +1914,7 @@
 	color: #ffffff;
 }
 
-.ahf-el-chip-icon {
+.topsytap-el-chip-icon {
 	font-size: 20px;
 	line-height: 1;
 	display: flex;
@@ -1922,12 +1922,12 @@
 	justify-content: center;
 }
 
-.ahf-el-chip-icon svg {
+.topsytap-el-chip-icon svg {
 	width: 21px;
 	height: 21px;
 }
 
-.ahf-chip-actions {
+.topsytap-chip-actions {
 	position: absolute;
 	bottom: calc(100% + 7px);
 	left: 50%;
@@ -1946,15 +1946,15 @@
 	z-index: 6;
 }
 
-.ahf-el-chip:hover .ahf-chip-actions,
-.ahf-el-chip:focus-within .ahf-chip-actions {
+.topsytap-el-chip:hover .topsytap-chip-actions,
+.topsytap-el-chip:focus-within .topsytap-chip-actions {
 	opacity: 1;
 	visibility: visible;
 	pointer-events: auto;
 	transform: translateX(-50%) translateY(0);
 }
 
-.ahf-el-chip .ahf-chip-actions button {
+.topsytap-el-chip .topsytap-chip-actions button {
 	position: static;
 	width: 27px;
 	height: 27px;
@@ -1972,17 +1972,17 @@
 	box-shadow: none;
 }
 
-.ahf-el-chip .ahf-chip-actions button:hover {
+.topsytap-el-chip .topsytap-chip-actions button:hover {
 	background: #2563eb;
 	color: #ffffff;
 }
 
-.ahf-el-chip .ahf-chip-actions button.ahf-chip-del {
+.topsytap-el-chip .topsytap-chip-actions button.topsytap-chip-del {
 	background: #fee2e2;
 	color: #dc2626;
 }
 
-.ahf-el-chip .ahf-chip-actions button.ahf-chip-del:hover {
+.topsytap-el-chip .topsytap-chip-actions button.topsytap-chip-del:hover {
 	background: #dc2626;
 	color: #ffffff;
 }
@@ -1992,27 +1992,27 @@
    the center zone is a normal editable zone on every device. The
    tablet and mobile canvases stay narrowed to device width, with
    all three zones side by side. */
-.ahf-canvas-tablet .ahf-zones-grid {
+.topsytap-canvas-tablet .topsytap-zones-grid {
 	grid-template-columns: 1fr 1.2fr 1fr;
 }
 
-.ahf-canvas-tablet .ahf-zone-center-box,
-.ahf-canvas-narrow .ahf-zone-center-box {
+.topsytap-canvas-tablet .topsytap-zone-center-box,
+.topsytap-canvas-narrow .topsytap-zone-center-box {
 	display: block;
 }
 
-.ahf-canvas-narrow .ahf-zones-grid {
+.topsytap-canvas-narrow .topsytap-zones-grid {
 	grid-template-columns: 1fr 1.2fr 1fr;
 }
 
-.ahf-device-note .ahf-action-btn {
+.topsytap-device-note .topsytap-action-btn {
 	margin-left: 8px;
 	vertical-align: middle;
 }
 
 /* Three zones share the narrow mobile canvas, so chips shrink a
    little there to keep sitting side by side instead of stacking. */
-.ahf-canvas-narrow .ahf-el-chip {
+.topsytap-canvas-narrow .topsytap-el-chip {
 	width: 40px;
 	height: 40px;
 }
@@ -2020,16 +2020,16 @@
 /* ===== 0.0.30: real template presets =====
    Each card carries a drawn SVG preview of the preset layout and a
    Use this template button that creates a new header from it. */
-.ahf-preset-grid {
+.topsytap-preset-grid {
 	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
 }
 
-.ahf-preset-card {
+.topsytap-preset-card {
 	display: flex;
 	flex-direction: column;
 }
 
-.ahf-preset-preview {
+.topsytap-preset-preview {
 	display: block;
 	padding: 0;
 	overflow: hidden;
@@ -2037,22 +2037,22 @@
 	background: #f8fafc;
 }
 
-.ahf-preset-preview svg {
+.topsytap-preset-preview svg {
 	display: block;
 	width: 100%;
 	height: auto;
 }
 
-.ahf-preset-card p {
+.topsytap-preset-card p {
 	flex: 1;
 }
 
-.ahf-preset-use {
+.topsytap-preset-use {
 	align-self: flex-start;
 	cursor: pointer;
 }
 
-.ahf-preset-use:disabled {
+.topsytap-preset-use:disabled {
 	opacity: 0.65;
 	cursor: wait;
 }
@@ -2063,29 +2063,29 @@
    real page shows at its exact size with the header in place,
    and the regular builder slides in as a bottom off-canvas
    drawer that can collapse to reveal the full page. Scoped to
-   this screen only through the ahf-fe-fullscreen body class. */
-body.ahf-fe-fullscreen #adminmenumain,
-body.ahf-fe-fullscreen #wpadminbar,
-body.ahf-fe-fullscreen #wpfooter,
-body.ahf-fe-fullscreen #screen-meta-links {
+   this screen only through the topsytap-fe-fullscreen body class. */
+body.topsytap-fe-fullscreen #adminmenumain,
+body.topsytap-fe-fullscreen #wpadminbar,
+body.topsytap-fe-fullscreen #wpfooter,
+body.topsytap-fe-fullscreen #screen-meta-links {
 	display: none !important;
 }
-body.ahf-fe-fullscreen {
+body.topsytap-fe-fullscreen {
 	overflow: hidden;
 }
-html.wp-toolbar:has(body.ahf-fe-fullscreen) {
+html.wp-toolbar:has(body.topsytap-fe-fullscreen) {
 	padding-top: 0;
 }
-body.ahf-fe-fullscreen #wpcontent,
-body.ahf-fe-fullscreen #wpfooter {
+body.topsytap-fe-fullscreen #wpcontent,
+body.topsytap-fe-fullscreen #wpfooter {
 	margin-left: 0;
 	padding-left: 0;
 }
-body.ahf-fe-fullscreen #wpbody-content {
+body.topsytap-fe-fullscreen #wpbody-content {
 	padding-bottom: 0;
 	float: none;
 }
-.ahf-frontend-editor-wrap {
+.topsytap-frontend-editor-wrap {
 	position: fixed;
 	inset: 0;
 	z-index: 9990;
@@ -2096,7 +2096,7 @@ body.ahf-fe-fullscreen #wpbody-content {
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 	color: #0f172a;
 }
-.ahf-fe-topbar {
+.topsytap-fe-topbar {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -2106,7 +2106,7 @@ body.ahf-fe-fullscreen #wpbody-content {
 	padding: 8px 16px;
 	flex: 0 0 auto;
 }
-.ahf-fe-back {
+.topsytap-fe-back {
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
@@ -2119,30 +2119,30 @@ body.ahf-fe-fullscreen #wpbody-content {
 	padding: 7px 14px;
 	border-radius: 8px;
 }
-.ahf-fe-back:hover,
-.ahf-fe-back:focus {
+.topsytap-fe-back:hover,
+.topsytap-fe-back:focus {
 	background: #2563eb;
 	border-color: #2563eb;
 	color: #ffffff;
 }
-.ahf-fe-logo {
+.topsytap-fe-logo {
 	height: 30px;
 	width: auto;
 	background: #ffffff;
 	border-radius: 6px;
 	padding: 3px 8px;
 }
-.ahf-fe-title {
+.topsytap-fe-title {
 	font-size: 15px;
 }
-.ahf-fe-page-picker {
+.topsytap-fe-page-picker {
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
 	font-size: 13px;
 	font-weight: 600;
 }
-.ahf-fe-page-picker select {
+.topsytap-fe-page-picker select {
 	max-width: 280px;
 	border-radius: 7px;
 	border: 1px solid #334155;
@@ -2151,14 +2151,14 @@ body.ahf-fe-fullscreen #wpbody-content {
 	padding: 6px 8px;
 	font-size: 13px;
 }
-.ahf-fe-status {
+.topsytap-fe-status {
 	font-size: 12.5px;
 	color: #cbd5e1;
 }
-.ahf-fe-spacer {
+.topsytap-fe-spacer {
 	flex: 1;
 }
-.ahf-fe-preview {
+.topsytap-fe-preview {
 	flex: 1 1 auto;
 	min-height: 0;
 	display: flex;
@@ -2167,29 +2167,29 @@ body.ahf-fe-fullscreen #wpbody-content {
 	background: #334155;
 	overflow: hidden;
 }
-.ahf-fe-frame-wrap {
+.topsytap-fe-frame-wrap {
 	position: relative;
 	margin: 0 auto;
 	background: #ffffff;
 	overflow: hidden;
 	flex: 0 0 auto;
 }
-.ahf-fe-frame-wrap[data-device="tablet"] {
+.topsytap-fe-frame-wrap[data-device="tablet"] {
 	box-shadow: 0 12px 40px rgba(15, 23, 42, 0.35);
 }
-.ahf-fe-frame-wrap[data-device="mobile"] {
+.topsytap-fe-frame-wrap[data-device="mobile"] {
 	border-radius: 22px;
 	border: 6px solid #0f172a;
 	box-shadow: 0 12px 40px rgba(15, 23, 42, 0.35);
 }
-.ahf-fe-frame-wrap iframe {
+.topsytap-fe-frame-wrap iframe {
 	border: 0;
 	display: block;
 	transform-origin: top left;
 	background: #ffffff;
 }
 /* Bottom off-canvas drawer holding the regular builder. */
-.ahf-fe-drawer {
+.topsytap-fe-drawer {
 	flex: 0 0 auto;
 	height: 46vh;
 	min-height: 300px;
@@ -2199,23 +2199,23 @@ body.ahf-fe-fullscreen #wpbody-content {
 	border-top: 1px solid #0f172a;
 	box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.35);
 	transition: height 0.35s ease;
-	animation: ahf-fe-drawer-in 0.4s ease;
+	animation: topsytap-fe-drawer-in 0.4s ease;
 }
-@keyframes ahf-fe-drawer-in {
+@keyframes topsytap-fe-drawer-in {
 	from { transform: translateY(48px); opacity: 0.4; }
 	to { transform: translateY(0); opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-	.ahf-fe-drawer {
+	.topsytap-fe-drawer {
 		transition: none;
 		animation: none;
 	}
 }
-.ahf-fe-drawer.is-collapsed {
+.topsytap-fe-drawer.is-collapsed {
 	height: 46px;
 	min-height: 46px;
 }
-.ahf-fe-drawer-bar {
+.topsytap-fe-drawer-bar {
 	display: flex;
 	align-items: center;
 	gap: 12px;
@@ -2225,7 +2225,7 @@ body.ahf-fe-fullscreen #wpbody-content {
 	flex: 0 0 auto;
 	position: relative;
 }
-.ahf-fe-drawer-handle {
+.topsytap-fe-drawer-handle {
 	position: absolute;
 	top: 4px;
 	left: 50%;
@@ -2235,11 +2235,11 @@ body.ahf-fe-fullscreen #wpbody-content {
 	border-radius: 999px;
 	background: #475569;
 }
-.ahf-fe-drawer-hint {
+.topsytap-fe-drawer-hint {
 	font-size: 12.5px;
 	color: #cbd5e1;
 }
-.ahf-fe-drawer-toggle {
+.topsytap-fe-drawer-toggle {
 	background: #1e293b;
 	border: 1px solid #334155;
 	color: #f8fafc;
@@ -2249,44 +2249,44 @@ body.ahf-fe-fullscreen #wpbody-content {
 	border-radius: 8px;
 	cursor: pointer;
 }
-.ahf-fe-drawer-toggle:hover,
-.ahf-fe-drawer-toggle:focus {
+.topsytap-fe-drawer-toggle:hover,
+.topsytap-fe-drawer-toggle:focus {
 	background: #2563eb;
 	border-color: #2563eb;
 }
-.ahf-fe-drawer-body {
+.topsytap-fe-drawer-body {
 	flex: 1 1 auto;
 	min-height: 0;
 	overflow-y: auto;
 }
-.ahf-fe-drawer.is-collapsed .ahf-fe-drawer-body {
+.topsytap-fe-drawer.is-collapsed .topsytap-fe-drawer-body {
 	display: none;
 }
-.ahf-fe-panel {
+.topsytap-fe-panel {
 	padding: 12px 16px;
 	box-sizing: border-box;
 	max-width: 1500px;
 	margin: 0 auto;
 }
-.ahf-fe-panel .ahf-topbar-shell {
+.topsytap-fe-panel .topsytap-topbar-shell {
 	border-radius: 10px 10px 0 0;
 	padding: 14px 16px;
 }
-.ahf-fe-panel .ahf-builder-logo {
+.topsytap-fe-panel .topsytap-builder-logo {
 	max-height: 34px;
 	width: auto;
 }
-.ahf-fe-panel .ahf-brand-badge h1 {
+.topsytap-fe-panel .topsytap-brand-badge h1 {
 	font-size: 16px;
 }
-.ahf-fe-panel .ahf-canvas-body,
-.ahf-fe-panel .ahf-canvas-body.ahf-canvas-narrow,
-.ahf-fe-panel .ahf-canvas-body.ahf-canvas-tablet {
+.topsytap-fe-panel .topsytap-canvas-body,
+.topsytap-fe-panel .topsytap-canvas-body.topsytap-canvas-narrow,
+.topsytap-fe-panel .topsytap-canvas-body.topsytap-canvas-tablet {
 	max-width: none;
 	width: auto;
 	margin: 0;
 }
-.ahf-fe-panel .ahf-bottom-bar {
+.topsytap-fe-panel .topsytap-bottom-bar {
 	position: sticky;
 	bottom: -12px;
 	background: #ffffff;
@@ -2296,12 +2296,12 @@ body.ahf-fe-fullscreen #wpbody-content {
 }
 /* Admin notices belong on other screens; inside the editor they
    would crush the layout, so they stay hidden here. */
-.ahf-frontend-editor-wrap .notice,
-.ahf-frontend-editor-wrap .updated,
-.ahf-frontend-editor-wrap .error,
-body.ahf-fe-fullscreen .notice,
-body.ahf-fe-fullscreen .updated,
-body.ahf-fe-fullscreen .error {
+.topsytap-frontend-editor-wrap .notice,
+.topsytap-frontend-editor-wrap .updated,
+.topsytap-frontend-editor-wrap .error,
+body.topsytap-fe-fullscreen .notice,
+body.topsytap-fe-fullscreen .updated,
+body.topsytap-fe-fullscreen .error {
 	display: none !important;
 }
 
@@ -2311,98 +2311,98 @@ body.ahf-fe-fullscreen .error {
    on the same line as the zones, zone padding and gaps are
    minimal, and the hover action trio floats over the row above
    instead of reserving 38px of empty space in every zone. */
-.ahf-canvas-body {
+.topsytap-canvas-body {
 	padding: 8px 0 0;
 	gap: 6px;
 }
-.ahf-canvas-body.ahf-canvas-tablet {
+.topsytap-canvas-body.topsytap-canvas-tablet {
 	margin-top: 8px;
 }
-.ahf-row-card {
+.topsytap-row-card {
 	padding: 5px 8px;
 	border-radius: 8px;
 }
-.ahf-canvas-body:not(.ahf-canvas-narrow) .ahf-row-card {
+.topsytap-canvas-body:not(.topsytap-canvas-narrow) .topsytap-row-card {
 	display: flex;
 	align-items: center;
 	gap: 8px;
 }
-.ahf-row-label-line {
+.topsytap-row-label-line {
 	gap: 6px;
 	margin-bottom: 3px;
 	min-height: 22px;
 }
-.ahf-canvas-body:not(.ahf-canvas-narrow) .ahf-row-label-line {
+.topsytap-canvas-body:not(.topsytap-canvas-narrow) .topsytap-row-label-line {
 	flex: 0 0 152px;
 	flex-wrap: wrap;
 	margin-bottom: 0;
 }
-.ahf-row-name {
+.topsytap-row-name {
 	font-size: 12.5px;
 	line-height: 1.25;
 }
-.ahf-row-gear {
+.topsytap-row-gear {
 	width: 22px;
 	height: 22px;
 	font-size: 12px;
 }
-.ahf-zones-grid {
+.topsytap-zones-grid {
 	gap: 6px;
 }
-.ahf-canvas-body:not(.ahf-canvas-narrow) .ahf-zones-grid {
+.topsytap-canvas-body:not(.topsytap-canvas-narrow) .topsytap-zones-grid {
 	flex: 1;
 	min-width: 0;
 }
-.ahf-zone-box {
+.topsytap-zone-box {
 	min-height: 0;
 	padding: 3px;
 	border-radius: 6px;
 	gap: 0;
 }
-.ahf-elements-list {
+.topsytap-elements-list {
 	padding: 0;
 	gap: 6px;
 	align-items: center;
 }
-.ahf-elements-list:has(.ahf-zone-empty-add) {
+.topsytap-elements-list:has(.topsytap-zone-empty-add) {
 	min-height: 46px;
 }
-.ahf-zone-empty-add {
+.topsytap-zone-empty-add {
 	font-size: 20px;
 	padding: 2px 8px;
 }
-.ahf-el-chip {
+.topsytap-el-chip {
 	width: 44px;
 	height: 44px;
 }
-.ahf-el-chip-icon {
+.topsytap-el-chip-icon {
 	font-size: 18px;
 }
-.ahf-el-chip-icon svg {
+.topsytap-el-chip-icon svg {
 	width: 19px;
 	height: 19px;
 }
-.ahf-canvas-narrow .ahf-el-chip {
+.topsytap-canvas-narrow .topsytap-el-chip {
 	width: 40px;
 	height: 40px;
 }
-.ahf-chip-actions {
+.topsytap-chip-actions {
 	bottom: calc(100% + 4px);
 	z-index: 30;
 }
-.ahf-add-el-btn.ahf-zone-plus {
+.topsytap-add-el-btn.topsytap-zone-plus {
 	top: -9px;
 	right: -9px;
 	width: 22px;
 	height: 22px;
 	z-index: 5;
 }
-.ahf-bottom-bar {
+.topsytap-bottom-bar {
 	margin-top: 10px;
 }
 /* Mobile canvas: give the right zone a little more room so three
    40px chips stay on one line instead of wrapping the row taller. */
-.ahf-canvas-narrow .ahf-zones-grid {
+.topsytap-canvas-narrow .topsytap-zones-grid {
 	grid-template-columns: 0.9fr 1fr 1.25fr;
 }
 
@@ -2411,14 +2411,14 @@ body.ahf-fe-fullscreen .error {
    to the buttons crossed a dead gap, :hover was lost, and the
    bar vanished before the click landed. Fixes: an invisible
    bridge fills the gap (and a margin around it), the bar stays
-   open via the .ahf-chip-open hover-intent class from JS with a
+   open via the .topsytap-chip-open hover-intent class from JS with a
    hide delay, and the buttons get bigger click targets. */
-.ahf-chip-actions {
+.topsytap-chip-actions {
 	bottom: calc(100% + 5px);
 	padding: 5px;
 	gap: 5px;
 }
-.ahf-chip-actions::after {
+.topsytap-chip-actions::after {
 	content: '';
 	position: absolute;
 	left: -8px;
@@ -2426,13 +2426,13 @@ body.ahf-fe-fullscreen .error {
 	top: 100%;
 	height: 14px;
 }
-.ahf-el-chip.ahf-chip-open .ahf-chip-actions {
+.topsytap-el-chip.topsytap-chip-open .topsytap-chip-actions {
 	opacity: 1;
 	visibility: visible;
 	pointer-events: auto;
 	transform: translateX(-50%) translateY(0);
 }
-.ahf-el-chip .ahf-chip-actions button {
+.topsytap-el-chip .topsytap-chip-actions button {
 	width: 32px;
 	height: 32px;
 	font-size: 15px;
@@ -2441,14 +2441,14 @@ body.ahf-fe-fullscreen .error {
 /* Keyboard: tabbing to a chip shows its trio, tabbing into the
    buttons keeps it open (visibility:hidden buttons alone could
    never receive focus to trigger :focus-within). */
-.ahf-el-chip:focus .ahf-chip-actions,
-.ahf-el-chip:focus-within .ahf-chip-actions {
+.topsytap-el-chip:focus .topsytap-chip-actions,
+.topsytap-el-chip:focus-within .topsytap-chip-actions {
 	opacity: 1;
 	visibility: visible;
 	pointer-events: auto;
 	transform: translateX(-50%) translateY(0);
 }
-.ahf-el-chip:focus-visible {
+.topsytap-el-chip:focus-visible {
 	outline: 2px solid #2563eb;
 	outline-offset: 2px;
 }
@@ -2457,34 +2457,34 @@ body.ahf-fe-fullscreen .error {
    styles paint select text dark, which was unreadable on the dark
    editor bar. Force white text on the closed field and readable
    options in browsers that honor option styling. */
-.ahf-fe-topbar {
+.topsytap-fe-topbar {
 	color-scheme: dark;
 }
 
-.ahf-fe-topbar .ahf-fe-page-picker select,
-body.wp-admin .ahf-fe-topbar select {
+.topsytap-fe-topbar .topsytap-fe-page-picker select,
+body.wp-admin .topsytap-fe-topbar select {
 	background-color: #1e293b;
 	color: #ffffff;
 	border-color: #475569;
 }
 
-.ahf-fe-topbar .ahf-fe-page-picker select option {
+.topsytap-fe-topbar .topsytap-fe-page-picker select option {
 	background-color: #1e293b;
 	color: #ffffff;
 }
 
-.ahf-fe-topbar .ahf-fe-page-picker select option:checked {
+.topsytap-fe-topbar .topsytap-fe-page-picker select option:checked {
 	background-color: #2563eb;
 	color: #ffffff;
 }
 
-.ahf-fe-topbar input,
-.ahf-fe-topbar button,
-.ahf-fe-drawer-bar button {
+.topsytap-fe-topbar input,
+.topsytap-fe-topbar button,
+.topsytap-fe-drawer-bar button {
 	color: #f8fafc;
 }
 
-.ahf-fe-topbar input {
+.topsytap-fe-topbar input {
 	background-color: #1e293b;
 	border-color: #475569;
 }
@@ -2492,7 +2492,7 @@ body.wp-admin .ahf-fe-topbar select {
 /* Social networks list in the element settings (0.0.44): one row per
    network with its glyph, link field and on/off switch. The common
    four show first, the rest sit behind View more. */
-.ahf-social-row {
+.topsytap-social-row {
 	display: flex;
 	align-items: center;
 	gap: 10px;
@@ -2503,10 +2503,10 @@ body.wp-admin .ahf-fe-topbar select {
 	background: #f8fafc;
 	transition: opacity 0.15s ease;
 }
-.ahf-social-row.is-disabled {
+.topsytap-social-row.is-disabled {
 	opacity: 0.55;
 }
-.ahf-social-row-icon {
+.topsytap-social-row-icon {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -2517,20 +2517,20 @@ body.wp-admin .ahf-fe-topbar select {
 	background: rgba(148, 163, 184, 0.16);
 	color: #0f172a;
 }
-.ahf-social-row-icon svg {
+.topsytap-social-row-icon svg {
 	display: block;
 }
-.ahf-social-row-main {
+.topsytap-social-row-main {
 	flex: 1;
 	min-width: 0;
 }
-.ahf-social-row-label {
+.topsytap-social-row-label {
 	display: block;
 	font-weight: 600;
 	font-size: 13px;
 	margin-bottom: 3px;
 }
-.ahf-social-row-main input.ahf-social-url {
+.topsytap-social-row-main input.topsytap-social-url {
 	width: 100%;
 	padding: 6px 9px;
 	border: 1px solid #cbd5e1;
@@ -2538,13 +2538,13 @@ body.wp-admin .ahf-fe-topbar select {
 	font-size: 12.5px;
 	box-sizing: border-box;
 }
-.ahf-social-view-more {
+.topsytap-social-view-more {
 	margin: 2px 0 10px;
 }
 
 /* ===== 0.0.52: ready made footer templates ===== */
-.ahf-footer-live-badge,
-.ahf-footer-off-badge {
+.topsytap-footer-live-badge,
+.topsytap-footer-off-badge {
 	display: inline-block;
 	font-size: 11px;
 	font-weight: 700;
@@ -2554,30 +2554,94 @@ body.wp-admin .ahf-fe-topbar select {
 	vertical-align: 1px;
 }
 
-.ahf-footer-live-badge {
+.topsytap-footer-live-badge {
 	background: #ecfdf5;
 	color: #065f46;
 	border: 1px solid #a7f3d0;
 }
 
-.ahf-footer-off-badge {
+.topsytap-footer-off-badge {
 	background: #f8fafc;
 	color: #64748b;
 	border: 1px solid #e2e8f0;
 }
 
-.ahf-footer-presets-title {
+.topsytap-footer-presets-title {
 	font-size: 16px;
 	color: #111827;
 	margin: 26px 0 6px;
 }
 
-.ahf-footer-preset-use {
+.topsytap-footer-preset-use {
 	align-self: flex-start;
 	cursor: pointer;
 }
 
-.ahf-footer-preset-use:disabled {
+.topsytap-footer-preset-use:disabled {
 	opacity: 0.65;
 	cursor: wait;
 }
+
+/* ===== 1.0.1: UI polish, same interface, clearer and calmer =====
+   One spacing rhythm, one type scale, restrained blue accent,
+   real hover/focus/active/disabled states. No new controls. */
+.topsytap-page-logo { height: 40px; }
+.topsytap-builder-logo { height: 44px; }
+.topsytap-headers-top { gap: 14px; margin-bottom: 16px; }
+.topsytap-headers-top h1 { font-size: 20px; font-weight: 650; letter-spacing: -0.01em; }
+.topsytap-headers-top input[type="search"] {
+	min-height: 38px; border: 1px solid #d4d4d8; border-radius: 8px;
+	padding: 7px 12px; font-size: 13px; background: #fff;
+}
+.topsytap-action-btn {
+	min-height: 38px; padding: 8px 16px; border-radius: 8px;
+	font-size: 13px; line-height: 1.2; transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+.topsytap-action-btn:hover { background: #f4f4f5; border-color: #a1a1aa; color: #111827; }
+.topsytap-action-btn:active { background: #e4e4e7; }
+.topsytap-action-btn:focus-visible,
+.topsytap-device-btn:focus-visible,
+.topsytap-headers-top input[type="search"]:focus-visible {
+	outline: 2px solid #2563eb; outline-offset: 2px;
+}
+.topsytap-action-btn:disabled { opacity: .55; cursor: not-allowed; }
+/* One clear primary action per screen. */
+.topsytap-preset-use,
+.topsytap-footer-preset-use,
+.topsytap-add-header-btn {
+	background: #2563eb; border-color: #2563eb; color: #fff;
+}
+.topsytap-preset-use:hover,
+.topsytap-footer-preset-use:hover,
+.topsytap-add-header-btn:hover { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+.topsytap-preset-card {
+	display: flex; flex-direction: column; padding: 16px; border-radius: 12px;
+	transition: border-color .15s ease, box-shadow .15s ease;
+}
+.topsytap-preset-card:hover { border-color: #bfdbfe; box-shadow: 0 4px 14px rgba(15, 23, 42, .06); }
+.topsytap-preset-card strong { font-size: 14.5px; font-weight: 650; }
+.topsytap-preset-card p { flex: 1; font-size: 13px; line-height: 1.55; margin: 6px 0 14px; }
+.topsytap-preset-preview { border: 1px solid #e5e7eb; }
+.topsytap-header-row-item { transition: border-color .15s ease; }
+.topsytap-header-row-item:hover { border-color: #bfdbfe; }
+.topsytap-assign-hint { color: #52525b; font-size: 13px; line-height: 1.55; }
+.topsytap-ai-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 16px; }
+.topsytap-ai-card { background: #fff; padding: 22px; border: 1px solid #e5e7eb; border-radius: 12px; }
+.topsytap-ai-card h2 { margin: 0 0 8px; font-size: 16px; font-weight: 650; color: #111827; }
+.topsytap-ai-card p { color: #52525b; font-size: 13px; line-height: 1.55; }
+.topsytap-ai-prompt-box {
+	width: 100%; box-sizing: border-box; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 12px; line-height: 1.5; background: #f8fafc; color: #1e293b;
+	padding: 14px; border-radius: 8px; border: 1px solid #d4d4d8;
+}
+.topsytap-copy-status { margin-left: 12px; color: #15803d; font-weight: 600; font-size: 13px; }
+@media (max-width: 960px) {
+	.topsytap-ai-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 782px) {
+	.topsytap-headers-top { align-items: stretch; }
+	.topsytap-headers-top input[type="search"] { width: 100%; min-width: 0; }
+	.topsytap-action-btn { min-height: 42px; }
+}
+.topsytap-brand-badge h1 { white-space: nowrap; font-size: 20px; font-weight: 650; letter-spacing: -0.01em; }
+.topsytap-brand-badge { flex: 0 0 auto; }

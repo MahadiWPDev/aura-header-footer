@@ -2,10 +2,10 @@
 	'use strict';
 
 	document.addEventListener('DOMContentLoaded', function () {
-		const app = document.getElementById('ahf-builder-app');
-		if (!app || typeof AuraHFBuilderData === 'undefined') return;
+		const app = document.getElementById('topsytap-builder-app');
+		if (!app || typeof TopsyTapBuilderData === 'undefined') return;
 
-		let state = JSON.parse(JSON.stringify(AuraHFBuilderData.config));
+		let state = JSON.parse(JSON.stringify(TopsyTapBuilderData.config));
 		let activeDevice = 'desktop';
 
 		// Per-device layouts (0.0.29): desktop, tablet and mobile each
@@ -71,21 +71,21 @@
 		// live preview, and leaving with unsaved changes asks first
 		// so edits are never lost or published by accident.
 		let savedSnapshot = JSON.stringify(state);
-		let savedName = AuraHFBuilderData.headerName || '';
+		let savedName = TopsyTapBuilderData.headerName || '';
 		let leaveAllowed = false;
 
 		function isDirty() {
 			return JSON.stringify(state) !== savedSnapshot
-				|| (AuraHFBuilderData.headerName || '') !== savedName;
+				|| (TopsyTapBuilderData.headerName || '') !== savedName;
 		}
 
 		function notifyChange() {
-			document.dispatchEvent(new CustomEvent('ahf-builder-change', {
+			document.dispatchEvent(new CustomEvent('topsytap-builder-change', {
 				detail: { device: activeDevice, dirty: isDirty() }
 			}));
 		}
 
-		window.AuraHFBuilder = {
+		window.TopsyTapBuilder = {
 			getState: function () {
 				const copy = JSON.parse(JSON.stringify(state));
 				copy.rows = copy.devices.desktop.rows;
@@ -120,24 +120,24 @@
 		let chipOpenEl = null;
 		function chipHoverOpen(chip) {
 			if (chipHideTimer) { clearTimeout(chipHideTimer); chipHideTimer = null; }
-			if (chipOpenEl && chipOpenEl !== chip) chipOpenEl.classList.remove('ahf-chip-open');
+			if (chipOpenEl && chipOpenEl !== chip) chipOpenEl.classList.remove('topsytap-chip-open');
 			chipOpenEl = chip;
-			chip.classList.add('ahf-chip-open');
+			chip.classList.add('topsytap-chip-open');
 		}
 		function chipHoverClose(chip) {
 			if (chipHideTimer) clearTimeout(chipHideTimer);
 			chipHideTimer = setTimeout(function () {
-				chip.classList.remove('ahf-chip-open');
+				chip.classList.remove('topsytap-chip-open');
 				if (chipOpenEl === chip) chipOpenEl = null;
 				chipHideTimer = null;
 			}, 350);
 		}
 		app.addEventListener('mouseover', function (e) {
-			const chip = e.target.closest ? e.target.closest('.ahf-el-chip') : null;
+			const chip = e.target.closest ? e.target.closest('.topsytap-el-chip') : null;
 			if (chip) chipHoverOpen(chip);
 		});
 		app.addEventListener('mouseout', function (e) {
-			const chip = e.target.closest ? e.target.closest('.ahf-el-chip') : null;
+			const chip = e.target.closest ? e.target.closest('.topsytap-el-chip') : null;
 			if (!chip) return;
 			// Still inside the same chip (moving chip -> bar -> button)?
 			if (e.relatedTarget && chip.contains(e.relatedTarget)) return;
@@ -213,10 +213,10 @@
 		}
 
 		function showToast(msg) {
-			const existing = document.querySelector('.ahf-toast');
+			const existing = document.querySelector('.topsytap-toast');
 			if (existing) existing.remove();
 			const toast = document.createElement('div');
-			toast.className = 'ahf-toast';
+			toast.className = 'topsytap-toast';
 			toast.textContent = msg;
 			document.body.appendChild(toast);
 			setTimeout(function () { toast.remove(); }, 3000);
@@ -227,22 +227,22 @@
 		// it is unmistakable that the header saved and published. The
 		// small corner toast alone was too easy to miss.
 		function showSaveOverlay(mode, message) {
-			let overlay = document.querySelector('.ahf-save-overlay');
+			let overlay = document.querySelector('.topsytap-save-overlay');
 			if (!overlay) {
 				overlay = document.createElement('div');
-				overlay.className = 'ahf-save-overlay';
+				overlay.className = 'topsytap-save-overlay';
 				document.body.appendChild(overlay);
 			}
 			clearTimeout(overlay._ahfTimer);
 			if (mode === 'saving') {
-				overlay.innerHTML = '<div class="ahf-save-card"><div class="ahf-save-spinner"></div><div class="ahf-save-title">Saving header...</div></div>';
+				overlay.innerHTML = '<div class="topsytap-save-card"><div class="topsytap-save-spinner"></div><div class="topsytap-save-title">Saving header...</div></div>';
 				overlay.classList.add('is-visible');
 				return;
 			}
 			const icon = mode === 'success'
-				? '<div class="ahf-save-check"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div>'
-				: '<div class="ahf-save-check is-error"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>';
-			overlay.innerHTML = '<div class="ahf-save-card">' + icon + '<div class="ahf-save-title">' + escHtml(message) + '</div></div>';
+				? '<div class="topsytap-save-check"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div>'
+				: '<div class="topsytap-save-check is-error"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>';
+			overlay.innerHTML = '<div class="topsytap-save-card">' + icon + '<div class="topsytap-save-title">' + escHtml(message) + '</div></div>';
 			overlay.classList.add('is-visible');
 			overlay._ahfTimer = setTimeout(function () {
 				overlay.classList.remove('is-visible');
@@ -263,10 +263,10 @@
 
 		function colorFieldHtml(id, label, value, allowEmpty) {
 			const v = value || '';
-			return '<div class="ahf-form-row"><label>' + escHtml(label) + '</label>'
-				+ '<div class="ahf-color-field" data-allow-empty="' + (allowEmpty ? '1' : '0') + '">'
-				+ '<button type="button" class="ahf-color-swatch' + (v ? '' : ' is-empty') + '" style="' + (v ? 'background:' + escHtml(v) : '') + '" aria-label="Pick a color"></button>'
-				+ '<span class="ahf-color-value">' + escHtml(v || 'Automatic') + '</span>'
+			return '<div class="topsytap-form-row"><label>' + escHtml(label) + '</label>'
+				+ '<div class="topsytap-color-field" data-allow-empty="' + (allowEmpty ? '1' : '0') + '">'
+				+ '<button type="button" class="topsytap-color-swatch' + (v ? '' : ' is-empty') + '" style="' + (v ? 'background:' + escHtml(v) : '') + '" aria-label="Pick a color"></button>'
+				+ '<span class="topsytap-color-value">' + escHtml(v || 'Automatic') + '</span>'
 				+ '<input type="hidden" id="' + id + '" value="' + escHtml(v) + '">'
 				+ '</div></div>';
 		}
@@ -306,23 +306,23 @@
 
 		function buildColorPopover() {
 			const pop = document.createElement('div');
-			pop.className = 'ahf-color-popover';
-			pop.innerHTML = '<div class="ahf-cp-sv"><div class="ahf-cp-sv-handle"></div></div>'
-				+ '<div class="ahf-cp-hue"><div class="ahf-cp-hue-handle"></div></div>'
-				+ '<div class="ahf-cp-presets">' + COLOR_PRESETS.map(function (c) {
-					return '<button type="button" class="ahf-cp-preset" data-color="' + c + '" style="background:' + c + '" aria-label="' + c + '"></button>';
+			pop.className = 'topsytap-color-popover';
+			pop.innerHTML = '<div class="topsytap-cp-sv"><div class="topsytap-cp-sv-handle"></div></div>'
+				+ '<div class="topsytap-cp-hue"><div class="topsytap-cp-hue-handle"></div></div>'
+				+ '<div class="topsytap-cp-presets">' + COLOR_PRESETS.map(function (c) {
+					return '<button type="button" class="topsytap-cp-preset" data-color="' + c + '" style="background:' + c + '" aria-label="' + c + '"></button>';
 				}).join('') + '</div>'
-				+ '<div class="ahf-cp-inputs">'
-				+ '<label class="ahf-cp-hex-wrap">HEX<input type="text" class="ahf-cp-hex" maxlength="7" spellcheck="false"></label>'
-				+ '<label>R<input type="number" class="ahf-cp-r" min="0" max="255"></label>'
-				+ '<label>G<input type="number" class="ahf-cp-g" min="0" max="255"></label>'
-				+ '<label>B<input type="number" class="ahf-cp-b" min="0" max="255"></label>'
+				+ '<div class="topsytap-cp-inputs">'
+				+ '<label class="topsytap-cp-hex-wrap">HEX<input type="text" class="topsytap-cp-hex" maxlength="7" spellcheck="false"></label>'
+				+ '<label>R<input type="number" class="topsytap-cp-r" min="0" max="255"></label>'
+				+ '<label>G<input type="number" class="topsytap-cp-g" min="0" max="255"></label>'
+				+ '<label>B<input type="number" class="topsytap-cp-b" min="0" max="255"></label>'
 				+ '</div>'
-				+ '<button type="button" class="ahf-cp-auto">Automatic (inherit)</button>';
+				+ '<button type="button" class="topsytap-cp-auto">Automatic (inherit)</button>';
 			document.body.appendChild(pop);
 
-			const sv = pop.querySelector('.ahf-cp-sv');
-			const hue = pop.querySelector('.ahf-cp-hue');
+			const sv = pop.querySelector('.topsytap-cp-sv');
+			const hue = pop.querySelector('.topsytap-cp-hue');
 
 			function drag(el, onMove) {
 				el.addEventListener('pointerdown', function (e) {
@@ -351,7 +351,7 @@
 				applyColorFromHsv();
 			});
 
-			pop.querySelectorAll('.ahf-cp-preset').forEach(function (btn) {
+			pop.querySelectorAll('.topsytap-cp-preset').forEach(function (btn) {
 				btn.addEventListener('click', function () {
 					if (!colorTarget) return;
 					colorTarget.hsv = hexToHsv(btn.getAttribute('data-color'));
@@ -359,7 +359,7 @@
 				});
 			});
 
-			pop.querySelector('.ahf-cp-hex').addEventListener('input', function (e) {
+			pop.querySelector('.topsytap-cp-hex').addEventListener('input', function (e) {
 				if (!colorTarget) return;
 				let v = e.target.value.trim();
 				if (v && v[0] !== '#') v = '#' + v;
@@ -369,18 +369,18 @@
 				}
 			});
 			['r', 'g', 'b'].forEach(function (ch) {
-				pop.querySelector('.ahf-cp-' + ch).addEventListener('input', function () {
+				pop.querySelector('.topsytap-cp-' + ch).addEventListener('input', function () {
 					if (!colorTarget) return;
 					const clamp = function (n) { return Math.max(0, Math.min(255, Number(n) || 0)); };
 					const hex = '#' + ['r', 'g', 'b'].map(function (c) {
-						return clamp(pop.querySelector('.ahf-cp-' + c).value).toString(16).padStart(2, '0');
+						return clamp(pop.querySelector('.topsytap-cp-' + c).value).toString(16).padStart(2, '0');
 					}).join('');
 					colorTarget.hsv = hexToHsv(hex);
 					applyColorFromHsv(true);
 				});
 			});
 
-			pop.querySelector('.ahf-cp-auto').addEventListener('click', function () {
+			pop.querySelector('.topsytap-cp-auto').addEventListener('click', function () {
 				if (!colorTarget) return;
 				setColorFieldValue('');
 				closeColorPicker();
@@ -402,19 +402,19 @@
 			const hsv = colorTarget.hsv;
 			const out = hsvToHex(hsv.h, hsv.s, hsv.v);
 			setColorFieldValue(out.hex);
-			const sv = colorPopover.querySelector('.ahf-cp-sv');
+			const sv = colorPopover.querySelector('.topsytap-cp-sv');
 			sv.style.background = 'linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, hsl(' + hsv.h + ', 100%, 50%))';
-			const svHandle = colorPopover.querySelector('.ahf-cp-sv-handle');
+			const svHandle = colorPopover.querySelector('.topsytap-cp-sv-handle');
 			svHandle.style.left = (hsv.s * 100) + '%';
 			svHandle.style.top = ((1 - hsv.v) * 100) + '%';
-			colorPopover.querySelector('.ahf-cp-hue-handle').style.left = (hsv.h / 360 * 100) + '%';
+			colorPopover.querySelector('.topsytap-cp-hue-handle').style.left = (hsv.h / 360 * 100) + '%';
 			if (!skipInputs) {
-				colorPopover.querySelector('.ahf-cp-hex').value = out.hex;
-				colorPopover.querySelector('.ahf-cp-r').value = out.r;
-				colorPopover.querySelector('.ahf-cp-g').value = out.g;
-				colorPopover.querySelector('.ahf-cp-b').value = out.b;
+				colorPopover.querySelector('.topsytap-cp-hex').value = out.hex;
+				colorPopover.querySelector('.topsytap-cp-r').value = out.r;
+				colorPopover.querySelector('.topsytap-cp-g').value = out.g;
+				colorPopover.querySelector('.topsytap-cp-b').value = out.b;
 			} else {
-				const hexInput = colorPopover.querySelector('.ahf-cp-hex');
+				const hexInput = colorPopover.querySelector('.topsytap-cp-hex');
 				if (document.activeElement !== hexInput) hexInput.value = out.hex;
 			}
 		}
@@ -427,15 +427,15 @@
 		function openColorPicker(field) {
 			if (!colorPopover) colorPopover = buildColorPopover();
 			const input = field.querySelector('input[type="hidden"]');
-			const swatch = field.querySelector('.ahf-color-swatch');
+			const swatch = field.querySelector('.topsytap-color-swatch');
 			colorTarget = {
 				field: field,
 				input: input,
 				swatch: swatch,
-				valueLabel: field.querySelector('.ahf-color-value'),
+				valueLabel: field.querySelector('.topsytap-color-value'),
 				hsv: hexToHsv(input.value || '#2563eb')
 			};
-			colorPopover.querySelector('.ahf-cp-auto').style.display = field.getAttribute('data-allow-empty') === '1' ? '' : 'none';
+			colorPopover.querySelector('.topsytap-cp-auto').style.display = field.getAttribute('data-allow-empty') === '1' ? '' : 'none';
 			const rect = swatch.getBoundingClientRect();
 			colorPopover.classList.add('is-open');
 			const popW = 248, popH = colorPopover.offsetHeight || 360;
@@ -451,14 +451,14 @@
 		}
 
 		document.addEventListener('click', function (e) {
-			const swatch = e.target.closest ? e.target.closest('.ahf-color-swatch') : null;
+			const swatch = e.target.closest ? e.target.closest('.topsytap-color-swatch') : null;
 			if (swatch) {
-				const field = swatch.closest('.ahf-color-field');
+				const field = swatch.closest('.topsytap-color-field');
 				if (colorTarget && colorTarget.field === field) { closeColorPicker(); return; }
 				openColorPicker(field);
 				return;
 			}
-			if (colorPopover && colorPopover.classList.contains('is-open') && !e.target.closest('.ahf-color-popover')) {
+			if (colorPopover && colorPopover.classList.contains('is-open') && !e.target.closest('.topsytap-color-popover')) {
 				closeColorPicker();
 			}
 		});
@@ -470,7 +470,7 @@
 		}
 
 		function firstMenuSlug() {
-			return AuraHFBuilderData.menus[0] ? AuraHFBuilderData.menus[0].slug : '';
+			return TopsyTapBuilderData.menus[0] ? TopsyTapBuilderData.menus[0].slug : '';
 		}
 
 
@@ -478,7 +478,7 @@
 		// element can show, in display order. The owner turns each
 		// one on or off in the element settings; at most four icons
 		// show on the frontend, the first four turned on in this
-		// order. Mirrors AuraHF_Social_Networks in PHP.
+		// order. Mirrors TopsyTap_Social_Networks in PHP.
 		const SOCIAL_NETWORKS = [{"key":"facebook","label":"Facebook","def":"https://facebook.com","ph":"https://facebook.com/yourpage","svg":"<svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z\"/></svg>"},{"key":"instagram","label":"Instagram","def":"https://instagram.com","ph":"https://instagram.com/yourname","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"2\" y=\"2\" width=\"20\" height=\"20\" rx=\"5\" ry=\"5\"></rect><path d=\"M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z\"></path><line x1=\"17.5\" y1=\"6.5\" x2=\"17.51\" y2=\"6.5\"></line></svg>"},{"key":"youtube","label":"YouTube","def":"https://youtube.com","ph":"https://youtube.com/@yourchannel","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z\"/></svg>"},{"key":"linkedin","label":"LinkedIn","def":"https://linkedin.com","ph":"https://linkedin.com/in/yourname","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z\"/><circle cx=\"4\" cy=\"4\" r=\"2\"/></svg>"},{"key":"x","label":"X","def":"https://x.com","ph":"https://x.com/yourname","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 4l16 16M20 4L4 20\"/></svg>"},{"key":"tiktok","label":"TikTok","def":"https://tiktok.com","ph":"https://tiktok.com/@yourname","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 18V6l11-2v12\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"17\" cy=\"16\" r=\"3\"/></svg>"},{"key":"whatsapp","label":"WhatsApp","def":"https://wa.me","ph":"https://wa.me/8801XXXXXXXXX","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z\"/><path transform=\"translate(7.2 7.2) scale(0.4)\" fill=\"currentColor\" stroke=\"none\" d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z\"/></svg>"},{"key":"telegram","label":"Telegram","def":"https://telegram.org","ph":"https://t.me/yourname","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><line x1=\"22\" y1=\"2\" x2=\"11\" y2=\"13\"></line><polygon points=\"22 2 15 22 11 13 2 9 22 2\"></polygon></svg>"},{"key":"pinterest","label":"Pinterest","def":"https://pinterest.com","ph":"https://pinterest.com/yourname","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M10.6 20.5l1.7-6.2\"/><path d=\"M10.2 11.2c-.5 1.2.1 2.4 1.3 2.4 1.5 0 2.7-1.6 2.7-3.4a3.6 3.6 0 1 0-7.2.4c0 .9.4 1.6 1 2\"/></svg>"},{"key":"threads","label":"Threads","def":"https://threads.net","ph":"https://threads.net/@yourname","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"3.5\"/><path d=\"M15.5 12v1.5a2.5 2.5 0 0 0 5 0V12a8.5 8.5 0 1 0-3.4 6.8\"/></svg>"},{"key":"snapchat","label":"Snapchat","def":"https://snapchat.com","ph":"https://snapchat.com/add/yourname","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3a5 5 0 0 1 5 5c0 2 .5 3 1.5 4l-1.8.6c.3 1 .8 1.7 1.8 2.4-1.8.8-3.5-.2-6.5-.2s-4.7 1-6.5.2c1-.7 1.5-1.4 1.8-2.4L5.5 12C6.5 11 7 10 7 8a5 5 0 0 1 5-5z\"/></svg>"},{"key":"reddit","label":"Reddit","def":"https://reddit.com","ph":"https://reddit.com/u/yourname","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><ellipse cx=\"12\" cy=\"14.5\" rx=\"8\" ry=\"5.8\"/><path d=\"M12 8.7l1.6-4.4 4.2 1\"/><circle cx=\"18.6\" cy=\"5.2\" r=\"1.3\"/><circle cx=\"9\" cy=\"13.8\" r=\"0.6\" fill=\"currentColor\"/><circle cx=\"15\" cy=\"13.8\" r=\"0.6\" fill=\"currentColor\"/><path d=\"M9.2 16.8a4.6 4.6 0 0 0 5.6 0\"/></svg>"},{"key":"twitch","label":"Twitch","def":"https://twitch.tv","ph":"https://twitch.tv/yourname","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 3h16v11l-4 4h-5l-3 3H5v-3H4z\"/><line x1=\"10\" y1=\"8\" x2=\"10\" y2=\"13\"/><line x1=\"15\" y1=\"8\" x2=\"15\" y2=\"13\"/></svg>"},{"key":"discord","label":"Discord","def":"https://discord.com","ph":"https://discord.gg/yourinvite","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"4\" y=\"6\" width=\"16\" height=\"12\" rx=\"4\"/><circle cx=\"9\" cy=\"12\" r=\"0.7\" fill=\"currentColor\"/><circle cx=\"15\" cy=\"12\" r=\"0.7\" fill=\"currentColor\"/><path d=\"M7 21l1.5-3M17 21l-1.5-3\"/></svg>"},{"key":"github","label":"GitHub","def":"https://github.com","ph":"https://github.com/yourname","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22\"/></svg>"},{"key":"dribbble","label":"Dribbble","def":"https://dribbble.com","ph":"https://dribbble.com/yourname","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M8.56 2.75c4.37 6 6 9.42 8 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.62-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32\"/></svg>"},{"key":"behance","label":"Behance","def":"https://behance.net","ph":"https://behance.net/yourname","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 6h4a2.5 2.5 0 0 1 0 5H3zM3 11h4.5a3 3 0 0 1 0 6H3z\"/><path d=\"M13.5 6.5H20\"/><path d=\"M12.5 14.5a3.8 3.8 0 1 1 7.4-1.3h-7.4\"/></svg>"},{"key":"spotify","label":"Spotify","def":"https://spotify.com","ph":"https://open.spotify.com/artist/yourid","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M8 10c2.7-.8 5.5-.6 8 .7\"/><path d=\"M8.5 13c2.2-.6 4.4-.4 6.4.6\"/><path d=\"M9 15.8c1.7-.5 3.4-.3 5 .5\"/></svg>"},{"key":"vimeo","label":"Vimeo","def":"https://vimeo.com","ph":"https://vimeo.com/yourname","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M2 6c2 6 5 11 8 13 5-3 10-9 12-14-3 1-5 1-7 0-1 3-2 5-4 7C9.5 10 8 8 7 5 5.5 6 3.8 6.3 2 6z\"/></svg>"},{"key":"email","label":"Email","def":"","ph":"you@example.com","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/><polyline points=\"22,6 12,13 2,6\"/></svg>"},{"key":"phone","label":"Phone","def":"","ph":"+8801XXXXXXXXX","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z\"/></svg>"},{"key":"website","label":"Website","def":"","ph":"https://yourwebsite.com","svg":"<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"2\" y1=\"12\" x2=\"22\" y2=\"12\"/><path d=\"M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z\"/></svg>"}];
 		const SOCIAL_LEGACY = ['facebook', 'instagram', 'youtube', 'linkedin'];
 
@@ -504,25 +504,25 @@
 		}
 
 		function socialRowHtml(n, st) {
-			return '<div class="ahf-social-row' + (st.enabled ? ' is-enabled' : ' is-disabled') + '" data-network="' + n.key + '">'
-				+ '<span class="ahf-social-row-icon">' + n.svg + '</span>'
-				+ '<div class="ahf-social-row-main"><span class="ahf-social-row-label">' + escHtml(n.label) + '</span>'
-				+ '<input type="text" class="ahf-social-url" data-network="' + n.key + '" placeholder="' + escHtml(n.ph) + '" value="' + escHtml(st.url) + '"></div>'
-				+ '<label class="ahf-switch" title="Show ' + escHtml(n.label) + '"><input type="checkbox" class="ahf-social-toggle" data-network="' + n.key + '"' + (st.enabled ? ' checked' : '') + '><span class="ahf-switch-track"></span></label>'
+			return '<div class="topsytap-social-row' + (st.enabled ? ' is-enabled' : ' is-disabled') + '" data-network="' + n.key + '">'
+				+ '<span class="topsytap-social-row-icon">' + n.svg + '</span>'
+				+ '<div class="topsytap-social-row-main"><span class="topsytap-social-row-label">' + escHtml(n.label) + '</span>'
+				+ '<input type="text" class="topsytap-social-url" data-network="' + n.key + '" placeholder="' + escHtml(n.ph) + '" value="' + escHtml(st.url) + '"></div>'
+				+ '<label class="topsytap-switch" title="Show ' + escHtml(n.label) + '"><input type="checkbox" class="topsytap-social-toggle" data-network="' + n.key + '"' + (st.enabled ? ' checked' : '') + '><span class="topsytap-switch-track"></span></label>'
 				+ '</div>';
 		}
 
 		function socialFieldsHtml(s) {
 			const st = socialState(s);
-			let h = '<div class="ahf-form-section">Social networks</div>';
-			h += '<p class="ahf-form-hint">Turn on the networks you have and add your link for each one. A turned-off icon does not show on the website. <strong>Up to 4 icons are shown</strong> in the header: the first four turned on in this list.</p>';
+			let h = '<div class="topsytap-form-section">Social networks</div>';
+			h += '<p class="topsytap-form-hint">Turn on the networks you have and add your link for each one. A turned-off icon does not show on the website. <strong>Up to 4 icons are shown</strong> in the header: the first four turned on in this list.</p>';
 			h += '<div id="f-social-list">';
 			SOCIAL_NETWORKS.slice(0, 4).forEach(function (n) { h += socialRowHtml(n, st[n.key]); });
 			h += '<div id="f-social-more" hidden>';
 			SOCIAL_NETWORKS.slice(4).forEach(function (n) { h += socialRowHtml(n, st[n.key]); });
 			h += '</div></div>';
-			h += '<button type="button" id="f-social-view-more" class="button ahf-social-view-more">View more networks</button>';
-			h += '<p class="ahf-form-hint" id="f-social-count-hint"></p>';
+			h += '<button type="button" id="f-social-view-more" class="button topsytap-social-view-more">View more networks</button>';
+			h += '<p class="topsytap-form-hint" id="f-social-count-hint"></p>';
 			return h;
 		}
 
@@ -530,7 +530,7 @@
 			const hint = modal.querySelector('#f-social-count-hint');
 			if (!hint) return;
 			const on = [];
-			modal.querySelectorAll('.ahf-social-toggle').forEach(function (chk) {
+			modal.querySelectorAll('.topsytap-social-toggle').forEach(function (chk) {
 				if (!chk.checked) return;
 				const net = SOCIAL_NETWORKS.filter(function (n) { return n.key === chk.getAttribute('data-network'); })[0];
 				if (net) on.push(net.label);
@@ -621,45 +621,45 @@
 			let html = '';
 
 			// Top Bar Shell
-			html += '<div class="ahf-header-strip">';
-			if (AuraHFBuilderData.frontendEditor) {
-				html += '  <a class="ahf-back-link" href="' + escHtml(AuraHFBuilderData.builderUrl || AuraHFBuilderData.managerUrl || '#') + '" title="Back to builder">&#8592;</a>';
+			html += '<div class="topsytap-header-strip">';
+			if (TopsyTapBuilderData.frontendEditor) {
+				html += '  <a class="topsytap-back-link" href="' + escHtml(TopsyTapBuilderData.builderUrl || TopsyTapBuilderData.managerUrl || '#') + '" title="Back to builder">&#8592;</a>';
 			} else {
-				html += '  <a class="ahf-back-link" href="' + escHtml(AuraHFBuilderData.managerUrl || '#') + '" title="Back to headers">&#8592;</a>';
+				html += '  <a class="topsytap-back-link" href="' + escHtml(TopsyTapBuilderData.managerUrl || '#') + '" title="Back to headers">&#8592;</a>';
 			}
-			html += '  <input type="text" id="ahf-header-name" class="ahf-header-name-input" value="' + escHtml(AuraHFBuilderData.headerName || 'Header') + '" aria-label="Header name">';
-			if (AuraHFBuilderData.isDefault) {
-				html += '  <span class="ahf-default-badge">&#9733; Default header</span>';
+			html += '  <input type="text" id="topsytap-header-name" class="topsytap-header-name-input" value="' + escHtml(TopsyTapBuilderData.headerName || 'Header') + '" aria-label="Header name">';
+			if (TopsyTapBuilderData.isDefault) {
+				html += '  <span class="topsytap-default-badge">&#9733; Default header</span>';
 			} else {
-				html += '  <button type="button" id="ahf-set-default-btn" class="ahf-action-btn">&#9733; Set as default</button>';
+				html += '  <button type="button" id="topsytap-set-default-btn" class="topsytap-action-btn">&#9733; Set as default</button>';
 			}
 			html += '</div>';
-			html += '<div class="ahf-topbar-shell">';
-			if (AuraHFBuilderData.logoUrl) {
-				html += '  <img class="ahf-builder-logo" src="' + escHtml(AuraHFBuilderData.logoUrl) + '" alt="AuraHF">';
+			html += '<div class="topsytap-topbar-shell">';
+			if (TopsyTapBuilderData.logoUrl) {
+				html += '  <img class="topsytap-builder-logo" src="' + escHtml(TopsyTapBuilderData.logoUrl) + '" alt="TopsyTap">';
 			}
-			html += '  <div class="ahf-brand-badge">';
-			html += '    <h1>AuraHF Visual Header Builder</h1>';
-			html += '    <span class="ahf-brand-pill">v' + escHtml(AuraHFBuilderData.version || '') + '</span>';
+			html += '  <div class="topsytap-brand-badge">';
+			html += '    <h1>Header builder</h1>';
+			html += '    <span class="topsytap-brand-pill">v' + escHtml(TopsyTapBuilderData.version || '') + '</span>';
 			html += '  </div>';
-			html += '  <div class="ahf-toolbar-controls">';
-			html += '    <div class="ahf-device-switcher" role="group" aria-label="Device layout">';
-			html += '      <button type="button" class="ahf-device-btn ' + (activeDevice === 'desktop' ? 'is-active' : '') + '" data-device="desktop">' + ICON_DESKTOP + '<span>Desktop</span></button>';
-			html += '      <button type="button" class="ahf-device-btn ' + (activeDevice === 'tablet' ? 'is-active' : '') + '" data-device="tablet">' + ICON_TABLET + '<span>Tablet</span></button>';
-			html += '      <button type="button" class="ahf-device-btn ' + (activeDevice === 'mobile' ? 'is-active' : '') + '" data-device="mobile">' + ICON_MOBILE + '<span>Mobile</span></button>';
+			html += '  <div class="topsytap-toolbar-controls">';
+			html += '    <div class="topsytap-device-switcher" role="group" aria-label="Device layout">';
+			html += '      <button type="button" class="topsytap-device-btn ' + (activeDevice === 'desktop' ? 'is-active' : '') + '" data-device="desktop">' + ICON_DESKTOP + '<span>Desktop</span></button>';
+			html += '      <button type="button" class="topsytap-device-btn ' + (activeDevice === 'tablet' ? 'is-active' : '') + '" data-device="tablet">' + ICON_TABLET + '<span>Tablet</span></button>';
+			html += '      <button type="button" class="topsytap-device-btn ' + (activeDevice === 'mobile' ? 'is-active' : '') + '" data-device="mobile">' + ICON_MOBILE + '<span>Mobile</span></button>';
 			html += '    </div>';
-			html += '    <button type="button" id="ahf-header-settings-btn" class="ahf-action-btn">&#9881; Settings</button>';
-			if (!AuraHFBuilderData.frontendEditor && AuraHFBuilderData.frontendEditorUrl) {
-				html += '    <a href="' + escHtml(AuraHFBuilderData.frontendEditorUrl) + '" class="ahf-action-btn ahf-frontend-edit-btn">Edit on frontend</a>';
+			html += '    <button type="button" id="topsytap-header-settings-btn" class="topsytap-action-btn">&#9881; Settings</button>';
+			if (!TopsyTapBuilderData.frontendEditor && TopsyTapBuilderData.frontendEditorUrl) {
+				html += '    <a href="' + escHtml(TopsyTapBuilderData.frontendEditorUrl) + '" class="topsytap-action-btn topsytap-frontend-edit-btn">Edit on frontend</a>';
 			}
-			html += '    <a href="' + escHtml(AuraHFBuilderData.cssPageUrl) + '" class="ahf-action-btn">AI Prompt & Custom CSS</a>';
+			html += '    <a href="' + escHtml(TopsyTapBuilderData.aiPromptUrl) + '" class="topsytap-action-btn">AI Prompt</a>';
 			html += '  </div>';
 			html += '</div>';
 
 			// Global Header & Sticky Settings Strip
-			html += '<div class="ahf-settings-strip">';
-			html += '  <div class="ahf-strip-group">';
-			html += '    <span class="ahf-strip-hint">Header wide options live in the <strong>Settings</strong> button above: overlap, boxed, full width, dark dropdowns and the sticky header.</span>';
+			html += '<div class="topsytap-settings-strip">';
+			html += '  <div class="topsytap-strip-group">';
+			html += '    <span class="topsytap-strip-hint">Header wide options live in the <strong>Settings</strong> button above: overlap, boxed, full width, dark dropdowns and the sticky header.</span>';
 			html += '  </div>';
 			html += '</div>';
 
@@ -667,7 +667,7 @@
 			// says plainly which layout is on screen and that edits
 			// stay on this device. Tablet and mobile also get a
 			// one-click copy of the desktop layout as a starting point.
-			html += '<div class="ahf-device-note"><strong>Editing the ' + DEVICE_LABELS[activeDevice] + ' layout.</strong> ';
+			html += '<div class="topsytap-device-note"><strong>Editing the ' + DEVICE_LABELS[activeDevice] + ' layout.</strong> ';
 			if (activeDevice === 'desktop') {
 				html += 'Shown on screens 1025px and wider. Tablet and mobile have their own separate layouts, switch above to edit them.';
 			} else if (activeDevice === 'tablet') {
@@ -676,37 +676,37 @@
 				html += 'Shown on screens 767px and narrower. Changes here apply to mobile only, desktop and tablet stay untouched.';
 			}
 			if (activeDevice !== 'desktop') {
-				html += ' <button type="button" id="ahf-copy-desktop-btn" class="ahf-action-btn">Copy Desktop layout to ' + DEVICE_LABELS[activeDevice] + '</button>';
+				html += ' <button type="button" id="topsytap-copy-desktop-btn" class="topsytap-action-btn">Copy Desktop layout to ' + DEVICE_LABELS[activeDevice] + '</button>';
 			}
 			html += '</div>';
 
 			// 3 Rows Canvas
-			html += '<div class="ahf-canvas-body' + (activeDevice === 'mobile' ? ' ahf-canvas-narrow' : (activeDevice === 'tablet' ? ' ahf-canvas-tablet' : '')) + '">';
+			html += '<div class="topsytap-canvas-body' + (activeDevice === 'mobile' ? ' topsytap-canvas-narrow' : (activeDevice === 'tablet' ? ' topsytap-canvas-tablet' : '')) + '">';
 			['top_bar', 'main_header', 'bottom_header'].forEach(function (rowKey) {
 				const row = deviceRows()[rowKey];
-				html += '<div class="ahf-row-card ' + (row.enabled ? '' : 'is-disabled') + '" data-row="' + rowKey + '">';
-				html += '  <div class="ahf-row-label-line">';
-				html += '    <input type="checkbox" class="ahf-row-toggle" data-row="' + rowKey + '"' + (row.enabled ? ' checked' : '') + '>';
-				html += '    <span class="ahf-row-dot"></span>';
-				html += '    <span class="ahf-row-name">' + escHtml(ROW_LABELS[rowKey]) + '</span>';
-				html += '    <button type="button" class="ahf-row-gear" data-row="' + rowKey + '" title="Row settings (height and colors)">&#9881;</button>';
+				html += '<div class="topsytap-row-card ' + (row.enabled ? '' : 'is-disabled') + '" data-row="' + rowKey + '">';
+				html += '  <div class="topsytap-row-label-line">';
+				html += '    <input type="checkbox" class="topsytap-row-toggle" data-row="' + rowKey + '"' + (row.enabled ? ' checked' : '') + '>';
+				html += '    <span class="topsytap-row-dot"></span>';
+				html += '    <span class="topsytap-row-name">' + escHtml(ROW_LABELS[rowKey]) + '</span>';
+				html += '    <button type="button" class="topsytap-row-gear" data-row="' + rowKey + '" title="Row settings (height and colors)">&#9881;</button>';
 				html += '  </div>';
-				html += '  <div class="ahf-zones-grid">';
+				html += '  <div class="topsytap-zones-grid">';
 				['left', 'center', 'right'].forEach(function (zoneKey) {
 					const items = (row.layout && row.layout[zoneKey]) || [];
-					html += '    <div class="ahf-zone-box' + (zoneKey === 'center' ? ' ahf-zone-center-box' : '') + '">';
-					html += '      <button type="button" class="ahf-add-el-btn ahf-zone-plus" data-row="' + rowKey + '" data-zone="' + zoneKey + '" title="Add element to the ' + zoneKey + ' zone" aria-label="Add element">+</button>';
-					html += '      <div class="ahf-elements-list">';
+					html += '    <div class="topsytap-zone-box' + (zoneKey === 'center' ? ' topsytap-zone-center-box' : '') + '">';
+					html += '      <button type="button" class="topsytap-add-el-btn topsytap-zone-plus" data-row="' + rowKey + '" data-zone="' + zoneKey + '" title="Add element to the ' + zoneKey + ' zone" aria-label="Add element">+</button>';
+					html += '      <div class="topsytap-elements-list">';
 					if (items.length === 0) {
-						html += '        <button type="button" class="ahf-zone-empty-add" data-row="' + rowKey + '" data-zone="' + zoneKey + '" title="Add element">+</button>';
+						html += '        <button type="button" class="topsytap-zone-empty-add" data-row="' + rowKey + '" data-zone="' + zoneKey + '" title="Add element">+</button>';
 					}
 					items.forEach(function (el, idx) {
-						html += '        <div class="ahf-el-chip" tabindex="0" draggable="true" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" title="' + escHtml(elName(el.type)) + ' - drag to move, click to open settings">';
-						html += '          <span class="ahf-el-chip-icon">' + (ELEMENT_ICONS[el.type] || '▣') + '</span>';
-						html += '          <span class="ahf-chip-actions">';
-						html += '            <button type="button" class="ahf-dup-el" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" title="Duplicate">' + ICON_DUPLICATE + '</button>';
-						html += '            <button type="button" class="ahf-edit-el" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" title="Settings">&#9881;</button>';
-						html += '            <button type="button" class="ahf-del-el ahf-chip-del" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" title="Remove">' + ICON_TRASH + '</button>';
+						html += '        <div class="topsytap-el-chip" tabindex="0" draggable="true" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" title="' + escHtml(elName(el.type)) + ' - drag to move, click to open settings">';
+						html += '          <span class="topsytap-el-chip-icon">' + (ELEMENT_ICONS[el.type] || '▣') + '</span>';
+						html += '          <span class="topsytap-chip-actions">';
+						html += '            <button type="button" class="topsytap-dup-el" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" title="Duplicate">' + ICON_DUPLICATE + '</button>';
+						html += '            <button type="button" class="topsytap-edit-el" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" title="Settings">&#9881;</button>';
+						html += '            <button type="button" class="topsytap-del-el topsytap-chip-del" data-row="' + rowKey + '" data-zone="' + zoneKey + '" data-idx="' + idx + '" title="Remove">' + ICON_TRASH + '</button>';
 						html += '          </span>';
 						html += '        </div>';
 					});
@@ -719,9 +719,9 @@
 			html += '</div>';
 
 			// Bottom action bar
-			html += '<div class="ahf-bottom-bar">';
-			html += '  <button type="button" id="ahf-save-builder-btn" class="ahf-save-btn">Save header</button>';
-			html += '  <a href="' + escHtml(AuraHFBuilderData.cssPageUrl) + '" class="ahf-action-btn ahf-bottom-css-btn">AI Prompt & Custom CSS</a>';
+			html += '<div class="topsytap-bottom-bar">';
+			html += '  <button type="button" id="topsytap-save-builder-btn" class="topsytap-save-btn">Save header</button>';
+			html += '  <a href="' + escHtml(TopsyTapBuilderData.aiPromptUrl) + '" class="topsytap-action-btn topsytap-bottom-css-btn">AI Prompt</a>';
 			html += '</div>';
 
 			app.innerHTML = html;
@@ -730,72 +730,72 @@
 		}
 
 		function segHtml(id, options, current) {
-			let h = '<div class="ahf-seg" role="group">';
+			let h = '<div class="topsytap-seg" role="group">';
 			options.forEach(function (opt) {
-				h += '<button type="button" class="ahf-seg-btn' + (opt[0] === current ? ' is-active' : '') + '" data-seg="' + id + '" data-val="' + escHtml(opt[0]) + '">' + escHtml(opt[1]) + '</button>';
+				h += '<button type="button" class="topsytap-seg-btn' + (opt[0] === current ? ' is-active' : '') + '" data-seg="' + id + '" data-val="' + escHtml(opt[0]) + '">' + escHtml(opt[1]) + '</button>';
 			});
 			h += '</div><input type="hidden" id="' + id + '" value="' + escHtml(current) + '">';
 			return h;
 		}
 
 		function switchHtml(id, checked, label, desc) {
-			return '<div class="ahf-setting-row"><div class="ahf-setting-text"><span class="ahf-setting-label">' + escHtml(label) + '</span>'
-				+ (desc ? '<span class="ahf-setting-desc">' + escHtml(desc) + '</span>' : '')
-				+ '</div><label class="ahf-switch"><input type="checkbox" id="' + id + '"' + (checked ? ' checked' : '') + '><span class="ahf-switch-track"></span></label></div>';
+			return '<div class="topsytap-setting-row"><div class="topsytap-setting-text"><span class="topsytap-setting-label">' + escHtml(label) + '</span>'
+				+ (desc ? '<span class="topsytap-setting-desc">' + escHtml(desc) + '</span>' : '')
+				+ '</div><label class="topsytap-switch"><input type="checkbox" id="' + id + '"' + (checked ? ' checked' : '') + '><span class="topsytap-switch-track"></span></label></div>';
 		}
 
 		function rangeRowHtml(id, label, desc, min, max, value) {
-			return '<div class="ahf-setting-block"><span class="ahf-setting-label">' + escHtml(label) + '</span>'
-				+ '<div class="ahf-range-row"><input type="range" class="ahf-range" data-num="' + id + '" min="' + min + '" max="' + max + '" value="' + value + '">'
-				+ '<span class="ahf-range-val"><input type="number" id="' + id + '" min="' + min + '" max="' + max + '" value="' + value + '"> px</span></div>'
-				+ (desc ? '<span class="ahf-setting-desc">' + escHtml(desc) + '</span>' : '') + '</div>';
+			return '<div class="topsytap-setting-block"><span class="topsytap-setting-label">' + escHtml(label) + '</span>'
+				+ '<div class="topsytap-range-row"><input type="range" class="topsytap-range" data-num="' + id + '" min="' + min + '" max="' + max + '" value="' + value + '">'
+				+ '<span class="topsytap-range-val"><input type="number" id="' + id + '" min="' + min + '" max="' + max + '" value="' + value + '"> px</span></div>'
+				+ (desc ? '<span class="topsytap-setting-desc">' + escHtml(desc) + '</span>' : '') + '</div>';
 		}
 
 		function bindModalControls(modal) {
-			modal.querySelectorAll('.ahf-seg-btn').forEach(function (btn) {
+			modal.querySelectorAll('.topsytap-seg-btn').forEach(function (btn) {
 				btn.addEventListener('click', function () {
 					const hidden = modal.querySelector('#' + btn.getAttribute('data-seg'));
-					modal.querySelectorAll('.ahf-seg-btn[data-seg="' + btn.getAttribute('data-seg') + '"]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+					modal.querySelectorAll('.topsytap-seg-btn[data-seg="' + btn.getAttribute('data-seg') + '"]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
 					if (hidden) {
 						hidden.value = btn.getAttribute('data-val');
 						hidden.dispatchEvent(new Event('change'));
 					}
 				});
 			});
-			modal.querySelectorAll('.ahf-range').forEach(function (range) {
+			modal.querySelectorAll('.topsytap-range').forEach(function (range) {
 				const num = modal.querySelector('#' + range.getAttribute('data-num'));
 				if (!num) return;
 				range.addEventListener('input', function () { num.value = range.value; });
 				num.addEventListener('input', function () { range.value = num.value; });
 			});
-			modal.querySelectorAll('.ahf-tab-btn').forEach(function (btn) {
+			modal.querySelectorAll('.topsytap-tab-btn').forEach(function (btn) {
 				btn.addEventListener('click', function () {
-					modal.querySelectorAll('.ahf-tab-btn').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
-					modal.querySelectorAll('.ahf-tab-pane').forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== btn.getAttribute('data-tab'); });
+					modal.querySelectorAll('.topsytap-tab-btn').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+					modal.querySelectorAll('.topsytap-tab-pane').forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== btn.getAttribute('data-tab'); });
 				});
 			});
 		}
 
 		function openSettingsModal(title, tabs, onSave) {
 			const modal = document.createElement('div');
-			modal.className = 'ahf-modal-backdrop';
-			let tabsHtml = '<div class="ahf-modal-tabs">';
+			modal.className = 'topsytap-modal-backdrop';
+			let tabsHtml = '<div class="topsytap-modal-tabs">';
 			let panesHtml = '';
 			tabs.forEach(function (tab, i) {
-				tabsHtml += '<button type="button" class="ahf-tab-btn' + (i === 0 ? ' is-active' : '') + '" data-tab="' + tab.id + '">' + escHtml(tab.label) + '</button>';
-				panesHtml += '<div class="ahf-tab-pane" data-pane="' + tab.id + '"' + (i === 0 ? '' : ' hidden') + '>' + tab.html + '</div>';
+				tabsHtml += '<button type="button" class="topsytap-tab-btn' + (i === 0 ? ' is-active' : '') + '" data-tab="' + tab.id + '">' + escHtml(tab.label) + '</button>';
+				panesHtml += '<div class="topsytap-tab-pane" data-pane="' + tab.id + '"' + (i === 0 ? '' : ' hidden') + '>' + tab.html + '</div>';
 			});
 			tabsHtml += '</div>';
-			modal.innerHTML = '<div class="ahf-modal-card ahf-modal-settings">'
-				+ '<div class="ahf-modal-head"><h3>' + escHtml(title) + '</h3><button type="button" class="ahf-modal-close">&times;</button></div>'
+			modal.innerHTML = '<div class="topsytap-modal-card topsytap-modal-settings">'
+				+ '<div class="topsytap-modal-head"><h3>' + escHtml(title) + '</h3><button type="button" class="topsytap-modal-close">&times;</button></div>'
 				+ tabsHtml
-				+ '<div class="ahf-modal-body">' + panesHtml + '</div>'
-				+ '<div class="ahf-modal-foot"><button type="button" class="ahf-save-btn ahf-modal-save">Save</button></div></div>';
+				+ '<div class="topsytap-modal-body">' + panesHtml + '</div>'
+				+ '<div class="topsytap-modal-foot"><button type="button" class="topsytap-save-btn topsytap-modal-save">Save</button></div></div>';
 			document.body.appendChild(modal);
-			modal.querySelector('.ahf-modal-close').addEventListener('click', function () { modal.remove(); });
+			modal.querySelector('.topsytap-modal-close').addEventListener('click', function () { modal.remove(); });
 			modal.addEventListener('click', function (e) { if (e.target === modal) modal.remove(); });
 			bindModalControls(modal);
-			modal.querySelector('.ahf-modal-save').addEventListener('click', function () {
+			modal.querySelector('.topsytap-modal-save').addEventListener('click', function () {
 				onSave(modal);
 				modal.remove();
 				render();
@@ -809,22 +809,22 @@
 			// height and colors. Showing or hiding the row on a device
 			// is the row checkbox on that device, so the old separate
 			// mobile height and hide switches are no longer needed.
-			const general = '<div class="ahf-section-card">'
+			const general = '<div class="topsytap-section-card">'
 				+ rangeRowHtml('rs-height', 'Row height on ' + DEVICE_LABELS[activeDevice], 'This height applies to the ' + DEVICE_LABELS[activeDevice] + ' layout only. Switch device above to set a different height there.', 32, 220, row.height)
 				+ '</div>'
-				+ '<p class="ahf-form-hint">To hide this row on one device, untick its checkbox while that device is selected. The other devices keep their own row.</p>';
+				+ '<p class="topsytap-form-hint">To hide this row on one device, untick its checkbox while that device is selected. The other devices keep their own row.</p>';
 			const scheme = (row.text_color || '').toLowerCase() === '#f8fafc' ? 'light' : 'dark';
-			const style = '<h4 class="ahf-section-title">Colors</h4><div class="ahf-section-card">'
-				+ '<div class="ahf-setting-block"><span class="ahf-setting-label">Text color scheme</span>'
+			const style = '<h4 class="topsytap-section-title">Colors</h4><div class="topsytap-section-card">'
+				+ '<div class="topsytap-setting-block"><span class="topsytap-setting-label">Text color scheme</span>'
 				+ segHtml('rs-scheme', [['dark', 'Dark'], ['light', 'Light']], scheme)
-				+ '<span class="ahf-setting-desc">Select different text color scheme depending on your background.</span></div>'
+				+ '<span class="topsytap-setting-desc">Select different text color scheme depending on your background.</span></div>'
 				+ colorFieldHtml('rs-bg', 'Background color', row.bg_color || '#ffffff', false)
-				+ '<div class="ahf-form-row"><label>Background image URL</label><input type="url" id="rs-bg-image" value="' + escHtml(row.bg_image || '') + '"></div>'
-				+ '<div class="ahf-form-row"><button type="button" id="rs-bg-upload" class="button">Upload an image</button></div>'
+				+ '<div class="topsytap-form-row"><label>Background image URL</label><input type="url" id="rs-bg-image" value="' + escHtml(row.bg_image || '') + '"></div>'
+				+ '<div class="topsytap-form-row"><button type="button" id="rs-bg-upload" class="button">Upload an image</button></div>'
 				+ colorFieldHtml('rs-text', 'Text color', row.text_color || '#0f172a', false)
 				+ colorFieldHtml('rs-accent', 'Accent color', row.accent_color || '#2563eb', false)
 				+ colorFieldHtml('rs-border', 'Border color', (row.border_color && row.border_color.toLowerCase() !== '#e2e8f0') ? row.border_color : '', true)
-				+ '<p class="ahf-form-hint">Automatic matches the row background on dark or colored headers, so no white line shows under the header. Pick a color only if the border should differ.</p>'
+				+ '<p class="topsytap-form-hint">Automatic matches the row background on dark or colored headers, so no white line shows under the header. Pick a color only if the border should differ.</p>'
 				+ '</div>';
 			const modal = openSettingsModal('Configure ' + ROW_LABELS[rowKey] + ' settings (' + DEVICE_LABELS[activeDevice] + ')', [
 				{ id: 'general', label: 'General', html: general },
@@ -845,10 +845,10 @@
 					const t = modal.querySelector('#rs-text');
 					if (t) {
 						t.value = schemeInput.value === 'light' ? '#f8fafc' : '#0f172a';
-						const field = t.closest('.ahf-color-field');
+						const field = t.closest('.topsytap-color-field');
 						if (field) {
-							field.querySelector('.ahf-color-swatch').style.background = t.value;
-							field.querySelector('.ahf-color-value').textContent = t.value;
+							field.querySelector('.topsytap-color-swatch').style.background = t.value;
+							field.querySelector('.topsytap-color-value').textContent = t.value;
 						}
 					}
 				});
@@ -867,45 +867,45 @@
 
 		function openHeaderSettingsModal() {
 			const g = state.general;
-			const general = '<div class="ahf-section-card">'
+			const general = '<div class="topsytap-section-card">'
 				+ switchHtml('hs-overlap', g.overlap, 'Make it overlap', 'Make the header overlap the content.')
 				+ switchHtml('hs-boxed', g.boxed, 'Make it boxed', 'The header will be boxed instead of full width.')
 				+ switchHtml('hs-fullwidth', g.full_width, 'Full width header', 'Full width layout for the header container.')
 				+ switchHtml('hs-dark', g.dropdowns_dark, 'Header dropdowns dark', 'Make all menu, shopping cart, search, mobile menu dropdowns in dark color scheme.')
 				+ switchHtml('hs-transparent', g.transparent_header, 'Transparent Header', 'The header blends transparently over the hero at the top of the page. On scroll it becomes solid and sticky; back at the top it turns transparent again.')
 				+ colorFieldHtml('hs-transparent-text', 'Transparent header text color', g.transparent_text_color || '#ffffff', false)
-				+ '<div class="ahf-setting-block"><span class="ahf-setting-label">Mobile Menu Style</span>'
+				+ '<div class="topsytap-setting-block"><span class="topsytap-setting-label">Mobile Menu Style</span>'
 				+ segHtml('hs-mobile-menu-style', [['right', 'From Right'], ['left', 'From Left'], ['bottom', 'From Bottom'], ['dropdown', 'Slide Down'], ['popup', 'Popup']], g.mobile_menu_style || 'right')
-				+ '<span class="ahf-setting-desc">How the mobile burger menu opens: off-canvas from the right or left, a drawer sliding up from the bottom, a panel sliding down from under the header, or a popup panel below the header with the page still visible underneath.</span></div>'
+				+ '<span class="topsytap-setting-desc">How the mobile burger menu opens: off-canvas from the right or left, a drawer sliding up from the bottom, a panel sliding down from under the header, or a popup panel below the header with the page still visible underneath.</span></div>'
 				+ '</div>';
 			const stickySettings = deviceSticky();
 			const stickyAnim = stickySettings.animation || 'slide';
 			const otherDevices = ['desktop', 'tablet', 'mobile'].filter(function (d) { return d !== activeDevice; })
 				.map(function (d) { return DEVICE_LABELS[d]; }).join(' and ');
-			const sticky = '<p class="ahf-form-hint"><strong>Sticky header (' + DEVICE_LABELS[activeDevice] + ').</strong> These settings apply to the ' + DEVICE_LABELS[activeDevice] + ' layout only, like the widget settings. Switch device above to design the sticky header for the other devices separately; changing it here never changes them.</p>'
-				+ '<div class="ahf-section-card">'
+			const sticky = '<p class="topsytap-form-hint"><strong>Sticky header (' + DEVICE_LABELS[activeDevice] + ').</strong> These settings apply to the ' + DEVICE_LABELS[activeDevice] + ' layout only, like the widget settings. Switch device above to design the sticky header for the other devices separately; changing it here never changes them.</p>'
+				+ '<div class="topsytap-section-card">'
 				+ switchHtml('hs-sticky-enabled', stickySettings.enabled, 'Enable sticky header on ' + DEVICE_LABELS[activeDevice], 'The main header row sticks to the top while the page scrolls, on ' + DEVICE_LABELS[activeDevice] + ' only.')
-				+ '<div class="ahf-form-row"><label>Sticky animation</label><select id="hs-sticky-animation">'
+				+ '<div class="topsytap-form-row"><label>Sticky animation</label><select id="hs-sticky-animation">'
 				+ '<option value="slide"' + (stickyAnim === 'slide' ? ' selected' : '') + '>Slide down</option>'
 				+ '<option value="smart"' + (stickyAnim === 'smart' ? ' selected' : '') + '>Hide on scroll down, show on scroll up</option>'
 				+ '<option value="shrink"' + (stickyAnim === 'shrink' ? ' selected' : '') + '>Shrink smoothly</option>'
 				+ '<option value="fade"' + (stickyAnim === 'fade' ? ' selected' : '') + '>Fade in</option>'
 				+ '</select></div>'
-				+ '<div class="ahf-setting-block"><span class="ahf-setting-label">Animation Speed</span>'
+				+ '<div class="topsytap-setting-block"><span class="topsytap-setting-label">Animation Speed</span>'
 				+ segHtml('hs-sticky-speed', [['smooth', 'Smooth'], ['normal', 'Normal'], ['fast', 'Fast']], stickySettings.animation_speed || 'smooth')
-				+ '<span class="ahf-setting-desc">Smooth drops in slowly and gently. Normal is a little quicker, Fast is snappy.</span></div>'
-				+ '<p class="ahf-form-hint">How the header behaves when it becomes sticky. Slide down is the classic drop-in, the hide and show option keeps the header out of the way while reading, shrink keeps it visible and slims it down, fade in appears softly.</p>'
-				+ '<div class="ahf-setting-block"><span class="ahf-setting-label">Sticky Header Height</span>'
+				+ '<span class="topsytap-setting-desc">Smooth drops in slowly and gently. Normal is a little quicker, Fast is snappy.</span></div>'
+				+ '<p class="topsytap-form-hint">How the header behaves when it becomes sticky. Slide down is the classic drop-in, the hide and show option keeps the header out of the way while reading, shrink keeps it visible and slims it down, fade in appears softly.</p>'
+				+ '<div class="topsytap-setting-block"><span class="topsytap-setting-label">Sticky Header Height</span>'
 				+ segHtml('hs-sticky-height-mode', [['auto', 'Same as header'], ['custom', 'Custom size']], stickySettings.height_mode === 'custom' ? 'custom' : 'auto')
-				+ '<span class="ahf-setting-desc">Same as header keeps the sticky header exactly the same size as the normal header. Custom size lets you make the sticky header smaller or bigger with the height below. With the Shrink animation, it shrinks smoothly to the custom height.</span></div>'
-				+ '<div class="ahf-form-row"><label>Custom sticky height (px)</label><input type="number" id="hs-sticky-height" min="40" max="200" value="' + escHtml(stickySettings.height || 68) + '"></div>'
+				+ '<span class="topsytap-setting-desc">Same as header keeps the sticky header exactly the same size as the normal header. Custom size lets you make the sticky header smaller or bigger with the height below. With the Shrink animation, it shrinks smoothly to the custom height.</span></div>'
+				+ '<div class="topsytap-form-row"><label>Custom sticky height (px)</label><input type="number" id="hs-sticky-height" min="40" max="200" value="' + escHtml(stickySettings.height || 68) + '"></div>'
 				+ colorFieldHtml('hs-sticky-bg', 'Sticky background (' + DEVICE_LABELS[activeDevice] + ')', stickySettings.bg_color || '#ffffff', false)
 				+ colorFieldHtml('hs-sticky-text', 'Sticky text color (' + DEVICE_LABELS[activeDevice] + ')', stickySettings.text_color || '', true)
-				+ '<p class="ahf-form-hint">Automatic text color keeps the ' + DEVICE_LABELS[activeDevice] + ' row text color when stuck. Pick a color only if the sticky text should differ on this device.</p>'
+				+ '<p class="topsytap-form-hint">Automatic text color keeps the ' + DEVICE_LABELS[activeDevice] + ' row text color when stuck. Pick a color only if the sticky text should differ on this device.</p>'
 				+ switchHtml('hs-sticky-blur', stickySettings.blur, 'Blur background', 'Frosted glass effect behind the sticky header on ' + DEVICE_LABELS[activeDevice] + '.')
-				+ '<div class="ahf-setting-block"><span class="ahf-setting-label">Sticky shadow</span>'
+				+ '<div class="topsytap-setting-block"><span class="topsytap-setting-label">Sticky shadow</span>'
 				+ segHtml('hs-sticky-shadow', [['none', 'None'], ['soft', 'Soft'], ['medium', 'Medium'], ['strong', 'Strong']], stickySettings.shadow || 'soft')
-				+ '<span class="ahf-setting-desc">Shadow under the sticky header on ' + DEVICE_LABELS[activeDevice] + '.</span></div>'
+				+ '<span class="topsytap-setting-desc">Shadow under the sticky header on ' + DEVICE_LABELS[activeDevice] + '.</span></div>'
 				+ switchHtml('hs-sticky-copy-others', false, 'Also apply to ' + otherDevices, 'Copy these sticky settings to the other two devices when you save. Leave off to keep each device separate.')
 				+ '</div>';
 			openSettingsModal('Configure Header settings', [
@@ -944,39 +944,39 @@
 
 		function openAddModal(rowKey, zoneKey) {
 			const modal = document.createElement('div');
-			modal.className = 'ahf-modal-backdrop';
-			let gridHtml = '<div class="ahf-catalog-grid">';
+			modal.className = 'topsytap-modal-backdrop';
+			let gridHtml = '<div class="topsytap-catalog-grid">';
 			Object.keys(ELEMENT_CATALOG).forEach(function (type) {
-				gridHtml += '<button type="button" class="ahf-catalog-item" data-type="' + type + '" data-search="' + escHtml((ELEMENT_CATALOG[type].name + ' ' + ELEMENT_CATALOG[type].desc).toLowerCase()) + '">'
-					+ '<span class="ahf-catalog-icon">' + (ELEMENT_ICONS[type] || '\u25a3') + '</span>'
-					+ '<span class="ahf-catalog-text"><span class="ahf-catalog-name">' + escHtml(ELEMENT_CATALOG[type].name) + '</span>'
-					+ '<span class="ahf-catalog-desc">' + escHtml(ELEMENT_CATALOG[type].desc) + '</span></span>'
+				gridHtml += '<button type="button" class="topsytap-catalog-item" data-type="' + type + '" data-search="' + escHtml((ELEMENT_CATALOG[type].name + ' ' + ELEMENT_CATALOG[type].desc).toLowerCase()) + '">'
+					+ '<span class="topsytap-catalog-icon">' + (ELEMENT_ICONS[type] || '\u25a3') + '</span>'
+					+ '<span class="topsytap-catalog-text"><span class="topsytap-catalog-name">' + escHtml(ELEMENT_CATALOG[type].name) + '</span>'
+					+ '<span class="topsytap-catalog-desc">' + escHtml(ELEMENT_CATALOG[type].desc) + '</span></span>'
 					+ '</button>';
 			});
 			gridHtml += '</div>';
 
-			modal.innerHTML = '<div class="ahf-modal-card ahf-modal-wide">' +
-				'<div class="ahf-modal-head"><h3>Add element to this section</h3><button type="button" class="ahf-modal-close">&times;</button></div>' +
-				'<div class="ahf-modal-body"><div class="ahf-catalog-search"><input type="search" id="ahf-catalog-search-input" placeholder="Start typing to find elements..." autocomplete="off"></div>' + gridHtml + '</div>' +
+			modal.innerHTML = '<div class="topsytap-modal-card topsytap-modal-wide">' +
+				'<div class="topsytap-modal-head"><h3>Add element to this section</h3><button type="button" class="topsytap-modal-close">&times;</button></div>' +
+				'<div class="topsytap-modal-body"><div class="topsytap-catalog-search"><input type="search" id="topsytap-catalog-search-input" placeholder="Start typing to find elements..." autocomplete="off"></div>' + gridHtml + '</div>' +
 				'</div>';
 
 			document.body.appendChild(modal);
 
-			modal.querySelector('.ahf-modal-close').addEventListener('click', function () { modal.remove(); });
+			modal.querySelector('.topsytap-modal-close').addEventListener('click', function () { modal.remove(); });
 			modal.addEventListener('click', function (e) { if (e.target === modal) modal.remove(); });
 
-			const searchInput = modal.querySelector('#ahf-catalog-search-input');
+			const searchInput = modal.querySelector('#topsytap-catalog-search-input');
 			if (searchInput) {
 				searchInput.addEventListener('input', function () {
 					const q = searchInput.value.trim().toLowerCase();
-					modal.querySelectorAll('.ahf-catalog-item').forEach(function (item) {
+					modal.querySelectorAll('.topsytap-catalog-item').forEach(function (item) {
 						item.style.display = !q || item.getAttribute('data-search').indexOf(q) !== -1 ? '' : 'none';
 					});
 				});
 				searchInput.focus();
 			}
 
-			modal.querySelectorAll('.ahf-catalog-item').forEach(function (btn) {
+			modal.querySelectorAll('.topsytap-catalog-item').forEach(function (btn) {
 				btn.addEventListener('click', function () {
 					const type = btn.getAttribute('data-type');
 					const newEl = {
@@ -994,15 +994,15 @@
 		// Icon shape, color, hover color and hover animation for the icon
 		// widgets (socials, cart, wishlist, compare, account).
 		function iconStyleFields(s, defaultStyle) {
-			let f = '<div class="ahf-form-section">Icon style</div>';
-			f += '<div class="ahf-setting-block"><span class="ahf-setting-label">Shape</span>'
+			let f = '<div class="topsytap-form-section">Icon style</div>';
+			f += '<div class="topsytap-setting-block"><span class="topsytap-setting-label">Shape</span>'
 				+ segHtml('f-icon-style', [['plain', 'Plain'], ['circle', 'Circle filled'], ['ring', 'Ring outline'], ['rounded', 'Rounded square']], s.icon_style || defaultStyle)
-				+ '<span class="ahf-setting-desc">Plain shows just the icon, the others put it inside a shape.</span></div>';
+				+ '<span class="topsytap-setting-desc">Plain shows just the icon, the others put it inside a shape.</span></div>';
 			f += colorFieldHtml('f-icon-color', 'Icon Color', s.icon_color || '', true);
 			f += colorFieldHtml('f-icon-hover-color', 'Icon Hover Color', s.icon_hover_color || '', true);
-			f += '<div class="ahf-setting-block"><span class="ahf-setting-label">Hover animation</span>'
+			f += '<div class="topsytap-setting-block"><span class="topsytap-setting-label">Hover animation</span>'
 				+ segHtml('f-icon-hover-anim', [['none', 'None'], ['lift', 'Float'], ['sink', 'Sink'], ['zoom', 'Grow'], ['shrink', 'Shrink'], ['pulse', 'Pulse'], ['bounce', 'Bounce'], ['wobble', 'Wobble'], ['rotate', 'Rotate'], ['fill', 'Fill']], s.icon_hover_anim || 'none')
-				+ '<span class="ahf-setting-desc">The popular hover effects, the same family Elementor offers. Fill paints the background with the hover color.</span></div>';
+				+ '<span class="topsytap-setting-desc">The popular hover effects, the same family Elementor offers. Fill paints the background with the hover color.</span></div>';
 			return f;
 		}
 
@@ -1012,15 +1012,15 @@
 		// setting needs no bespoke apply code. Defaults all match the
 		// pre-0.0.45 rendering.
 		function setTextHtml(key, label, value, placeholder, type) {
-			return '<div class="ahf-form-row"><label>' + escHtml(label) + '</label><input type="' + (type || 'text') + '" id="f-set-' + key + '" value="' + escHtml(value || '') + '"' + (placeholder ? ' placeholder="' + escHtml(placeholder) + '"' : '') + '></div>';
+			return '<div class="topsytap-form-row"><label>' + escHtml(label) + '</label><input type="' + (type || 'text') + '" id="f-set-' + key + '" value="' + escHtml(value || '') + '"' + (placeholder ? ' placeholder="' + escHtml(placeholder) + '"' : '') + '></div>';
 		}
 		function setNumHtml(key, label, value, min, max) {
-			return '<div class="ahf-form-row"><label>' + escHtml(label) + '</label><input type="number" id="f-set-' + key + '" min="' + min + '" max="' + max + '" value="' + escHtml(value || 0) + '"></div>';
+			return '<div class="topsytap-form-row"><label>' + escHtml(label) + '</label><input type="number" id="f-set-' + key + '" min="' + min + '" max="' + max + '" value="' + escHtml(value || 0) + '"></div>';
 		}
 		function setSegHtml(key, label, options, current, desc) {
-			return '<div class="ahf-setting-block"><span class="ahf-setting-label">' + escHtml(label) + '</span>'
+			return '<div class="topsytap-setting-block"><span class="topsytap-setting-label">' + escHtml(label) + '</span>'
 				+ segHtml('f-set-' + key, options, current || '')
-				+ (desc ? '<span class="ahf-setting-desc">' + escHtml(desc) + '</span>' : '') + '</div>';
+				+ (desc ? '<span class="topsytap-setting-desc">' + escHtml(desc) + '</span>' : '') + '</div>';
 		}
 		function setSwitchHtml(key, checked, label, desc) {
 			return switchHtml('f-set-' + key, !!checked, label, desc);
@@ -1032,14 +1032,14 @@
 			return !(key in s) || !!s[key];
 		}
 		function typographyFields(s) {
-			let f = '<div class="ahf-form-section">Typography</div>';
+			let f = '<div class="topsytap-form-section">Typography</div>';
 			f += setSegHtml('font_weight', 'Font Weight', [['', 'Inherit'], ['400', '400'], ['500', '500'], ['600', '600'], ['700', '700'], ['800', '800']], String(s.font_weight || ''));
 			f += setNumHtml('letter_spacing', 'Letter Spacing (px, 0 = inherit)', s.letter_spacing, 0, 10);
 			f += setSegHtml('text_transform', 'Text Transform', [['', 'Inherit'], ['none', 'None'], ['uppercase', 'UPPERCASE'], ['lowercase', 'lowercase'], ['capitalize', 'Capitalize']], s.text_transform || '');
 			return f;
 		}
 		function effectFields(s) {
-			let f = '<div class="ahf-form-section">Animation & effects</div>';
+			let f = '<div class="topsytap-form-section">Animation & effects</div>';
 			f += setSegHtml('hover_effect', 'Hover Effect', [['', 'None'], ['lift', 'Lift'], ['grow', 'Grow'], ['shrink', 'Shrink'], ['fade', 'Fade']], s.hover_effect || '', 'What happens when the cursor is over this widget.');
 			f += setSegHtml('entrance_anim', 'Entrance Animation', [['', 'None'], ['fade', 'Fade in'], ['slide-up', 'Slide up'], ['zoom', 'Zoom in']], s.entrance_anim || '', 'Plays once when the page loads.');
 			f += setSegHtml('shadow', 'Shadow', [['', 'None'], ['soft', 'Soft'], ['medium', 'Medium'], ['strong', 'Strong']], s.shadow || '');
@@ -1048,7 +1048,7 @@
 		}
 		function boxFields(s, labels) {
 			const l = labels || {};
-			let f = '<div class="ahf-form-section">' + escHtml(l.title || 'Background, border & padding') + '</div>';
+			let f = '<div class="topsytap-form-section">' + escHtml(l.title || 'Background, border & padding') + '</div>';
 			f += setColorHtml('bg_color', l.bg || 'Background Color', s.bg_color);
 			if (!l.noHover) f += setColorHtml('bg_hover_color', l.bgHover || 'Hover Background Color', s.bg_hover_color);
 			if (!l.noBorder) {
@@ -1063,14 +1063,14 @@
 			return f;
 		}
 		function dropdownFields(s, withWidth) {
-			let f = '<div class="ahf-form-section">Dropdown panel</div>';
+			let f = '<div class="topsytap-form-section">Dropdown panel</div>';
 			f += setColorHtml('dropdown_bg', 'Dropdown Background', s.dropdown_bg);
 			f += setColorHtml('dropdown_hover_bg', 'Dropdown Hover Background', s.dropdown_hover_bg);
 			if (withWidth) f += setNumHtml('dropdown_width', 'Dropdown Width (px, 0 = inherit)', s.dropdown_width, 0, 600);
 			return f;
 		}
 		function badgeFields(s) {
-			let f = '<div class="ahf-form-section">Count badge & spacing</div>';
+			let f = '<div class="topsytap-form-section">Count badge & spacing</div>';
 			f += setColorHtml('badge_bg', 'Badge Background', s.badge_bg);
 			f += setColorHtml('badge_color', 'Badge Text Color', s.badge_color);
 			f += setNumHtml('badge_size', 'Badge Size (px, 0 = inherit)', s.badge_size, 0, 40);
@@ -1079,16 +1079,16 @@
 		}
 
 		function styleFields(s, type) {
-			let f = '<div class="ahf-form-section">Colors and sizes (optional, Automatic = inherit)</div>';
+			let f = '<div class="topsytap-form-section">Colors and sizes (optional, Automatic = inherit)</div>';
 			f += colorFieldHtml('f-text-color', 'Text Color', s.text_color || '', true);
 			f += colorFieldHtml('f-hover-color', 'Hover Color', s.hover_color || '', true);
 			if (type === 'main_menu' || type === 'categories_menu') {
 				f += setColorHtml('dropdown_color', 'Submenu Text Color', s.dropdown_color);
-				f += '<span class="ahf-setting-desc">Color of the submenu and dropdown items, at every level. Automatic (empty) picks a readable color for the dropdown background: the same color as the main menu when it reads well there, otherwise a strong dark or white so submenu text never disappears, for example white menu text on a blue bar over the white dropdown.</span>';
+				f += '<span class="topsytap-setting-desc">Color of the submenu and dropdown items, at every level. Automatic (empty) picks a readable color for the dropdown background: the same color as the main menu when it reads well there, otherwise a strong dark or white so submenu text never disappears, for example white menu text on a blue bar over the white dropdown.</span>';
 			}
-			f += '<div class="ahf-form-row"><label>Font Size (px, 0 = inherit)</label><input type="number" id="f-font-size" min="0" max="60" value="' + escHtml(s.font_size || 0) + '"></div>';
-			f += '<div class="ahf-form-row"><label>Icon Size (px, 0 = inherit)</label><input type="number" id="f-icon-size" min="0" max="64" value="' + escHtml(s.icon_size || 0) + '"></div>';
-			f += '<div class="ahf-form-row"><label>Side Spacing (px, margin on both sides)</label><input type="number" id="f-spacing" min="0" max="80" value="' + escHtml(s.spacing || 0) + '"></div>';
+			f += '<div class="topsytap-form-row"><label>Font Size (px, 0 = inherit)</label><input type="number" id="f-font-size" min="0" max="60" value="' + escHtml(s.font_size || 0) + '"></div>';
+			f += '<div class="topsytap-form-row"><label>Icon Size (px, 0 = inherit)</label><input type="number" id="f-icon-size" min="0" max="64" value="' + escHtml(s.icon_size || 0) + '"></div>';
+			f += '<div class="topsytap-form-row"><label>Side Spacing (px, margin on both sides)</label><input type="number" id="f-spacing" min="0" max="80" value="' + escHtml(s.spacing || 0) + '"></div>';
 			if (type !== 'socials') f += typographyFields(s);
 			f += effectFields(s);
 			return f;
@@ -1105,41 +1105,41 @@
 			let fields = '';
 			let menuStyle = '';
 			if (el.type === 'logo') {
-				fields += '<div class="ahf-form-row"><label>Logo Image URL</label><input type="url" id="f-logo-url" value="' + escHtml(s.logo_url || '') + '"></div>';
-				fields += '<div class="ahf-form-row"><button type="button" id="f-media-btn" class="button">Select From Media Library</button></div>';
-				fields += '<div class="ahf-form-row"><label>Logo Width on ' + DEVICE_LABELS[activeDevice] + ' (px)</label><input type="number" id="f-logo-w" value="' + escHtml(s.logo_width || 150) + '"></div>';
-				fields += '<p class="ahf-form-hint">Each device has its own logo element. Switch to Tablet or Mobile above to use a different logo image or width there.</p>';
-				fields += '<div class="ahf-form-row"><label>Logo Link URL (blank = homepage)</label><input type="url" id="f-url" value="' + escHtml(s.url || '') + '"></div>';
+				fields += '<div class="topsytap-form-row"><label>Logo Image URL</label><input type="url" id="f-logo-url" value="' + escHtml(s.logo_url || '') + '"></div>';
+				fields += '<div class="topsytap-form-row"><button type="button" id="f-media-btn" class="button">Select From Media Library</button></div>';
+				fields += '<div class="topsytap-form-row"><label>Logo Width on ' + DEVICE_LABELS[activeDevice] + ' (px)</label><input type="number" id="f-logo-w" value="' + escHtml(s.logo_width || 150) + '"></div>';
+				fields += '<p class="topsytap-form-hint">Each device has its own logo element. Switch to Tablet or Mobile above to use a different logo image or width there.</p>';
+				fields += '<div class="topsytap-form-row"><label>Logo Link URL (blank = homepage)</label><input type="url" id="f-url" value="' + escHtml(s.url || '') + '"></div>';
 				fields += setSwitchHtml('link_new_tab', s.link_new_tab, 'Open link in new tab', '');
 				fields += setTextHtml('alt_text', 'Image Alt Text (blank = site name)', s.alt_text);
 				fields += setTextHtml('sticky_logo_url', 'Sticky Logo Image URL (optional)', s.sticky_logo_url, 'Shown while the header is stuck', 'url');
 				fields += setTextHtml('transparent_logo_url', 'Transparent Header Logo URL (optional)', s.transparent_logo_url, 'Shown over the hero before scrolling', 'url');
-				extraStyle += '<div class="ahf-form-section">Logo size & alignment</div>'
+				extraStyle += '<div class="topsytap-form-section">Logo size & alignment</div>'
 					+ setNumHtml('max_height', 'Max Height (px, 0 = inherit)', s.max_height, 0, 220)
 					+ setNumHtml('border_radius', 'Image Corner Radius (px)', s.border_radius, 0, 60)
 					+ setSegHtml('align', 'Alignment', [['', 'Inherit'], ['left', 'Left'], ['center', 'Center'], ['right', 'Right']], s.align || '');
 			} else if (el.type === 'main_menu' || el.type === 'categories_menu' || el.type === 'mobile_burger') {
 				if (el.type === 'categories_menu') {
-					fields += '<div class="ahf-form-row"><label>Categories Button Label</label><input type="text" id="f-label" value="' + escHtml(s.label || 'Browse Categories') + '"></div>';
+					fields += '<div class="topsytap-form-row"><label>Categories Button Label</label><input type="text" id="f-label" value="' + escHtml(s.label || 'Browse Categories') + '"></div>';
 					fields += setSwitchHtml('show_icon', toggleOn(s, 'show_icon'), 'Show button icon', '');
 					fields += setSwitchHtml('show_chevron', toggleOn(s, 'show_chevron'), 'Show dropdown arrow', '');
 					extraStyle += boxFields(s, { title: 'Button background, border & padding' }) + dropdownFields(s, true);
 				}
 				if (el.type === 'main_menu') {
-					menuStyle = '<h4 class="ahf-section-title">Items</h4><div class="ahf-section-card">'
-						+ '<div class="ahf-setting-block"><span class="ahf-setting-label">Style</span>' + segHtml('f-hover-style', [['none', 'Default'], ['underline', 'Underline'], ['pill', 'Background']], s.hover_style || 'underline') + '<span class="ahf-setting-desc">You can change menu style in the header.</span></div>'
-						+ '<div class="ahf-setting-block"><span class="ahf-setting-label">Alignment</span>' + segHtml('f-menu-align', [['left', 'Left'], ['center', 'Center'], ['right', 'Right']], s.menu_align || 'left') + '<span class="ahf-setting-desc">Set the menu items text align.</span></div>'
-						+ '<div class="ahf-setting-block"><span class="ahf-setting-label">Gap</span>' + segHtml('f-menu-gap', [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large'], ['custom', 'Custom']], s.menu_gap || 'medium') + '<span class="ahf-setting-desc">Set the items gap.</span></div>'
-						+ '<div class="ahf-form-row"><label>Custom gap (px)</label><input type="number" id="f-gap-custom" min="0" max="80" value="' + escHtml(s.menu_gap_custom || 20) + '"></div>'
+					menuStyle = '<h4 class="topsytap-section-title">Items</h4><div class="topsytap-section-card">'
+						+ '<div class="topsytap-setting-block"><span class="topsytap-setting-label">Style</span>' + segHtml('f-hover-style', [['none', 'Default'], ['underline', 'Underline'], ['pill', 'Background']], s.hover_style || 'underline') + '<span class="topsytap-setting-desc">You can change menu style in the header.</span></div>'
+						+ '<div class="topsytap-setting-block"><span class="topsytap-setting-label">Alignment</span>' + segHtml('f-menu-align', [['left', 'Left'], ['center', 'Center'], ['right', 'Right']], s.menu_align || 'left') + '<span class="topsytap-setting-desc">Set the menu items text align.</span></div>'
+						+ '<div class="topsytap-setting-block"><span class="topsytap-setting-label">Gap</span>' + segHtml('f-menu-gap', [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large'], ['custom', 'Custom']], s.menu_gap || 'medium') + '<span class="topsytap-setting-desc">Set the items gap.</span></div>'
+						+ '<div class="topsytap-form-row"><label>Custom gap (px)</label><input type="number" id="f-gap-custom" min="0" max="80" value="' + escHtml(s.menu_gap_custom || 20) + '"></div>'
 						+ '</div>';
-					extraStyle += '<div class="ahf-form-section">Active item & submenu</div>'
+					extraStyle += '<div class="topsytap-form-section">Active item & submenu</div>'
 						+ setColorHtml('active_color', 'Active Item Color', s.active_color)
 						+ setNumHtml('submenu_font_size', 'Submenu Font Size (px, 0 = inherit)', s.submenu_font_size, 0, 30)
 						+ setNumHtml('border_radius', 'Dropdown Corner Radius (px, 0 = inherit)', s.border_radius, 0, 60)
 						+ dropdownFields(s, false);
 				}
-				fields += '<div class="ahf-form-row"><label>Select WordPress Menu</label><select id="f-menu">';
-				AuraHFBuilderData.menus.forEach(function (m) {
+				fields += '<div class="topsytap-form-row"><label>Select WordPress Menu</label><select id="f-menu">';
+				TopsyTapBuilderData.menus.forEach(function (m) {
 					fields += '<option value="' + escHtml(m.slug) + '"' + (s.menu_slug === m.slug ? ' selected' : '') + '>' + escHtml(m.name) + '</option>';
 				});
 				fields += '</select></div>';
@@ -1149,30 +1149,30 @@
 					// as Header Settings > General (state.general
 					// .mobile_menu_style), surfaced in both places, so the
 					// two controls can never disagree.
-					fields += '<div class="ahf-setting-block"><span class="ahf-setting-label">Mobile Menu Style</span>'
+					fields += '<div class="topsytap-setting-block"><span class="topsytap-setting-label">Mobile Menu Style</span>'
 						+ segHtml('f-mobile-menu-style', [['right', 'From Right'], ['left', 'From Left'], ['bottom', 'From Bottom'], ['dropdown', 'Slide Down'], ['popup', 'Popup']], state.general.mobile_menu_style || 'right')
-						+ '<span class="ahf-setting-desc">How this burger menu opens: off-canvas from the right or left, a drawer sliding up from the bottom, a panel sliding down from under the header, or a popup panel below the header with the page still visible underneath. Same setting as in Header Settings.</span></div>';
-					fields += '<div class="ahf-form-row"><label>Button Label (blank = icon only)</label><input type="text" id="f-label" value="' + escHtml(s.label || '') + '"></div>';
+						+ '<span class="topsytap-setting-desc">How this burger menu opens: off-canvas from the right or left, a drawer sliding up from the bottom, a panel sliding down from under the header, or a popup panel below the header with the page still visible underneath. Same setting as in Header Settings.</span></div>';
+					fields += '<div class="topsytap-form-row"><label>Button Label (blank = icon only)</label><input type="text" id="f-label" value="' + escHtml(s.label || '') + '"></div>';
 					fields += setSegHtml('burger_icon', 'Burger Icon Style', [['', 'Three lines'], ['two-lines', 'Two lines'], ['dots', 'Dots']], s.burger_icon || '');
 					fields += setTextHtml('drawer_title', 'Drawer Title', s.drawer_title, 'Menu');
 					extraStyle += boxFields(s, { title: 'Toggle button background & border', noPad: true })
-						+ '<div class="ahf-form-section">Drawer panel</div>'
+						+ '<div class="topsytap-form-section">Drawer panel</div>'
 						+ setColorHtml('drawer_bg', 'Drawer Background', s.drawer_bg)
 						+ setColorHtml('drawer_color', 'Drawer & Submenu Text Color', s.drawer_color)
-						+ '<span class="ahf-setting-desc">Color of the drawer menu and submenu items. Automatic (empty) picks a readable color for the drawer background, so white menu text never disappears on the white drawer.</span>'
+						+ '<span class="topsytap-setting-desc">Color of the drawer menu and submenu items. Automatic (empty) picks a readable color for the drawer background, so white menu text never disappears on the white drawer.</span>'
 						+ setNumHtml('drawer_width', 'Drawer Width (px, 0 = inherit)', s.drawer_width, 0, 600);
 				}
 			} else if (el.type === 'call_button') {
-				fields += '<div class="ahf-form-row"><label>Phone Number</label><input type="text" id="f-phone" value="' + escHtml(s.phone || '+1 (800) 555-0199') + '"></div>';
-				fields += '<div class="ahf-setting-block"><span class="ahf-setting-label">Button Style</span>' + segHtml('f-btn-style', [['solid', 'Solid'], ['outline', 'Outline'], ['soft', 'Soft']], s.button_style || 'solid') + '</div>';
+				fields += '<div class="topsytap-form-row"><label>Phone Number</label><input type="text" id="f-phone" value="' + escHtml(s.phone || '+1 (800) 555-0199') + '"></div>';
+				fields += '<div class="topsytap-setting-block"><span class="topsytap-setting-label">Button Style</span>' + segHtml('f-btn-style', [['solid', 'Solid'], ['outline', 'Outline'], ['soft', 'Soft']], s.button_style || 'solid') + '</div>';
 				fields += setTextHtml('call_label', 'Label Before Number (optional)', s.call_label, 'e.g. Call Us');
 				fields += setSwitchHtml('show_icon', toggleOn(s, 'show_icon'), 'Show phone icon', '');
 				extraStyle += boxFields(s);
-				fields += '<div class="ahf-setting-block"><span class="ahf-setting-label">Display</span>' + segHtml('f-call-display', [['icon', 'Only Icon'], ['icon_number', 'Icon with Number']], s.call_display || (activeDevice === 'desktop' ? 'icon_number' : 'icon')) + '<span class="ahf-setting-desc">Your choice for the ' + DEVICE_LABELS[activeDevice] + ' layout. Switch device above to set Tablet or Mobile differently.</span></div>';
+				fields += '<div class="topsytap-setting-block"><span class="topsytap-setting-label">Display</span>' + segHtml('f-call-display', [['icon', 'Only Icon'], ['icon_number', 'Icon with Number']], s.call_display || (activeDevice === 'desktop' ? 'icon_number' : 'icon')) + '<span class="topsytap-setting-desc">Your choice for the ' + DEVICE_LABELS[activeDevice] + ' layout. Switch device above to set Tablet or Mobile differently.</span></div>';
 			} else if (el.type === 'cta_button') {
-				fields += '<div class="ahf-form-row"><label>Button Text</label><input type="text" id="f-label" value="' + escHtml(s.label || 'Get Started') + '"></div>';
-				fields += '<div class="ahf-form-row"><label>Button Link URL</label><input type="url" id="f-url" value="' + escHtml(s.url || '#') + '"></div>';
-				fields += '<div class="ahf-setting-block"><span class="ahf-setting-label">Button Style</span>' + segHtml('f-btn-style', [['solid', 'Solid'], ['outline', 'Outline'], ['soft', 'Soft']], s.button_style || 'solid') + '</div>';
+				fields += '<div class="topsytap-form-row"><label>Button Text</label><input type="text" id="f-label" value="' + escHtml(s.label || 'Get Started') + '"></div>';
+				fields += '<div class="topsytap-form-row"><label>Button Link URL</label><input type="url" id="f-url" value="' + escHtml(s.url || '#') + '"></div>';
+				fields += '<div class="topsytap-setting-block"><span class="topsytap-setting-label">Button Style</span>' + segHtml('f-btn-style', [['solid', 'Solid'], ['outline', 'Outline'], ['soft', 'Soft']], s.button_style || 'solid') + '</div>';
 				fields += setSegHtml('cta_icon', 'Button Icon', [['', 'None'], ['arrow', 'Arrow'], ['phone', 'Phone'], ['cart', 'Cart'], ['check', 'Check']], s.cta_icon || '');
 				fields += setSegHtml('icon_position', 'Icon Position', [['right', 'After text'], ['left', 'Before text']], s.icon_position || 'right');
 				fields += setSwitchHtml('link_new_tab', s.link_new_tab, 'Open link in new tab', '');
@@ -1181,76 +1181,76 @@
 				fields += socialFieldsHtml(s);
 				fields += setSwitchHtml('social_new_tab', toggleOn(s, 'social_new_tab'), 'Open links in new tab', '');
 				fields += iconStyleFields(s, 'circle');
-				extraStyle += '<div class="ahf-form-section">Icon spacing & alignment</div>'
+				extraStyle += '<div class="topsytap-form-section">Icon spacing & alignment</div>'
 					+ setNumHtml('gap_size', 'Icon Gap (px, 0 = inherit)', s.gap_size, 0, 40)
 					+ setNumHtml('icon_box_size', 'Icon Box Size (px, 0 = inherit)', s.icon_box_size, 0, 80)
 					+ setSegHtml('align', 'Alignment', [['', 'Inherit'], ['left', 'Left'], ['center', 'Center'], ['right', 'Right']], s.align || '');
 			} else if (el.type === 'search') {
-				fields += '<div class="ahf-form-row"><label>Search Placeholder</label><input type="text" id="f-label" value="' + escHtml(s.label || 'Search...') + '"></div>';
+				fields += '<div class="topsytap-form-row"><label>Search Placeholder</label><input type="text" id="f-label" value="' + escHtml(s.label || 'Search...') + '"></div>';
 				fields += setSegHtml('icon_position', 'Search Icon Position', [['right', 'Right'], ['left', 'Left']], s.icon_position || 'right');
 				fields += setSwitchHtml('show_search_button', toggleOn(s, 'show_search_button'), 'Show search button', 'Off hides the icon button; pressing Enter still searches.');
-				extraStyle += '<div class="ahf-form-section">Search box</div>'
+				extraStyle += '<div class="topsytap-form-section">Search box</div>'
 					+ setNumHtml('search_width', 'Input Width (px, 0 = inherit)', s.search_width, 0, 800)
 					+ setColorHtml('placeholder_color', 'Placeholder Color', s.placeholder_color)
 					+ boxFields(s, { title: 'Form background & border', bg: 'Form Background', bgHover: 'Button Hover Background', noPad: true });
 			} else if (el.type === 'elementor_block') {
-				fields += '<div class="ahf-form-row"><label>Select Elementor Saved Template</label><select id="f-tpl">';
-				AuraHFBuilderData.templates.forEach(function (t) {
+				fields += '<div class="topsytap-form-row"><label>Select Elementor Saved Template</label><select id="f-tpl">';
+				TopsyTapBuilderData.templates.forEach(function (t) {
 					fields += '<option value="' + escHtml(t.id) + '"' + (Number(s.template_id) === Number(t.id) ? ' selected' : '') + '>' + escHtml(t.title) + '</option>';
 				});
 				fields += '</select></div>';
 				fields += setSegHtml('align', 'Alignment', [['', 'Inherit'], ['left', 'Left'], ['center', 'Center'], ['right', 'Right']], s.align || '');
 				fields += setNumHtml('max_width', 'Max Width (px, 0 = inherit)', s.max_width, 0, 1200);
 				extraStyle += boxFields(s, { title: 'Wrapper background & padding', noHover: true, noBorder: true })
-					+ '<div class="ahf-form-row"><label>Side Spacing (px, margin on both sides)</label><input type="number" id="f-spacing" min="0" max="80" value="' + escHtml(s.spacing || 0) + '"></div>'
+					+ '<div class="topsytap-form-row"><label>Side Spacing (px, margin on both sides)</label><input type="number" id="f-spacing" min="0" max="80" value="' + escHtml(s.spacing || 0) + '"></div>'
 					+ effectFields(s);
 			} else if (el.type === 'spacer') {
 				const w = Number(s.width || 24);
-				fields += '<div class="ahf-form-row"><label>Spacer Width: <strong id="f-spacer-width-val">' + w + 'px</strong> (0 to 200)</label><input type="range" id="f-spacer-width" min="0" max="200" step="1" value="' + w + '"></div>';
-				fields += '<p class="ahf-form-hint">This spacer belongs to the ' + DEVICE_LABELS[activeDevice] + ' layout. The other devices have their own spacers.</p>';
+				fields += '<div class="topsytap-form-row"><label>Spacer Width: <strong id="f-spacer-width-val">' + w + 'px</strong> (0 to 200)</label><input type="range" id="f-spacer-width" min="0" max="200" step="1" value="' + w + '"></div>';
+				fields += '<p class="topsytap-form-hint">This spacer belongs to the ' + DEVICE_LABELS[activeDevice] + ' layout. The other devices have their own spacers.</p>';
 				fields += setSwitchHtml('flex_grow', s.flex_grow, 'Flexible spacer', 'Fills all available space instead of the fixed width above.');
-				extraStyle += '<div class="ahf-form-section">Spacing</div>'
-					+ '<div class="ahf-form-row"><label>Side Spacing (px, margin on both sides)</label><input type="number" id="f-spacing" min="0" max="80" value="' + escHtml(s.spacing || 0) + '"></div>';
+				extraStyle += '<div class="topsytap-form-section">Spacing</div>'
+					+ '<div class="topsytap-form-row"><label>Side Spacing (px, margin on both sides)</label><input type="number" id="f-spacing" min="0" max="80" value="' + escHtml(s.spacing || 0) + '"></div>';
 			} else if (el.type === 'divider') {
-				fields += '<div class="ahf-form-row"><label>Divider Height (px)</label><input type="number" id="f-divider-height" min="8" max="120" value="' + escHtml(s.divider_height || 24) + '"></div>';
+				fields += '<div class="topsytap-form-row"><label>Divider Height (px)</label><input type="number" id="f-divider-height" min="8" max="120" value="' + escHtml(s.divider_height || 24) + '"></div>';
 				fields += colorFieldHtml('f-divider-color', 'Divider Color', s.divider_color || '', true);
 				fields += setNumHtml('divider_thickness', 'Thickness (px, 0 = inherit)', s.divider_thickness, 0, 10);
 				fields += setSegHtml('divider_style', 'Line Style', [['', 'Solid'], ['dashed', 'Dashed'], ['dotted', 'Dotted']], s.divider_style || '');
 				fields += setNumHtml('opacity', 'Opacity (%, 0 = inherit)', s.opacity, 0, 100);
-				extraStyle += '<div class="ahf-form-section">Spacing</div>'
-					+ '<div class="ahf-form-row"><label>Side Spacing (px, margin on both sides)</label><input type="number" id="f-spacing" min="0" max="80" value="' + escHtml(s.spacing || 0) + '"></div>';
+				extraStyle += '<div class="topsytap-form-section">Spacing</div>'
+					+ '<div class="topsytap-form-row"><label>Side Spacing (px, margin on both sides)</label><input type="number" id="f-spacing" min="0" max="80" value="' + escHtml(s.spacing || 0) + '"></div>';
 			} else if (el.type === 'cart') {
-				fields += '<div class="ahf-form-row"><label>Label (blank hides the text)</label><input type="text" id="f-label" value="' + escHtml(s.label || 'Cart') + '"></div>';
-				fields += '<div class="ahf-setting-block"><span class="ahf-setting-label">Display</span>' + segHtml('f-display-mode', [['text', 'Text'], ['text_subtotal', 'Text with subtotal'], ['icon', 'Icon'], ['icon_subtotal', 'Icon with subtotal'], ['icon_text', 'Icon with text']], s.display_mode || 'icon_text') + '<span class="ahf-setting-desc">Select whether to display the text, the icon, or include both along with the cart subtotal.</span></div>';
+				fields += '<div class="topsytap-form-row"><label>Label (blank hides the text)</label><input type="text" id="f-label" value="' + escHtml(s.label || 'Cart') + '"></div>';
+				fields += '<div class="topsytap-setting-block"><span class="topsytap-setting-label">Display</span>' + segHtml('f-display-mode', [['text', 'Text'], ['text_subtotal', 'Text with subtotal'], ['icon', 'Icon'], ['icon_subtotal', 'Icon with subtotal'], ['icon_text', 'Icon with text']], s.display_mode || 'icon_text') + '<span class="topsytap-setting-desc">Select whether to display the text, the icon, or include both along with the cart subtotal.</span></div>';
 				fields += switchHtml('f-show-count', !!s.show_count, 'Show count badge', 'Show the live item count badge.');
-				fields += '<p class="ahf-form-hint">The cart element only appears when WooCommerce is active. The count and subtotal refresh automatically after AJAX add to cart.</p>';
+				fields += '<p class="topsytap-form-hint">The cart element only appears when WooCommerce is active. The count and subtotal refresh automatically after AJAX add to cart.</p>';
 				fields += setSwitchHtml('link_new_tab', s.link_new_tab, 'Open link in new tab', '');
 				fields += iconStyleFields(s, 'plain');
 				extraStyle += badgeFields(s);
 			} else if (el.type === 'wishlist' || el.type === 'compare') {
-				fields += '<div class="ahf-form-row"><label>Label (blank hides the text)</label><input type="text" id="f-label" value="' + escHtml(s.label || '') + '"></div>';
-				fields += '<div class="ahf-setting-block"><span class="ahf-setting-label">Display</span>' + segHtml('f-display-mode', [['text', 'Text'], ['icon', 'Icon'], ['icon_text', 'Icon with text']], s.display_mode || 'icon_text') + '<span class="ahf-setting-desc">Select whether to display the text, the icon, or both.</span></div>';
-				fields += '<div class="ahf-form-row"><label>Link URL (e.g. your wishlist or compare page)</label><input type="url" id="f-url" value="' + escHtml(s.url || '#') + '"></div>';
+				fields += '<div class="topsytap-form-row"><label>Label (blank hides the text)</label><input type="text" id="f-label" value="' + escHtml(s.label || '') + '"></div>';
+				fields += '<div class="topsytap-setting-block"><span class="topsytap-setting-label">Display</span>' + segHtml('f-display-mode', [['text', 'Text'], ['icon', 'Icon'], ['icon_text', 'Icon with text']], s.display_mode || 'icon_text') + '<span class="topsytap-setting-desc">Select whether to display the text, the icon, or both.</span></div>';
+				fields += '<div class="topsytap-form-row"><label>Link URL (e.g. your wishlist or compare page)</label><input type="url" id="f-url" value="' + escHtml(s.url || '#') + '"></div>';
 				fields += switchHtml('f-show-count', !!s.show_count, 'Show count badge', 'Starts at 0, your wishlist or compare plugin can update it.');
 				fields += setSwitchHtml('link_new_tab', s.link_new_tab, 'Open link in new tab', '');
 				fields += iconStyleFields(s, 'plain');
 				extraStyle += badgeFields(s);
 			} else if (el.type === 'account') {
-				fields += '<div class="ahf-form-row"><label>Label (blank hides the text)</label><input type="text" id="f-label" value="' + escHtml(s.label || 'My Account') + '"></div>';
-				fields += '<div class="ahf-setting-block"><span class="ahf-setting-label">Display</span>' + segHtml('f-display-mode', [['text', 'Text'], ['icon', 'Icon'], ['icon_text', 'Icon with text']], s.display_mode || 'icon_text') + '<span class="ahf-setting-desc">Select whether to display the text, the icon, or both.</span></div>';
-				fields += '<p class="ahf-form-hint">Links to the WooCommerce My Account page when WooCommerce is active, otherwise to the WordPress profile or login page.</p>';
+				fields += '<div class="topsytap-form-row"><label>Label (blank hides the text)</label><input type="text" id="f-label" value="' + escHtml(s.label || 'My Account') + '"></div>';
+				fields += '<div class="topsytap-setting-block"><span class="topsytap-setting-label">Display</span>' + segHtml('f-display-mode', [['text', 'Text'], ['icon', 'Icon'], ['icon_text', 'Icon with text']], s.display_mode || 'icon_text') + '<span class="topsytap-setting-desc">Select whether to display the text, the icon, or both.</span></div>';
+				fields += '<p class="topsytap-form-hint">Links to the WooCommerce My Account page when WooCommerce is active, otherwise to the WordPress profile or login page.</p>';
 				fields += setTextHtml('label_logged_out', 'Label When Logged Out (blank = label above)', s.label_logged_out, 'e.g. Login');
 				fields += setTextHtml('label_logged_in', 'Label When Logged In (blank = label above)', s.label_logged_in, 'e.g. My Account');
 				fields += setSwitchHtml('link_new_tab', s.link_new_tab, 'Open link in new tab', '');
 				fields += iconStyleFields(s, 'plain');
-				extraStyle += '<div class="ahf-form-section">Spacing</div>'
+				extraStyle += '<div class="topsytap-form-section">Spacing</div>'
 					+ setNumHtml('gap_size', 'Icon to Label Gap (px, 0 = inherit)', s.gap_size, 0, 40);
 			} else if (el.type === 'text') {
-				fields += '<div class="ahf-form-row"><label>Text (basic formatting tags allowed)</label><textarea id="f-text-content" rows="3">' + escHtml(s.text || '') + '</textarea></div>';
-				fields += '<div class="ahf-form-row"><label>Link URL (optional, makes the whole text a link)</label><input type="url" id="f-url" value="' + escHtml(s.url || '') + '"></div>';
+				fields += '<div class="topsytap-form-row"><label>Text (basic formatting tags allowed)</label><textarea id="f-text-content" rows="3">' + escHtml(s.text || '') + '</textarea></div>';
+				fields += '<div class="topsytap-form-row"><label>Link URL (optional, makes the whole text a link)</label><input type="url" id="f-url" value="' + escHtml(s.url || '') + '"></div>';
 				fields += setSwitchHtml('link_new_tab', s.link_new_tab, 'Open link in new tab', '');
 				fields += setSegHtml('align', 'Alignment', [['', 'Inherit'], ['left', 'Left'], ['center', 'Center'], ['right', 'Right']], s.align || '');
-				extraStyle += '<div class="ahf-form-section">Text box</div>'
+				extraStyle += '<div class="topsytap-form-section">Text box</div>'
 					+ setNumHtml('line_height', 'Line Height (x10, 0 = inherit, 15 = 1.5)', s.line_height, 0, 30)
 					+ boxFields(s, { title: 'Background & padding', noHover: true, noBorder: true });
 			}
@@ -1263,25 +1263,25 @@
 
 			const hasStyleTab = stylePart.trim() !== '';
 			let tabsHtml = '';
-			let panesHtml = '<div class="ahf-tab-pane" data-pane="general">' + fields + '</div>';
+			let panesHtml = '<div class="topsytap-tab-pane" data-pane="general">' + fields + '</div>';
 			if (hasStyleTab) {
-				tabsHtml = '<div class="ahf-modal-tabs"><button type="button" class="ahf-tab-btn is-active" data-tab="general">General</button><button type="button" class="ahf-tab-btn" data-tab="style">Style</button></div>';
-				panesHtml += '<div class="ahf-tab-pane" data-pane="style" hidden>' + stylePart + '</div>';
+				tabsHtml = '<div class="topsytap-modal-tabs"><button type="button" class="topsytap-tab-btn is-active" data-tab="general">General</button><button type="button" class="topsytap-tab-btn" data-tab="style">Style</button></div>';
+				panesHtml += '<div class="topsytap-tab-pane" data-pane="style" hidden>' + stylePart + '</div>';
 			}
 
 			const modal = document.createElement('div');
-			modal.className = 'ahf-modal-backdrop';
-			modal.innerHTML = '<div class="ahf-modal-card ahf-modal-settings">' +
-				'<div class="ahf-modal-head"><h3>Configure ' + escHtml(elName(el.type)) + ' settings</h3><button type="button" class="ahf-modal-close">&times;</button></div>' +
+			modal.className = 'topsytap-modal-backdrop';
+			modal.innerHTML = '<div class="topsytap-modal-card topsytap-modal-settings">' +
+				'<div class="topsytap-modal-head"><h3>Configure ' + escHtml(elName(el.type)) + ' settings</h3><button type="button" class="topsytap-modal-close">&times;</button></div>' +
 				tabsHtml +
-				'<div class="ahf-modal-body">' + panesHtml + '</div>' +
-				'<div class="ahf-modal-foot"><button type="button" id="f-apply-btn" class="ahf-save-btn">Save</button></div>' +
+				'<div class="topsytap-modal-body">' + panesHtml + '</div>' +
+				'<div class="topsytap-modal-foot"><button type="button" id="f-apply-btn" class="topsytap-save-btn">Save</button></div>' +
 				'</div>';
 
 			document.body.appendChild(modal);
 			bindModalControls(modal);
 
-			modal.querySelector('.ahf-modal-close').addEventListener('click', function () { modal.remove(); });
+			modal.querySelector('.topsytap-modal-close').addEventListener('click', function () { modal.remove(); });
 			modal.addEventListener('click', function (e) { if (e.target === modal) modal.remove(); });
 
 			const mediaBtn = modal.querySelector('#f-media-btn');
@@ -1312,9 +1312,9 @@
 					more.hidden = !open;
 					socialMoreBtn.textContent = open ? 'View less' : 'View more networks';
 				});
-				modal.querySelectorAll('.ahf-social-toggle').forEach(function (chk) {
+				modal.querySelectorAll('.topsytap-social-toggle').forEach(function (chk) {
 					chk.addEventListener('change', function () {
-						const row = chk.closest('.ahf-social-row');
+						const row = chk.closest('.topsytap-social-row');
 						if (row) {
 							row.classList.toggle('is-enabled', chk.checked);
 							row.classList.toggle('is-disabled', !chk.checked);
@@ -1341,10 +1341,10 @@
 				if (val('#f-btn-style') !== null) s.button_style = val('#f-btn-style');
 				if (val('#f-call-display') !== null) s.call_display = val('#f-call-display');
 				if (val('#f-url') !== null) s.url = val('#f-url');
-				modal.querySelectorAll('.ahf-social-toggle').forEach(function (chk) {
+				modal.querySelectorAll('.topsytap-social-toggle').forEach(function (chk) {
 					s[chk.getAttribute('data-network') + '_enabled'] = chk.checked;
 				});
-				modal.querySelectorAll('.ahf-social-url').forEach(function (inp) {
+				modal.querySelectorAll('.topsytap-social-url').forEach(function (inp) {
 					s[inp.getAttribute('data-network') + '_url'] = inp.value;
 				});
 				if (num('#f-tpl') !== null) s.template_id = num('#f-tpl');
@@ -1386,15 +1386,15 @@
 		}
 
 		function bindEvents() {
-			const nameInput = app.querySelector('#ahf-header-name');
+			const nameInput = app.querySelector('#topsytap-header-name');
 			if (nameInput) {
 				nameInput.addEventListener('input', function () {
-					AuraHFBuilderData.headerName = nameInput.value;
+					TopsyTapBuilderData.headerName = nameInput.value;
 					notifyChange();
 				});
 			}
 
-			const copyDesktopBtn = app.querySelector('#ahf-copy-desktop-btn');
+			const copyDesktopBtn = app.querySelector('#topsytap-copy-desktop-btn');
 			if (copyDesktopBtn) {
 				copyDesktopBtn.addEventListener('click', function () {
 					if (!window.confirm('Replace the ' + DEVICE_LABELS[activeDevice] + ' layout with a copy of the Desktop layout? Your current ' + DEVICE_LABELS[activeDevice] + ' elements and row settings will be overwritten.')) return;
@@ -1404,44 +1404,44 @@
 				});
 			}
 
-			app.querySelectorAll('.ahf-device-btn').forEach(function (btn) {
+			app.querySelectorAll('.topsytap-device-btn').forEach(function (btn) {
 				btn.addEventListener('click', function () {
 					activeDevice = btn.getAttribute('data-device');
 					render();
 				});
 			});
 
-			app.querySelectorAll('.ahf-row-gear').forEach(function (btn) {
+			app.querySelectorAll('.topsytap-row-gear').forEach(function (btn) {
 				btn.addEventListener('click', function () {
 					openRowSettingsModal(btn.getAttribute('data-row'));
 				});
 			});
 
-			const setDefaultBtn = app.querySelector('#ahf-set-default-btn');
+			const setDefaultBtn = app.querySelector('#topsytap-set-default-btn');
 			if (setDefaultBtn) {
 				setDefaultBtn.addEventListener('click', function () {
 					const fd = new FormData();
-					fd.append('action', 'ahf_header_action');
-					fd.append('nonce', AuraHFBuilderData.nonce);
+					fd.append('action', 'topsytap_header_action');
+					fd.append('nonce', TopsyTapBuilderData.nonce);
 					fd.append('header_action', 'set_default');
-					fd.append('header_id', AuraHFBuilderData.headerId || '');
-					fetch(AuraHFBuilderData.ajaxUrl, { method: 'POST', body: fd })
+					fd.append('header_id', TopsyTapBuilderData.headerId || '');
+					fetch(TopsyTapBuilderData.ajaxUrl, { method: 'POST', body: fd })
 						.then(function (r) { return r.json(); })
 						.then(function (res) {
 							if (res && res.success) {
-								AuraHFBuilderData.isDefault = true;
+								TopsyTapBuilderData.isDefault = true;
 								render();
 							}
 						});
 				});
 			}
 
-			const headerSettingsBtn = app.querySelector('#ahf-header-settings-btn');
+			const headerSettingsBtn = app.querySelector('#topsytap-header-settings-btn');
 			if (headerSettingsBtn) {
 				headerSettingsBtn.addEventListener('click', function () { openHeaderSettingsModal(); });
 			}
 
-			app.querySelectorAll('.ahf-row-toggle').forEach(function (chk) {
+			app.querySelectorAll('.topsytap-row-toggle').forEach(function (chk) {
 				chk.addEventListener('change', function () {
 					const r = chk.getAttribute('data-row');
 					deviceRows()[r].enabled = chk.checked;
@@ -1449,7 +1449,7 @@
 				});
 			});
 
-			app.querySelectorAll('.ahf-row-prop').forEach(function (inp) {
+			app.querySelectorAll('.topsytap-row-prop').forEach(function (inp) {
 				inp.addEventListener('change', function () {
 					const r = inp.getAttribute('data-row');
 					const p = inp.getAttribute('data-prop');
@@ -1458,19 +1458,19 @@
 				});
 			});
 
-			app.querySelectorAll('.ahf-zone-empty-add').forEach(function (btn) {
+			app.querySelectorAll('.topsytap-zone-empty-add').forEach(function (btn) {
 				btn.addEventListener('click', function () {
 					openAddModal(btn.getAttribute('data-row'), btn.getAttribute('data-zone'));
 				});
 			});
 
-			app.querySelectorAll('.ahf-add-el-btn').forEach(function (btn) {
+			app.querySelectorAll('.topsytap-add-el-btn').forEach(function (btn) {
 				btn.addEventListener('click', function () {
 					openAddModal(btn.getAttribute('data-row'), btn.getAttribute('data-zone'));
 				});
 			});
 
-			app.querySelectorAll('.ahf-edit-el').forEach(function (btn) {
+			app.querySelectorAll('.topsytap-edit-el').forEach(function (btn) {
 				btn.addEventListener('click', function () {
 					openEditModal(btn.getAttribute('data-row'), btn.getAttribute('data-zone'), Number(btn.getAttribute('data-idx')));
 				});
@@ -1478,7 +1478,7 @@
 
 			// Clicking anywhere on an element box (except its buttons)
 			// opens the settings popup for that element.
-			app.querySelectorAll('.ahf-el-chip').forEach(function (chip) {
+			app.querySelectorAll('.topsytap-el-chip').forEach(function (chip) {
 				chip.addEventListener('click', function (e) {
 					if (e.target.closest('button')) return;
 					if (Date.now() - lastDragEnd < 250) return;
@@ -1488,7 +1488,7 @@
 
 			// Drag and drop: drag an element box beside another one, in
 			// the same zone or into a different zone or row.
-			app.querySelectorAll('.ahf-el-chip').forEach(function (chip) {
+			app.querySelectorAll('.topsytap-el-chip').forEach(function (chip) {
 				chip.addEventListener('dragstart', function (e) {
 					dragSrc = {
 						row: chip.getAttribute('data-row'),
@@ -1498,7 +1498,7 @@
 					chip.classList.add('is-dragging');
 					if (e.dataTransfer) {
 						e.dataTransfer.effectAllowed = 'move';
-						try { e.dataTransfer.setData('text/plain', 'ahf-element'); } catch (err) {}
+						try { e.dataTransfer.setData('text/plain', 'topsytap-element'); } catch (err) {}
 					}
 				});
 				chip.addEventListener('dragend', function () {
@@ -1534,7 +1534,7 @@
 			});
 
 			// Dropping on empty zone space appends the element there.
-			app.querySelectorAll('.ahf-elements-list').forEach(function (list) {
+			app.querySelectorAll('.topsytap-elements-list').forEach(function (list) {
 				list.addEventListener('dragover', function (e) {
 					if (!dragSrc) return;
 					e.preventDefault();
@@ -1542,8 +1542,8 @@
 				list.addEventListener('drop', function (e) {
 					if (!dragSrc) return;
 					e.preventDefault();
-					const zoneBox = list.closest('.ahf-zone-box');
-					const addBtn = zoneBox ? zoneBox.querySelector('.ahf-add-el-btn') : null;
+					const zoneBox = list.closest('.topsytap-zone-box');
+					const addBtn = zoneBox ? zoneBox.querySelector('.topsytap-add-el-btn') : null;
 					if (!addBtn) return;
 					const dst = {
 						row: addBtn.getAttribute('data-row'),
@@ -1554,7 +1554,7 @@
 				});
 			});
 
-			app.querySelectorAll('.ahf-dup-el').forEach(function (btn) {
+			app.querySelectorAll('.topsytap-dup-el').forEach(function (btn) {
 				btn.addEventListener('click', function () {
 					const r = btn.getAttribute('data-row');
 					const z = btn.getAttribute('data-zone');
@@ -1566,7 +1566,7 @@
 				});
 			});
 
-			app.querySelectorAll('.ahf-del-el').forEach(function (btn) {
+			app.querySelectorAll('.topsytap-del-el').forEach(function (btn) {
 				btn.addEventListener('click', function () {
 					const r = btn.getAttribute('data-row');
 					const z = btn.getAttribute('data-zone');
@@ -1576,7 +1576,7 @@
 				});
 			});
 
-			app.querySelectorAll('.ahf-move-el').forEach(function (btn) {
+			app.querySelectorAll('.topsytap-move-el').forEach(function (btn) {
 				btn.addEventListener('click', function () {
 					const r = btn.getAttribute('data-row');
 					const z = btn.getAttribute('data-zone');
@@ -1591,21 +1591,21 @@
 				});
 			});
 
-			app.querySelector('#ahf-save-builder-btn').addEventListener('click', function () {
-				const saveBtn = app.querySelector('#ahf-save-builder-btn');
+			app.querySelector('#topsytap-save-builder-btn').addEventListener('click', function () {
+				const saveBtn = app.querySelector('#topsytap-save-builder-btn');
 				const formData = new FormData();
-				formData.append('action', 'ahf_save_header_builder');
-				formData.append('nonce', AuraHFBuilderData.nonce);
+				formData.append('action', 'topsytap_save_header_builder');
+				formData.append('nonce', TopsyTapBuilderData.nonce);
 				// Keep the legacy top level rows mirroring desktop.
 				state.rows = state.devices.desktop.rows;
 				formData.append('config', JSON.stringify(state));
-				formData.append('header_id', AuraHFBuilderData.headerId || '');
-				const nameInput = app.querySelector('#ahf-header-name');
-				formData.append('header_name', nameInput ? nameInput.value : (AuraHFBuilderData.headerName || ''));
+				formData.append('header_id', TopsyTapBuilderData.headerId || '');
+				const nameInput = app.querySelector('#topsytap-header-name');
+				formData.append('header_name', nameInput ? nameInput.value : (TopsyTapBuilderData.headerName || ''));
 
 				saveBtn.disabled = true;
 				showSaveOverlay('saving');
-				fetch(AuraHFBuilderData.ajaxUrl, {
+				fetch(TopsyTapBuilderData.ajaxUrl, {
 					method: 'POST',
 					credentials: 'same-origin',
 					body: formData
@@ -1616,9 +1616,9 @@
 					if (data.success) {
 						state = data.data.config;
 						savedSnapshot = JSON.stringify(state);
-						savedName = AuraHFBuilderData.headerName || '';
+						savedName = TopsyTapBuilderData.headerName || '';
 						showSaveOverlay('success', 'Header saved and published');
-						document.dispatchEvent(new CustomEvent('ahf-builder-saved', {
+						document.dispatchEvent(new CustomEvent('topsytap-builder-saved', {
 							detail: { device: activeDevice, dirty: false }
 						}));
 					} else {
