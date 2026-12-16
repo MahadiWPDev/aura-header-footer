@@ -4,15 +4,15 @@
 
 # TopsyTap
 
-**TopsyTap** is an open-source, lightweight, security-hardened WordPress plugin combining a **visual 3-row Header Builder** with an **Elementor-designed Footer** and a built-in **AI Prompt generator**.
+**TopsyTap** is an open-source, lightweight, security-hardened WordPress plugin combining a **visual 3-row Header Builder** with an **Elementor-designed Footer**.
 
 Designed specifically to give free themes (**Hello Elementor, Astra, GeneratePress, and Kadence**) complete, update-safe header and footer customization without layout breakage.
 
-**Current version:** 1.0.1 (dev builds were numbered 0.0.x; 1.0.1 is the WordPress.org submission build) · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
+**Current version:** 1.0.2 (dev builds were numbered 0.0.x; 1.0.2 is the WordPress.org submission build) · **Requires:** WordPress 6.0 or later, PHP 7.4 or later · **License:** GPL-2.0-or-later
 
 ## Why TopsyTap Exists
 
-Most free WordPress themes lock the header down to a logo, a menu and not much else. The builders that go further are usually tied to a single theme, heavy, or thin on WooCommerce support. TopsyTap was built to be the opposite: one small plugin that gives almost any theme a proper visual header builder, an Elementor-designed footer, real WooCommerce elements, and an AI prompt generator that describes your actual built header, so an AI assistant can write exact CSS for it.
+Most free WordPress themes lock the header down to a logo, a menu and not much else. The builders that go further are usually tied to a single theme, heavy, or thin on WooCommerce support. TopsyTap was built to be the opposite: one small plugin that gives almost any theme a proper visual header builder, an Elementor-designed footer, and real WooCommerce elements.
 
 TopsyTap is under active development. New versions land step by step, each one tested on a real WordPress install before it is published here. The full history of what changed in every version is in the changelog below.
 
@@ -34,7 +34,7 @@ TopsyTap is under active development. New versions land step by step, each one t
   - **Export and Import:** Any header can be exported to a JSON file and imported again, handy for moving a design between sites.
   - **Assignments:** A header can be assigned to specific pages, posts or products, or to a whole content type (Pages, Posts, Products). A specific item wins over a content type, which wins over the site default header.
   - The builder edits one header at a time, with a top strip showing a back arrow to the manager, the header name (editable) and a Default header badge.
-- **A Simple Four-Entry Menu:**
+- **A Simple Three-Entry Menu:**
   - **Templates:** Four ready made header presets (Base, eCommerce, Double Menu, Minimal), each with a drawn preview of its layout. Picking one creates a brand new header from the preset and opens it in the builder; existing headers, the default header and assignments are never touched. Every preset already has its own desktop, tablet and mobile layout.
   - **Header:** The multiple headers manager described above.
   - **Footer:** Every footer design in one list with a Live badge, plus three ready made footer templates (Four Column, Three Column, Centered Minimal). Using a template creates a new switched-off footer and opens it in Elementor, fully customizable (logo, text, menus, social icons, contact info, colors, copyright bar); the live footer never changes until you press Make live, and exactly one footer is live at a time. On mobile only, the menu and contact columns of a ready made template fold into a tap-to-open accordion; on desktop and tablet everything stays open.
@@ -60,9 +60,6 @@ TopsyTap is under active development. New versions land step by step, each one t
   - Custom Text (short rich text with color and font size controls)
 - **Dynamic CSS Generation:**
   - The plugin generates CSS from your saved layout: one rule set per element instance (`.topsytap-el-{id}`), printed inline with the header stylesheet. Only the per-logo mobile widths sit inside `@media (max-width: 1024px)`, because the same logo instance serves both breakpoints.
-- **Auto AI Design Prompt Generator (Header & Footer):**
-  - The header prompt is built from your actual saved layout: which rows are enabled, which elements sit in which zones, the fixed CSS class map, the breakpoints, and the **actual generated dynamic CSS** for the current header, plus your current custom CSS. One copy button copies the whole prompt.
-  - A separate **Footer** section provides a footer-only   - Copy a prompt into any AI assistant, describe your desired design or reference site, and paste the resulting CSS into the matching XSS-sanitized editor.
 - **Native Elementor Widgets (`TopsyTap Elements`):**
   - `Smart Mega Menu`
   - `Smart Call Button`
@@ -80,12 +77,14 @@ TopsyTap is under active development. New versions land step by step, each one t
 3. Upload the `.zip` file, click **Install Now**, and **Activate** the plugin.
 4. Open **TopsyTap > Header** and click **Edit** on the Main Header to design your visual header in the builder.
 5. For the footer, open **TopsyTap > Footer** and pick a ready made template (or **Create blank footer**); it opens in the Elementor editor, ready to customize. Press **Make live** on the Footer screen when the design is ready.
-6. Optional: open **TopsyTap > AI Prompt** to copy a design prompt for your AI assistant.
 ## Changelog
+
+### 1.0.2
+- Removed the AI Prompt page, its menu entry and the AI Prompt buttons in the builder. The interface is now Templates, Header and Footer only, simpler and easier to find everything.
 
 ### 1.0.1
 - Renamed to **TopsyTap** (slug `topsytap`) for WordPress.org review: a unique, distinctive name that does not lock the plugin into header and footer only as it grows into a wider layout toolkit.
-- Removed the Custom CSS boxes and all stored-CSS output. Extra CSS belongs in Appearance > Customize > Additional CSS. The AI Prompt page stays and only generates copyable prompt text.
+- Removed the Custom CSS boxes and all stored-CSS output. Extra CSS belongs in Appearance > Customize > Additional CSS. 
 - Every style and script now loads through `wp_enqueue_style` / `wp_enqueue_script` with inline CSS/JS attached to enqueued handles; no printed style or script tags.
 - All prefixes are now `topsytap_` / `TOPSYTAP_` / `TopsyTap_`. Existing headers, footers, assignments, templates and mega menu settings migrate automatically on first load, so a Replace update keeps every design exactly as it was.
 - Hello Elementor: the theme footer stays visible until a TopsyTap footer is made live, and returns when it is switched off. The same applies in reverse for the header.

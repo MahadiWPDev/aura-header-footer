@@ -4,7 +4,7 @@ Tags: header builder, footer builder, mega menu, sticky header, templates
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,7 +22,7 @@ Footers are designed with Elementor, starting from ready-made templates: Four Co
 
 TopsyTap works with Hello Elementor, Astra, GeneratePress, Kadence, block themes and other classic themes. Elementor is used for footer templates and the Elementor template block element; the header builder itself is native to TopsyTap.
 
-An AI Prompt page generates a ready-to-copy prompt describing your actual saved header and footer layout, so an AI assistant can suggest design changes. TopsyTap stores and prints no user CSS; extra CSS belongs in Appearance > Customize > Additional CSS.
+TopsyTap stores and prints no user CSS; extra CSS belongs in Appearance > Customize > Additional CSS.
 
 == Installation ==
 
@@ -50,6 +50,9 @@ Yes. Each device has its own layout, elements, colors and sticky header design.
 In Appearance > Customize > Additional CSS, the built-in WordPress CSS editor.
 
 == Changelog ==
+
+= 1.0.2 =
+* Removed the AI Prompt page and its builder buttons, keeping the interface simpler.
 
 = 1.0.1 =
 * Renamed to TopsyTap with a new unique name and slug.

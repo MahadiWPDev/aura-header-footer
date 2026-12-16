@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       TopsyTap
  * Description:       Visual header, footer, mega menu and layout builder. Ready-made designs, separate desktop, tablet and mobile layouts, and one click to go live, no coding needed.
- * Version:           1.0.1
+ * Version:           1.0.2
  * Author:            MD. HASAN MAHADI
  * Author URI:        https://github.com/MahadiWPDev
  * License:           GPL-2.0-or-later
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TOPSYTAP_VERSION', '1.0.1' );
+define( 'TOPSYTAP_VERSION', '1.0.2' );
 define( 'TOPSYTAP_FILE', __FILE__ );
 define( 'TOPSYTAP_PATH', plugin_dir_path( __FILE__ ) );
 define( 'TOPSYTAP_URL', plugin_dir_url( __FILE__ ) );
@@ -32,7 +32,6 @@ require_once TOPSYTAP_PATH . 'includes/class-header-builder-admin.php';
 require_once TOPSYTAP_PATH . 'includes/class-dynamic-css.php';
 require_once TOPSYTAP_PATH . 'includes/class-header-renderer.php';
 require_once TOPSYTAP_PATH . 'includes/class-theme-compat.php';
-require_once TOPSYTAP_PATH . 'includes/class-ai-prompt.php';
 require_once TOPSYTAP_PATH . 'includes/class-widgets-loader.php';
 
 final class TopsyTap_Plugin {
@@ -74,7 +73,6 @@ final class TopsyTap_Plugin {
 		new TopsyTap_Header_Builder_Admin();
 		new TopsyTap_Header_Renderer();
 		new TopsyTap_Theme_Compat();
-		new TopsyTap_AI_Prompt();
 
 		if ( did_action( 'elementor/loaded' ) ) {
 			new TopsyTap_Widgets_Loader();

@@ -652,7 +652,6 @@
 			if (!TopsyTapBuilderData.frontendEditor && TopsyTapBuilderData.frontendEditorUrl) {
 				html += '    <a href="' + escHtml(TopsyTapBuilderData.frontendEditorUrl) + '" class="topsytap-action-btn topsytap-frontend-edit-btn">Edit on frontend</a>';
 			}
-			html += '    <a href="' + escHtml(TopsyTapBuilderData.aiPromptUrl) + '" class="topsytap-action-btn">AI Prompt</a>';
 			html += '  </div>';
 			html += '</div>';
 
@@ -721,7 +720,6 @@
 			// Bottom action bar
 			html += '<div class="topsytap-bottom-bar">';
 			html += '  <button type="button" id="topsytap-save-builder-btn" class="topsytap-save-btn">Save header</button>';
-			html += '  <a href="' + escHtml(TopsyTapBuilderData.aiPromptUrl) + '" class="topsytap-action-btn topsytap-bottom-css-btn">AI Prompt</a>';
 			html += '</div>';
 
 			app.innerHTML = html;

@@ -25,8 +25,8 @@ class TopsyTap_Header_Builder_Admin {
 	}
 
 	/**
-	 * 0.0.10 menu structure, one top level menu with four entries:
-	 * Templates, Header, Footer, AI Prompt. The builder
+	 * 0.0.10 menu structure, one top level menu with three entries:
+	 * Templates, Header, Footer. The builder
 	 * screen itself is registered but hidden from the menu; it is
 	 * reached from the Header list through the Edit button.
 	 */
@@ -915,7 +915,6 @@ class TopsyTap_Header_Builder_Admin {
 				'menus'      => $menus_data,
 				'templates'  => $templates_data,
 				'siteTitle'  => get_bloginfo( 'name' ),
-				'aiPromptUrl' => admin_url( 'admin.php?page=topsytap-ai-prompt' ),
 				'logoUrl'    => TOPSYTAP_URL . 'assets/images/topsytap-lockup.svg',
 				'version'    => TOPSYTAP_VERSION,
 			]
